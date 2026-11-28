@@ -1,0 +1,38 @@
+{
+  "ids": {
+    "primaryButton": "fixture-button-primary",
+    "disabledButton": "fixture-button-disabled",
+    "outlinedButton": "fixture-button-outlined",
+    "focusInput": "fixture-input-focus",
+    "invalidInput": "fixture-input-invalid"
+  },
+  "expected": {
+    "light": {
+      "surface": [255, 255, 255],
+      "border": [77, 92, 115],
+      "focus": [27, 66, 166],
+      "error": [166, 20, 41]
+    },
+    "dark": {
+      "surface": [18, 23, 41],
+      "border": [166, 179, 201],
+      "focus": [150, 189, 255],
+      "error": [255, 143, 156]
+    },
+    "button": {
+      "action": [27, 66, 166],
+      "pressed": [20, 48, 128],
+      "minHeight": 44,
+      "borderRadius": 8,
+      "fontSize": 16,
+      "inlinePadding": { "compact": 16, "wide": 24 },
+      "disabledOpacity": 0.58
+    },
+    "input": {
+      "webHeight": 44,
+      "iosHeight": 44,
+      "androidHeight": 48,
+      "focusedInvalidBorderWidth": 2
+    }
+  }
+}

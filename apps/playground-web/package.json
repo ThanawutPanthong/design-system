@@ -1,0 +1,29 @@
+{
+  "name": "playground-web",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "tags": [
+      "layer:app-web"
+    ]
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/material": "^9.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "@design-system/web": "workspace:*",
+    "@design-system/visual-fixtures": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "@types/react-dom": "~19.2.0",
+    "vite": "~7.3.0"
+  }
+}

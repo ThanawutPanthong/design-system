@@ -1,0 +1,22 @@
+{
+  "extends": [
+    "expo/tsconfig.base",
+    "../../tsconfig.base.json"
+  ],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2022"
+    ],
+    "customConditions": [
+      "react-native"
+    ],
+    "types": [
+      "react"
+    ]
+  },
+  "include": [
+    "index.ts",
+    "App.tsx"
+  ]
+}

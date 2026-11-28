@@ -1,0 +1,16 @@
+node_modules/
+.nx/
+dist/
+.next/
+.expo/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+**/next-env.d.ts
+
+/generated/
+/artifacts/
+/packages/web/generated/
+/packages/native/generated/

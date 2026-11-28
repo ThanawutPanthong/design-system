@@ -1,0 +1,35 @@
+{
+  "name": "@company/design-system",
+  "version": "1.2.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Generated Material UI and React Native design system",
+  "type": "module",
+  "files": ["dist", "CHANGELOG.md"],
+  "exports": {
+    "./web": { "types": "./dist/web/src/index.d.ts", "default": "./dist/web/index.js" },
+    "./native": { "types": "./dist/native/src/index.d.ts", "default": "./dist/native/index.js" },
+    "./tokens": { "types": "./dist/tokens/index.d.ts", "default": "./dist/tokens/index.js" },
+    "./schema": { "types": "./dist/schema/src/index.d.ts", "default": "./dist/schema/index.js" }
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "jsonc-parser": "3.3.1"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-native": "~0.85.3",
+    "@mui/material": "~9.6.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "react-dom": { "optional": true },
+    "react-native": { "optional": true },
+    "@mui/material": { "optional": true },
+    "@emotion/react": { "optional": true },
+    "@emotion/styled": { "optional": true }
+  }
+}

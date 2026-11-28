@@ -1,0 +1,3013 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universal Design System 1.0.0",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "./design-system.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "primitive": {
+          "$ref": "#/$defs/tokenGroup"
+        },
+        "semantic": {
+          "$ref": "#/$defs/tokenGroup"
+        },
+        "component": {
+          "$ref": "#/$defs/tokenGroup"
+        }
+      },
+      "required": [
+        "primitive",
+        "semantic",
+        "component"
+      ],
+      "additionalProperties": false
+    },
+    "themes": {
+      "$ref": "#/$defs/themes"
+    },
+    "breakpoints": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/alias"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/recipe"
+      },
+      "minProperties": 1,
+      "maxProperties": 256
+    },
+    "platformOverrides": {
+      "type": "object",
+      "properties": {
+        "web": {
+          "type": "object",
+          "properties": {
+            "tokens": {
+              "$ref": "#/$defs/tokenOverrides"
+            },
+            "components": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/slots_web"
+              },
+              "minProperties": 0,
+              "maxProperties": 256
+            }
+          },
+          "additionalProperties": false
+        },
+        "native": {
+          "type": "object",
+          "properties": {
+            "tokens": {
+              "$ref": "#/$defs/tokenOverrides"
+            },
+            "components": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/slots_native"
+              },
+              "minProperties": 0,
+              "maxProperties": 256
+            }
+          },
+          "additionalProperties": false
+        },
+        "ios": {
+          "type": "object",
+          "properties": {
+            "tokens": {
+              "$ref": "#/$defs/tokenOverrides"
+            },
+            "components": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/slots_ios"
+              },
+              "minProperties": 0,
+              "maxProperties": 256
+            }
+          },
+          "additionalProperties": false
+        },
+        "android": {
+          "type": "object",
+          "properties": {
+            "tokens": {
+              "$ref": "#/$defs/tokenOverrides"
+            },
+            "components": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/slots_android"
+              },
+              "minProperties": 0,
+              "maxProperties": 256
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "extensions": {
+      "$ref": "#/$defs/extensions"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "metadata",
+    "tokens",
+    "themes",
+    "components"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^(?!.*[\\r\\n])(?!(?:__proto__|prototype|constructor)(?:\\.|$|\\}))[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "tokenPath": {
+      "type": "string",
+      "pattern": "^(?!.*[\\r\\n])(?:primitive|semantic|component)(?:\\.(?!(?:__proto__|prototype|constructor)(?:\\.|$|\\}))[A-Za-z0-9][A-Za-z0-9_-]{0,63}){1,28}$"
+    },
+    "alias": {
+      "type": "string",
+      "pattern": "^(?!.*[\\r\\n])\\{(?:primitive|semantic|component)(?:\\.(?!(?:__proto__|prototype|constructor)(?:\\.|$|\\}))[A-Za-z0-9][A-Za-z0-9_-]{0,63}){1,28}\\}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 32
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "deprecated": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/description"
+        }
+      ]
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)+(?![\\s\\S])",
+        "maxLength": 128
+      },
+      "maxProperties": 64
+    },
+    "value_color": {
+      "type": "object",
+      "properties": {
+        "colorSpace": {
+          "enum": [
+            "srgb",
+            "display-p3"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "colorSpace",
+        "components"
+      ],
+      "additionalProperties": false
+    },
+    "value_dimension": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "px",
+            "rem"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "value_number": {
+      "type": "number"
+    },
+    "value_duration": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "enum": [
+            "ms",
+            "s"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "value_cubicBezier": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "value_fontFamily": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,127}(?![\\s\\S])"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,127}(?![\\s\\S])"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      ]
+    },
+    "value_fontWeight": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        {
+          "enum": [
+            "thin",
+            "hairline",
+            "extra-light",
+            "ultra-light",
+            "light",
+            "normal",
+            "regular",
+            "book",
+            "medium",
+            "semi-bold",
+            "demi-bold",
+            "bold",
+            "extra-bold",
+            "ultra-bold",
+            "black",
+            "heavy",
+            "extra-black",
+            "ultra-black"
+          ]
+        }
+      ]
+    },
+    "value_strokeStyle": {
+      "enum": [
+        "solid",
+        "dashed",
+        "dotted",
+        "double",
+        "groove",
+        "ridge",
+        "outset",
+        "inset"
+      ]
+    },
+    "value_typography": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_fontFamily"
+            }
+          ]
+        },
+        "fontSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        "fontWeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_fontWeight"
+            }
+          ]
+        },
+        "letterSpacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        "lineHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_number"
+            }
+          ]
+        }
+      },
+      "required": [
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "letterSpacing",
+        "lineHeight"
+      ],
+      "additionalProperties": false
+    },
+    "value_border": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_color"
+            }
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_strokeStyle"
+            }
+          ]
+        }
+      },
+      "required": [
+        "color",
+        "width",
+        "style"
+      ],
+      "additionalProperties": false
+    },
+    "value_transition": {
+      "type": "object",
+      "properties": {
+        "duration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_duration"
+            }
+          ]
+        },
+        "delay": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_duration"
+            }
+          ]
+        },
+        "timingFunction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_cubicBezier"
+            }
+          ]
+        }
+      },
+      "required": [
+        "duration",
+        "delay",
+        "timingFunction"
+      ],
+      "additionalProperties": false
+    },
+    "shadowLayer": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_color"
+            }
+          ]
+        },
+        "offsetX": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        "offsetY": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        "blur": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        "spread": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        "inset": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "color",
+        "offsetX",
+        "offsetY",
+        "blur",
+        "spread"
+      ],
+      "additionalProperties": false
+    },
+    "value_shadow": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/shadowLayer"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shadowLayer"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      ]
+    },
+    "gradientStop": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_color"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "color",
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "value_gradient": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gradientStop"
+      },
+      "minItems": 2,
+      "maxItems": 256
+    },
+    "token": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "enum": [
+            "color",
+            "dimension",
+            "number",
+            "duration",
+            "cubicBezier",
+            "fontFamily",
+            "fontWeight",
+            "strokeStyle",
+            "typography",
+            "border",
+            "transition",
+            "shadow",
+            "gradient"
+          ]
+        },
+        "$value": {},
+        "$description": {
+          "$ref": "#/$defs/description"
+        },
+        "$deprecated": {
+          "$ref": "#/$defs/deprecated"
+        },
+        "$extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "required": [
+        "$type",
+        "$value"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "color"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_color"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "dimension"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_dimension"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "number"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_number"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "duration"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_duration"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "cubicBezier"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_cubicBezier"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "fontFamily"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_fontFamily"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "fontWeight"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_fontWeight"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "strokeStyle"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_strokeStyle"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "typography"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_typography"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "border"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_border"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "transition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_transition"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "shadow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_shadow"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "gradient"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "$value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_gradient"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tokenGroup": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/token"
+          },
+          {
+            "$ref": "#/$defs/tokenGroup"
+          }
+        ]
+      },
+      "minProperties": 1,
+      "maxProperties": 256
+    },
+    "tokenOverride": {
+      "type": "object",
+      "properties": {
+        "$value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_color"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            },
+            {
+              "$ref": "#/$defs/value_number"
+            },
+            {
+              "$ref": "#/$defs/value_duration"
+            },
+            {
+              "$ref": "#/$defs/value_cubicBezier"
+            },
+            {
+              "$ref": "#/$defs/value_fontFamily"
+            },
+            {
+              "$ref": "#/$defs/value_fontWeight"
+            },
+            {
+              "$ref": "#/$defs/value_strokeStyle"
+            },
+            {
+              "$ref": "#/$defs/value_typography"
+            },
+            {
+              "$ref": "#/$defs/value_border"
+            },
+            {
+              "$ref": "#/$defs/value_transition"
+            },
+            {
+              "$ref": "#/$defs/value_shadow"
+            },
+            {
+              "$ref": "#/$defs/value_gradient"
+            }
+          ]
+        }
+      },
+      "required": [
+        "$value"
+      ],
+      "additionalProperties": false
+    },
+    "tokenOverrides": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/tokenPath"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/tokenOverride"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "styleRule_display": {
+      "anyOf": [
+        {
+          "enum": [
+            "flex",
+            "none"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "flex",
+                "none"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "enum": [
+                "flex",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_flexDirection": {
+      "anyOf": [
+        {
+          "enum": [
+            "row",
+            "column",
+            "row-reverse",
+            "column-reverse"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "row",
+                "column",
+                "row-reverse",
+                "column-reverse"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "enum": [
+                "row",
+                "column",
+                "row-reverse",
+                "column-reverse"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_alignItems": {
+      "anyOf": [
+        {
+          "enum": [
+            "stretch",
+            "center",
+            "start",
+            "end",
+            "baseline"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "stretch",
+                "center",
+                "start",
+                "end",
+                "baseline"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "enum": [
+                "stretch",
+                "center",
+                "start",
+                "end",
+                "baseline"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_justifyContent": {
+      "anyOf": [
+        {
+          "enum": [
+            "start",
+            "end",
+            "center",
+            "space-between",
+            "space-around",
+            "space-evenly"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "start",
+                "end",
+                "center",
+                "space-between",
+                "space-around",
+                "space-evenly"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "enum": [
+                "start",
+                "end",
+                "center",
+                "space-between",
+                "space-around",
+                "space-evenly"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_textAlign": {
+      "anyOf": [
+        {
+          "enum": [
+            "start",
+            "end",
+            "center",
+            "justify"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "start",
+                "end",
+                "center",
+                "justify"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "enum": [
+                "start",
+                "end",
+                "center",
+                "justify"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_overflow": {
+      "anyOf": [
+        {
+          "enum": [
+            "visible",
+            "hidden"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "visible",
+                "hidden"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "enum": [
+                "visible",
+                "hidden"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_color": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_color"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_color"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_color"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_dimension": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_dimension"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_dimension"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_dimension"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_number": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_number"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_number"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_number"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_duration": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_duration"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_duration"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_duration"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_fontFamily": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_fontFamily"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_fontFamily"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_fontFamily"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_fontWeight": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_fontWeight"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_fontWeight"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_fontWeight"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_strokeStyle": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_strokeStyle"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_strokeStyle"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_strokeStyle"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_typography": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_typography"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_typography"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_typography"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_transition": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_transition"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_transition"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_transition"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_shadow": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_shadow"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_shadow"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_shadow"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "styleRule_gradient": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "$ref": "#/$defs/value_gradient"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_gradient"
+                }
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "$ref": "#/$defs/value_gradient"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "style_universal": {
+      "type": "object",
+      "properties": {
+        "backgroundColor": {
+          "$ref": "#/$defs/styleRule_color"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/styleRule_color"
+        },
+        "color": {
+          "$ref": "#/$defs/styleRule_color"
+        },
+        "outlineColor": {
+          "$ref": "#/$defs/styleRule_color"
+        },
+        "width": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "height": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "minWidth": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "minHeight": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "padding": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "paddingInline": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "paddingBlock": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "paddingInlineStart": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "paddingInlineEnd": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "margin": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "marginInline": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "marginBlock": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "gap": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "borderRadius": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "fontSize": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "outlineWidth": {
+          "$ref": "#/$defs/styleRule_dimension"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/styleRule_number"
+        },
+        "opacity": {
+          "$ref": "#/$defs/styleRule_number"
+        },
+        "aspectRatio": {
+          "$ref": "#/$defs/styleRule_number"
+        },
+        "zIndex": {
+          "$ref": "#/$defs/styleRule_number"
+        },
+        "flexGrow": {
+          "$ref": "#/$defs/styleRule_number"
+        },
+        "flexShrink": {
+          "$ref": "#/$defs/styleRule_number"
+        },
+        "fontFamily": {
+          "$ref": "#/$defs/styleRule_fontFamily"
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/styleRule_fontWeight"
+        },
+        "borderStyle": {
+          "$ref": "#/$defs/styleRule_strokeStyle"
+        },
+        "shadow": {
+          "$ref": "#/$defs/styleRule_shadow"
+        },
+        "gradient": {
+          "$ref": "#/$defs/styleRule_gradient"
+        },
+        "transition": {
+          "$ref": "#/$defs/styleRule_transition"
+        },
+        "animationDuration": {
+          "$ref": "#/$defs/styleRule_duration"
+        },
+        "typography": {
+          "$ref": "#/$defs/styleRule_typography"
+        },
+        "display": {
+          "$ref": "#/$defs/styleRule_display"
+        },
+        "flexDirection": {
+          "$ref": "#/$defs/styleRule_flexDirection"
+        },
+        "alignItems": {
+          "$ref": "#/$defs/styleRule_alignItems"
+        },
+        "justifyContent": {
+          "$ref": "#/$defs/styleRule_justifyContent"
+        },
+        "textAlign": {
+          "$ref": "#/$defs/styleRule_textAlign"
+        },
+        "overflow": {
+          "$ref": "#/$defs/styleRule_overflow"
+        }
+      },
+      "additionalProperties": false
+    },
+    "slots_universal": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/style_universal"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "style_web": {
+      "type": "object",
+      "properties": {
+        "backgroundColor": {
+          "$ref": "#/$defs/style_universal/properties/backgroundColor"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/style_universal/properties/borderColor"
+        },
+        "color": {
+          "$ref": "#/$defs/style_universal/properties/color"
+        },
+        "outlineColor": {
+          "$ref": "#/$defs/style_universal/properties/outlineColor"
+        },
+        "width": {
+          "$ref": "#/$defs/style_universal/properties/width"
+        },
+        "height": {
+          "$ref": "#/$defs/style_universal/properties/height"
+        },
+        "minWidth": {
+          "$ref": "#/$defs/style_universal/properties/minWidth"
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/style_universal/properties/maxWidth"
+        },
+        "minHeight": {
+          "$ref": "#/$defs/style_universal/properties/minHeight"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/style_universal/properties/maxHeight"
+        },
+        "padding": {
+          "$ref": "#/$defs/style_universal/properties/padding"
+        },
+        "paddingInline": {
+          "$ref": "#/$defs/style_universal/properties/paddingInline"
+        },
+        "paddingBlock": {
+          "$ref": "#/$defs/style_universal/properties/paddingBlock"
+        },
+        "paddingInlineStart": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineStart"
+        },
+        "paddingInlineEnd": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineEnd"
+        },
+        "margin": {
+          "$ref": "#/$defs/style_universal/properties/margin"
+        },
+        "marginInline": {
+          "$ref": "#/$defs/style_universal/properties/marginInline"
+        },
+        "marginBlock": {
+          "$ref": "#/$defs/style_universal/properties/marginBlock"
+        },
+        "gap": {
+          "$ref": "#/$defs/style_universal/properties/gap"
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/style_universal/properties/borderWidth"
+        },
+        "borderRadius": {
+          "$ref": "#/$defs/style_universal/properties/borderRadius"
+        },
+        "fontSize": {
+          "$ref": "#/$defs/style_universal/properties/fontSize"
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/style_universal/properties/letterSpacing"
+        },
+        "outlineWidth": {
+          "$ref": "#/$defs/style_universal/properties/outlineWidth"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/style_universal/properties/lineHeight"
+        },
+        "opacity": {
+          "$ref": "#/$defs/style_universal/properties/opacity"
+        },
+        "aspectRatio": {
+          "$ref": "#/$defs/style_universal/properties/aspectRatio"
+        },
+        "zIndex": {
+          "$ref": "#/$defs/style_universal/properties/zIndex"
+        },
+        "flexGrow": {
+          "$ref": "#/$defs/style_universal/properties/flexGrow"
+        },
+        "flexShrink": {
+          "$ref": "#/$defs/style_universal/properties/flexShrink"
+        },
+        "fontFamily": {
+          "$ref": "#/$defs/style_universal/properties/fontFamily"
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/style_universal/properties/fontWeight"
+        },
+        "borderStyle": {
+          "$ref": "#/$defs/style_universal/properties/borderStyle"
+        },
+        "shadow": {
+          "$ref": "#/$defs/style_universal/properties/shadow"
+        },
+        "gradient": {
+          "$ref": "#/$defs/style_universal/properties/gradient"
+        },
+        "transition": {
+          "$ref": "#/$defs/style_universal/properties/transition"
+        },
+        "animationDuration": {
+          "$ref": "#/$defs/style_universal/properties/animationDuration"
+        },
+        "typography": {
+          "$ref": "#/$defs/style_universal/properties/typography"
+        },
+        "display": {
+          "$ref": "#/$defs/style_universal/properties/display"
+        },
+        "flexDirection": {
+          "$ref": "#/$defs/style_universal/properties/flexDirection"
+        },
+        "alignItems": {
+          "$ref": "#/$defs/style_universal/properties/alignItems"
+        },
+        "justifyContent": {
+          "$ref": "#/$defs/style_universal/properties/justifyContent"
+        },
+        "textAlign": {
+          "$ref": "#/$defs/style_universal/properties/textAlign"
+        },
+        "overflow": {
+          "$ref": "#/$defs/style_universal/properties/overflow"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "enum": [
+                "auto",
+                "default",
+                "pointer",
+                "text",
+                "not-allowed"
+              ]
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "enum": [
+                    "auto",
+                    "default",
+                    "pointer",
+                    "text",
+                    "not-allowed"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "fallback": {
+                  "enum": [
+                    "auto",
+                    "default",
+                    "pointer",
+                    "text",
+                    "not-allowed"
+                  ]
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "gridTemplateColumns": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/alias"
+                  },
+                  {
+                    "$ref": "#/$defs/value_dimension"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/alias"
+                      },
+                      {
+                        "$ref": "#/$defs/value_dimension"
+                      }
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 256
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "fallback": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/alias"
+                      },
+                      {
+                        "$ref": "#/$defs/value_dimension"
+                      }
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 256
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "slots_web": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/style_web"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "style_native": {
+      "type": "object",
+      "properties": {
+        "backgroundColor": {
+          "$ref": "#/$defs/style_universal/properties/backgroundColor"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/style_universal/properties/borderColor"
+        },
+        "color": {
+          "$ref": "#/$defs/style_universal/properties/color"
+        },
+        "outlineColor": {
+          "$ref": "#/$defs/style_universal/properties/outlineColor"
+        },
+        "width": {
+          "$ref": "#/$defs/style_universal/properties/width"
+        },
+        "height": {
+          "$ref": "#/$defs/style_universal/properties/height"
+        },
+        "minWidth": {
+          "$ref": "#/$defs/style_universal/properties/minWidth"
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/style_universal/properties/maxWidth"
+        },
+        "minHeight": {
+          "$ref": "#/$defs/style_universal/properties/minHeight"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/style_universal/properties/maxHeight"
+        },
+        "padding": {
+          "$ref": "#/$defs/style_universal/properties/padding"
+        },
+        "paddingInline": {
+          "$ref": "#/$defs/style_universal/properties/paddingInline"
+        },
+        "paddingBlock": {
+          "$ref": "#/$defs/style_universal/properties/paddingBlock"
+        },
+        "paddingInlineStart": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineStart"
+        },
+        "paddingInlineEnd": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineEnd"
+        },
+        "margin": {
+          "$ref": "#/$defs/style_universal/properties/margin"
+        },
+        "marginInline": {
+          "$ref": "#/$defs/style_universal/properties/marginInline"
+        },
+        "marginBlock": {
+          "$ref": "#/$defs/style_universal/properties/marginBlock"
+        },
+        "gap": {
+          "$ref": "#/$defs/style_universal/properties/gap"
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/style_universal/properties/borderWidth"
+        },
+        "borderRadius": {
+          "$ref": "#/$defs/style_universal/properties/borderRadius"
+        },
+        "fontSize": {
+          "$ref": "#/$defs/style_universal/properties/fontSize"
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/style_universal/properties/letterSpacing"
+        },
+        "outlineWidth": {
+          "$ref": "#/$defs/style_universal/properties/outlineWidth"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/style_universal/properties/lineHeight"
+        },
+        "opacity": {
+          "$ref": "#/$defs/style_universal/properties/opacity"
+        },
+        "aspectRatio": {
+          "$ref": "#/$defs/style_universal/properties/aspectRatio"
+        },
+        "zIndex": {
+          "$ref": "#/$defs/style_universal/properties/zIndex"
+        },
+        "flexGrow": {
+          "$ref": "#/$defs/style_universal/properties/flexGrow"
+        },
+        "flexShrink": {
+          "$ref": "#/$defs/style_universal/properties/flexShrink"
+        },
+        "fontFamily": {
+          "$ref": "#/$defs/style_universal/properties/fontFamily"
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/style_universal/properties/fontWeight"
+        },
+        "borderStyle": {
+          "$ref": "#/$defs/style_universal/properties/borderStyle"
+        },
+        "shadow": {
+          "$ref": "#/$defs/style_universal/properties/shadow"
+        },
+        "gradient": {
+          "$ref": "#/$defs/style_universal/properties/gradient"
+        },
+        "transition": {
+          "$ref": "#/$defs/style_universal/properties/transition"
+        },
+        "animationDuration": {
+          "$ref": "#/$defs/style_universal/properties/animationDuration"
+        },
+        "typography": {
+          "$ref": "#/$defs/style_universal/properties/typography"
+        },
+        "display": {
+          "$ref": "#/$defs/style_universal/properties/display"
+        },
+        "flexDirection": {
+          "$ref": "#/$defs/style_universal/properties/flexDirection"
+        },
+        "alignItems": {
+          "$ref": "#/$defs/style_universal/properties/alignItems"
+        },
+        "justifyContent": {
+          "$ref": "#/$defs/style_universal/properties/justifyContent"
+        },
+        "textAlign": {
+          "$ref": "#/$defs/style_universal/properties/textAlign"
+        },
+        "overflow": {
+          "$ref": "#/$defs/style_universal/properties/overflow"
+        },
+        "elevation": {
+          "$ref": "#/$defs/styleRule_number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "slots_native": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/style_native"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "style_ios": {
+      "type": "object",
+      "properties": {
+        "backgroundColor": {
+          "$ref": "#/$defs/style_universal/properties/backgroundColor"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/style_universal/properties/borderColor"
+        },
+        "color": {
+          "$ref": "#/$defs/style_universal/properties/color"
+        },
+        "outlineColor": {
+          "$ref": "#/$defs/style_universal/properties/outlineColor"
+        },
+        "width": {
+          "$ref": "#/$defs/style_universal/properties/width"
+        },
+        "height": {
+          "$ref": "#/$defs/style_universal/properties/height"
+        },
+        "minWidth": {
+          "$ref": "#/$defs/style_universal/properties/minWidth"
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/style_universal/properties/maxWidth"
+        },
+        "minHeight": {
+          "$ref": "#/$defs/style_universal/properties/minHeight"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/style_universal/properties/maxHeight"
+        },
+        "padding": {
+          "$ref": "#/$defs/style_universal/properties/padding"
+        },
+        "paddingInline": {
+          "$ref": "#/$defs/style_universal/properties/paddingInline"
+        },
+        "paddingBlock": {
+          "$ref": "#/$defs/style_universal/properties/paddingBlock"
+        },
+        "paddingInlineStart": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineStart"
+        },
+        "paddingInlineEnd": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineEnd"
+        },
+        "margin": {
+          "$ref": "#/$defs/style_universal/properties/margin"
+        },
+        "marginInline": {
+          "$ref": "#/$defs/style_universal/properties/marginInline"
+        },
+        "marginBlock": {
+          "$ref": "#/$defs/style_universal/properties/marginBlock"
+        },
+        "gap": {
+          "$ref": "#/$defs/style_universal/properties/gap"
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/style_universal/properties/borderWidth"
+        },
+        "borderRadius": {
+          "$ref": "#/$defs/style_universal/properties/borderRadius"
+        },
+        "fontSize": {
+          "$ref": "#/$defs/style_universal/properties/fontSize"
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/style_universal/properties/letterSpacing"
+        },
+        "outlineWidth": {
+          "$ref": "#/$defs/style_universal/properties/outlineWidth"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/style_universal/properties/lineHeight"
+        },
+        "opacity": {
+          "$ref": "#/$defs/style_universal/properties/opacity"
+        },
+        "aspectRatio": {
+          "$ref": "#/$defs/style_universal/properties/aspectRatio"
+        },
+        "zIndex": {
+          "$ref": "#/$defs/style_universal/properties/zIndex"
+        },
+        "flexGrow": {
+          "$ref": "#/$defs/style_universal/properties/flexGrow"
+        },
+        "flexShrink": {
+          "$ref": "#/$defs/style_universal/properties/flexShrink"
+        },
+        "fontFamily": {
+          "$ref": "#/$defs/style_universal/properties/fontFamily"
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/style_universal/properties/fontWeight"
+        },
+        "borderStyle": {
+          "$ref": "#/$defs/style_universal/properties/borderStyle"
+        },
+        "shadow": {
+          "$ref": "#/$defs/style_universal/properties/shadow"
+        },
+        "gradient": {
+          "$ref": "#/$defs/style_universal/properties/gradient"
+        },
+        "transition": {
+          "$ref": "#/$defs/style_universal/properties/transition"
+        },
+        "animationDuration": {
+          "$ref": "#/$defs/style_universal/properties/animationDuration"
+        },
+        "typography": {
+          "$ref": "#/$defs/style_universal/properties/typography"
+        },
+        "display": {
+          "$ref": "#/$defs/style_universal/properties/display"
+        },
+        "flexDirection": {
+          "$ref": "#/$defs/style_universal/properties/flexDirection"
+        },
+        "alignItems": {
+          "$ref": "#/$defs/style_universal/properties/alignItems"
+        },
+        "justifyContent": {
+          "$ref": "#/$defs/style_universal/properties/justifyContent"
+        },
+        "textAlign": {
+          "$ref": "#/$defs/style_universal/properties/textAlign"
+        },
+        "overflow": {
+          "$ref": "#/$defs/style_universal/properties/overflow"
+        }
+      },
+      "additionalProperties": false
+    },
+    "slots_ios": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/style_ios"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "style_android": {
+      "type": "object",
+      "properties": {
+        "backgroundColor": {
+          "$ref": "#/$defs/style_universal/properties/backgroundColor"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/style_universal/properties/borderColor"
+        },
+        "color": {
+          "$ref": "#/$defs/style_universal/properties/color"
+        },
+        "outlineColor": {
+          "$ref": "#/$defs/style_universal/properties/outlineColor"
+        },
+        "width": {
+          "$ref": "#/$defs/style_universal/properties/width"
+        },
+        "height": {
+          "$ref": "#/$defs/style_universal/properties/height"
+        },
+        "minWidth": {
+          "$ref": "#/$defs/style_universal/properties/minWidth"
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/style_universal/properties/maxWidth"
+        },
+        "minHeight": {
+          "$ref": "#/$defs/style_universal/properties/minHeight"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/style_universal/properties/maxHeight"
+        },
+        "padding": {
+          "$ref": "#/$defs/style_universal/properties/padding"
+        },
+        "paddingInline": {
+          "$ref": "#/$defs/style_universal/properties/paddingInline"
+        },
+        "paddingBlock": {
+          "$ref": "#/$defs/style_universal/properties/paddingBlock"
+        },
+        "paddingInlineStart": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineStart"
+        },
+        "paddingInlineEnd": {
+          "$ref": "#/$defs/style_universal/properties/paddingInlineEnd"
+        },
+        "margin": {
+          "$ref": "#/$defs/style_universal/properties/margin"
+        },
+        "marginInline": {
+          "$ref": "#/$defs/style_universal/properties/marginInline"
+        },
+        "marginBlock": {
+          "$ref": "#/$defs/style_universal/properties/marginBlock"
+        },
+        "gap": {
+          "$ref": "#/$defs/style_universal/properties/gap"
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/style_universal/properties/borderWidth"
+        },
+        "borderRadius": {
+          "$ref": "#/$defs/style_universal/properties/borderRadius"
+        },
+        "fontSize": {
+          "$ref": "#/$defs/style_universal/properties/fontSize"
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/style_universal/properties/letterSpacing"
+        },
+        "outlineWidth": {
+          "$ref": "#/$defs/style_universal/properties/outlineWidth"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/style_universal/properties/lineHeight"
+        },
+        "opacity": {
+          "$ref": "#/$defs/style_universal/properties/opacity"
+        },
+        "aspectRatio": {
+          "$ref": "#/$defs/style_universal/properties/aspectRatio"
+        },
+        "zIndex": {
+          "$ref": "#/$defs/style_universal/properties/zIndex"
+        },
+        "flexGrow": {
+          "$ref": "#/$defs/style_universal/properties/flexGrow"
+        },
+        "flexShrink": {
+          "$ref": "#/$defs/style_universal/properties/flexShrink"
+        },
+        "fontFamily": {
+          "$ref": "#/$defs/style_universal/properties/fontFamily"
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/style_universal/properties/fontWeight"
+        },
+        "borderStyle": {
+          "$ref": "#/$defs/style_universal/properties/borderStyle"
+        },
+        "shadow": {
+          "$ref": "#/$defs/style_universal/properties/shadow"
+        },
+        "gradient": {
+          "$ref": "#/$defs/style_universal/properties/gradient"
+        },
+        "transition": {
+          "$ref": "#/$defs/style_universal/properties/transition"
+        },
+        "animationDuration": {
+          "$ref": "#/$defs/style_universal/properties/animationDuration"
+        },
+        "typography": {
+          "$ref": "#/$defs/style_universal/properties/typography"
+        },
+        "display": {
+          "$ref": "#/$defs/style_universal/properties/display"
+        },
+        "flexDirection": {
+          "$ref": "#/$defs/style_universal/properties/flexDirection"
+        },
+        "alignItems": {
+          "$ref": "#/$defs/style_universal/properties/alignItems"
+        },
+        "justifyContent": {
+          "$ref": "#/$defs/style_universal/properties/justifyContent"
+        },
+        "textAlign": {
+          "$ref": "#/$defs/style_universal/properties/textAlign"
+        },
+        "overflow": {
+          "$ref": "#/$defs/style_universal/properties/overflow"
+        },
+        "elevation": {
+          "$ref": "#/$defs/styleRule_number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "slots_android": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/style_android"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "stateName": {
+      "enum": [
+        "hover",
+        "pressed",
+        "focused",
+        "focusVisible",
+        "disabled",
+        "loading",
+        "selected",
+        "checked",
+        "unchecked",
+        "indeterminate",
+        "expanded",
+        "collapsed",
+        "open",
+        "closed",
+        "error",
+        "invalid",
+        "readOnly",
+        "required",
+        "dragging",
+        "visited"
+      ]
+    },
+    "variantSelection": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/name"
+      },
+      "minProperties": 0,
+      "maxProperties": 256
+    },
+    "stateCondition": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/stateName"
+      },
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "minProperties": 1,
+      "maxProperties": 256
+    },
+    "compound": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "type": "object",
+          "properties": {
+            "variants": {
+              "$ref": "#/$defs/variantSelection",
+              "type": "object",
+              "minProperties": 1
+            },
+            "states": {
+              "$ref": "#/$defs/stateCondition"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "styles": {
+          "$ref": "#/$defs/slots_universal"
+        }
+      },
+      "required": [
+        "when",
+        "styles"
+      ],
+      "additionalProperties": false
+    },
+    "responsive": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/name"
+        },
+        "styles": {
+          "$ref": "#/$defs/slots_universal"
+        }
+      },
+      "required": [
+        "at",
+        "styles"
+      ],
+      "additionalProperties": false
+    },
+    "recipe": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/description"
+        },
+        "deprecated": {
+          "$ref": "#/$defs/deprecated"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "base": {
+          "$ref": "#/$defs/slots_universal"
+        },
+        "defaults": {
+          "$ref": "#/$defs/variantSelection"
+        },
+        "variantOrder": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 0,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "variants": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/name"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/slots_universal"
+            },
+            "minProperties": 1,
+            "maxProperties": 256
+          },
+          "minProperties": 0,
+          "maxProperties": 256
+        },
+        "stateOrder": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stateName"
+          },
+          "minItems": 0,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "states": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/stateName"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/slots_universal"
+          },
+          "minProperties": 0,
+          "maxProperties": 256
+        },
+        "compoundVariants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/compound"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "responsive": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/responsive"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "platformOverrides": {
+          "type": "object",
+          "properties": {
+            "web": {
+              "$ref": "#/$defs/slots_web"
+            },
+            "native": {
+              "$ref": "#/$defs/slots_native"
+            },
+            "ios": {
+              "$ref": "#/$defs/slots_ios"
+            },
+            "android": {
+              "$ref": "#/$defs/slots_android"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "slots",
+        "base"
+      ],
+      "additionalProperties": false
+    },
+    "mode": {
+      "type": "object",
+      "properties": {
+        "overrides": {
+          "$ref": "#/$defs/tokenOverrides"
+        },
+        "brand": {
+          "$ref": "#/$defs/name"
+        },
+        "density": {
+          "$ref": "#/$defs/name"
+        },
+        "appearance": {
+          "enum": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "required": [
+        "overrides"
+      ],
+      "additionalProperties": false
+    },
+    "themes": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/name"
+        },
+        "system": {
+          "type": "object",
+          "properties": {
+            "light": {
+              "$ref": "#/$defs/name"
+            },
+            "dark": {
+              "$ref": "#/$defs/name"
+            }
+          },
+          "required": [
+            "light",
+            "dark"
+          ],
+          "additionalProperties": false
+        },
+        "modes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/mode"
+          },
+          "minProperties": 0,
+          "maxProperties": 256,
+          "properties": {
+            "light": {
+              "$ref": "#/$defs/mode"
+            },
+            "dark": {
+              "$ref": "#/$defs/mode"
+            }
+          },
+          "required": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "required": [
+        "default",
+        "system",
+        "modes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
