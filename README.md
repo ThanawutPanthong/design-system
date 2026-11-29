@@ -11,6 +11,7 @@ Use Node.js 22.18 or later within the 22.x line and the pnpm version in the root
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev:web` | Start the Vite React and MUI playground |
+| `pnpm dev:retro` | Compile the orange arcade example and open its Vite playground |
 | `pnpm dev:next` | Start the Next.js App Router playground |
 | `pnpm dev:native` | Start Expo Metro for Android and iOS |
 | `pnpm lint` | Check source and Nx dependency boundaries |

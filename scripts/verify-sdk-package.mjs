@@ -41,7 +41,7 @@ async function run(cwd, command, ...args) {
 }
 
 const filesFor = {
-  web: ['main.tsx', 'index.html', 'tsconfig.json'],
+  web: ['main.tsx', 'index.html', 'retro.tsx', 'retro.html', 'tsconfig.json'],
   next: ['app/layout.tsx', 'app/page.tsx', 'app/demo.tsx', 'tsconfig.json'],
   native: ['App.tsx', 'index.ts', 'app.json', 'tsconfig.json'],
 };

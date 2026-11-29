@@ -2,7 +2,9 @@ import { parseDesignSystem } from '../packages/schema/src/index.ts';
 import { readDesignSystem } from './read-design-system.ts';
 
 const requested = process.argv.slice(2);
-const files = requested.length ? requested : ['configs/design-system.json', 'configs/design-system.template.json'];
+const files = requested.length ? requested : [
+  'configs/design-system.json', 'configs/design-system.template.json', 'configs/design-system.retro.json',
+];
 
 for (const file of files) {
   try {

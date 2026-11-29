@@ -171,6 +171,10 @@ Implemented the Phase 7 foundation tier in the order requested by the specificat
 
 Device layout, scrolling, gestures, text scaling and accessibility testing remain deferred. The 1.2.0 candidate retains private and unlicensed metadata.
 
+### Orange arcade playground example
+
+Added the [Ember Arcade configuration](../configs/design-system.retro.json) and a Vite preview at `/retro.html`. `pnpm dev:retro` generates the Web preset from that configuration. The preview uses direct MUI controls, with dark and light orange palettes, hard shadows, square controls, a pixel flame, and an interactive credit counter. The default Vite, Next.js and Expo commands still generate from the reference JSON. The example has no new runtime dependencies. [Configuration guide](configuration-reference.md#orange-pixel-arcade-example)
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.

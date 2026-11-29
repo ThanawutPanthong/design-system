@@ -13,6 +13,7 @@
     "test:integration": "node --test tests/foundation/boundaries.test.mjs",
     "build": "nx run-many -t build",
     "dev:web": "nx run playground-web:dev",
+    "dev:retro": "pnpm compile:design-system --web configs/design-system.retro.json && pnpm --filter playground-web dev --open /retro.html",
     "dev:next": "nx run playground-next:dev",
     "dev:native": "nx run playground-native:dev",
     "validate:config": "node scripts/validate-config.ts",
