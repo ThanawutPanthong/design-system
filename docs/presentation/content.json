@@ -1,0 +1,317 @@
+{
+  "title": "Yakginbuffet, explained",
+  "description": "From the first design file to an installed SDK",
+  "slides": [
+    {
+      "id": "start", "chapter": "Start here", "nav": "The idea", "title": "One design file.\nThree playgrounds.",
+      "lead": "Follow a Button from the rules you edit to the apps that render it.",
+      "type": "cover",
+      "nodes": [["Universal JSON", "The design you author"], ["Generated SDK", "The design apps install"], ["React and Next.js", "Material UI"], ["iOS and Android", "React Native"]],
+      "takeaway": "Yakginbuffet is a design-system SDK. Its playgrounds are working examples of how to use it.",
+      "notes": ["React and Next.js use the same Web SDK. The Expo playground uses the Native SDK and can be exported for both iOS and Android.", "A design system gives teams shared names and rules for choices like action color, component spacing, and focus styles. App code still decides what each control does."],
+      "links": [["Project specification", "../../PROJECT_SPEC.md"]]
+    },
+    {
+      "id": "pipeline", "chapter": "Start here", "nav": "The lifecycle", "title": "The path from input to app",
+      "lead": "Author a design, validate it, compile platform output, and ship the resulting package.",
+      "type": "flow",
+      "nodes": [["Author", "Universal JSON"], ["Validate", "Schema and references"], ["Resolve", "Core rules"], ["Compile", "Web + Native adapters"], ["Package", "One npm tarball"], ["Consume", "Install, build, render"]],
+      "takeaway": "The compiler runs during development or release. Theme mode, viewport, and interaction can change while an app is running.",
+      "notes": ["The packer compiles Web, iOS and Android against the same normalized design snapshot. The running app reads bundled data. It has no design configuration service to contact.", "The original Button and TextInput slice proved the whole path early. Later work expanded the Native component set."],
+      "links": [["Architecture overview", "../architecture/overview.md"], ["Diagram design reference", "https://github.com/cathrynlavery/diagram-design"]]
+    },
+    {
+      "id": "config", "chapter": "Author the design", "nav": "The files you edit", "title": "Start in configs/",
+      "lead": "Universal JSON combines tokens, theme modes, recipes, and platform overrides.",
+      "type": "table",
+      "headers": ["File", "Use it for"],
+      "rows": [["design-system.template.json", "Copy this when you want your own design."], ["design-system.json", "Read the reference values used by the standard build and test commands."], ["design-system.retro.json", "Explore Ember Arcade with an orange palette, square controls, and crisp shadows."], ["design-system.schema.json", "See the allowed fields and value shapes. An editor can use it for suggestions."]],
+      "takeaway": "Copy the template beside the schema to preserve the relative $schema link.",
+      "notes": ["schemaVersion describes the JSON contract. metadata.version describes the design revision. The npm package has its own version.", "The format supports a documented subset of the Design Tokens Community Group format plus this project's recipes, theme modes, and platform overrides."],
+      "links": [["Editable template", "../../configs/design-system.template.json"], ["Configuration reference", "../configuration-reference.md"]]
+    },
+    {
+      "id": "tokens", "chapter": "Author the design", "nav": "Tokens and aliases", "title": "Name a design decision once",
+      "lead": "A token is a named, typed value. An alias lets a rule refer to another token by name.",
+      "type": "flow",
+      "nodes": [["Primitive", "primitive.color.blue"], ["Semantic", "semantic.color.action"], ["Recipe", "button / solid / root"], ["Control", "Button background"]],
+      "takeaway": "Change semantic.color.action when you want the brand’s action color to change wherever the recipe uses it.",
+      "notes": ["Primitive values describe the raw palette or scale. Semantic tokens describe intent such as action, error, or surface. Component tokens such as component.button.minHeight give a component its own named design value.", "The reference Button height is 44 and its radius is 8. Universal colors are typed sRGB values. The adapters turn those into platform-ready colors and sizes."],
+      "links": [["Design tokens", "../specifications/design-tokens.md"]]
+    },
+    {
+      "id": "json-example",
+      "chapter": "Author the design",
+      "nav": "Read one JSON example",
+      "title": "See what an alias looks like",
+      "lead": "This excerpt from the reference design shows a color definition and the semantic name that points to it.",
+      "type": "examples",
+      "examples": [
+        {
+          "title": "Define the color",
+          "code": "\"blue\": {\n  \"$type\": \"color\",\n  \"$value\": {\n    \"colorSpace\": \"srgb\",\n    \"components\": [0.106, 0.259, 0.65]\n  }\n}",
+          "caption": "Inside tokens → primitive → color. Each sRGB channel is a number from 0 to 1."
+        },
+        {
+          "title": "Give it a purpose",
+          "code": "\"action\": {\n  \"$type\": \"color\",\n  \"$value\": \"{primitive.color.blue}\"\n}",
+          "caption": "Inside tokens → semantic → color. The Button recipe uses {semantic.color.action}."
+        }
+      ],
+      "takeaway": "Read the curly braces as “look up this token at the named path.”",
+      "links": [
+        [
+          "Reference JSON",
+          "../../configs/design-system.json"
+        ]
+      ]
+    },
+    {
+      "id": "modes", "chapter": "Author the design", "nav": "Themes and platforms", "title": "Same names, different values",
+      "lead": "Each theme mode starts from the base tokens. Target overrides come next, then aliases resolve against the effective values.",
+      "type": "flow",
+      "nodes": [["Base tokens", "The shared values"], ["Mode override", "Light, dark, or a named mode"], ["Target override", "Web or shared Native"], ["OS override", "iOS or Android when applicable"], ["Resolve aliases", "Use the winning typed value"]],
+      "takeaway": "The reference TextInput minimum height resolves to 44 on iOS and 48 on Android.",
+      "notes": ["Light and dark modes are required. The reference also includes a named studioLight mode. System preference selects the configured light or dark mode at runtime.", "Use an OS override when a real platform difference matters. This keeps most of the design shared."],
+      "links": [["Theme modes", "../specifications/theme-modes.md"], ["Platform overrides", "../specifications/platform-overrides.md"]]
+    },
+    {
+      "id": "recipes", "chapter": "Author the design", "nav": "Recipes and states", "title": "Give each control styling rules",
+      "lead": "A recipe describes which styles apply to the parts of a control in each situation.",
+      "type": "table",
+      "headers": ["Term", "Button or TextInput example"],
+      "rows": [["Slot", "Button root, label, or loading indicator. TextInput outline or helper text."], ["Variant", "A Button can be solid, outline, or ghost. Size is a separate choice."], ["State", "A Button can be pressed. An input can be focused and invalid at the same time."], ["Compound rule", "The pressed fill applies to a solid Button while it is enabled."], ["Responsive rule", "The reference Button gets wider horizontal padding at the tablet breakpoint."]],
+      "takeaway": "Style rules describe appearance. The Native control or the app still owns behavior such as activation and text editing.",
+      "notes": ["Logical slots give the adapters a shared language. Web maps them to actual MUI slots or selectors. Native maps them to typed View, Text, or Image style slots and supported native props.", "The recipe provides defaults and explicit precedence. Add a platform override only where the shared rules need to differ."],
+      "links": [["Component recipes", "../specifications/component-recipes.md"], ["State resolution", "../specifications/state-resolution.md"]]
+    },
+    {
+      "id": "validation", "chapter": "Build the SDK", "nav": "Validation and core", "title": "Catch errors before generating styles",
+      "lead": "The schema validates the input. The Core turns accepted data into resolved tokens and ordered recipe rules.",
+      "type": "compare",
+      "columns": [
+        {"title":"Schema package","label":"packages/schema","items":[["Structure", "Checks fields, types, and supported schema versions."], ["Safety and references", "Rejects malformed JSON, duplicate keys, missing aliases, cycles, and inconsistent recipe references."]]},
+        {"title":"Universal Core","label":"packages/core","items":[["Resolution", "Applies modes and target overrides, follows aliases, and records resolved values."], ["Rules", "Prepares ordered style layers with their conditions and source paths for the compiler."]]}
+      ],
+      "command": "pnpm validate:config configs/design-system.retro.json",
+      "notes": ["Diagnostics tell you the source path and, when relevant, the mode and platform. Fix the source JSON and regenerate.", "These packages are platform-free. They do not need React, MUI, or React Native to perform validation or resolution."],
+      "links": [["Universal Core", "../architecture/universal-core.md"], ["Format guide", "../specifications/universal-design-system.md"]]
+    },
+    {
+      "id": "precedence", "chapter": "Build the SDK", "nav": "Which style wins?", "title": "Try a Button state change",
+      "lead": "This illustration uses the reference Button’s action color, pressed color, radius, and minimum height.",
+      "type": "lab",
+      "states": [
+        {"id":"default","label":"Default","color":"#1b42a6","textColor":"#ffffff","opacity":1,"message":"The solid appearance uses the semantic action color."},
+        {"id":"pressed","label":"Pressed","color":"#143080","textColor":"#ffffff","opacity":1,"message":"The matching solid + pressed compound rule changes the fill."},
+        {"id":"disabled","label":"Disabled","color":"#1b42a6","textColor":"#ffffff","opacity":0.58,"message":"Disabled styling lowers opacity. The control blocks activation."}
+      ],
+      "takeaway": "Base → variants → variant compounds → states → state compounds → responsive rules → target overrides → app styles.",
+      "notes": ["Token resolution happens before these property layers. Later matching declarations win. An explicit reset can remove a property. Consumer styles are applied through the target integration, such as MUI sx or a Native style array.", "This preview is a teaching illustration. The actual SDK applies the same design decisions through MUI rules or React Native props and styles."],
+      "links": [["Precedence rules", "../specifications/state-resolution.md"]]
+    },
+    {
+      "id": "compiler", "chapter": "Build the SDK", "nav": "Compiler and artifacts", "title": "Compile once for each target",
+      "lead": "The compiler registers each adapter, checks capabilities, and writes verified output with a manifest.",
+      "type": "table",
+      "headers": ["Output", "What it tells you"],
+      "rows": [["universal/", "Resolved tokens, themes, and ordered recipes."], ["web/preset.ts + augmentation.ts", "MUI theme values and TypeScript additions, such as the tablet breakpoint."], ["native/ios/ + native/android/", "Typed recipes for each operating system."], ["metadata.json + manifest.json", "Design identity and file hashes for the artifact set."], ["reports/", "Unsupported values, fallback decisions, and compilation diagnostics."]],
+      "command": "pnpm compile:design-system",
+      "notes": ["The default command emits universal artifacts. Use pnpm compile:web or pnpm compile:native for platform presets. The SDK packer generates all targets together.", "An unsupported optional style produces a warning or uses a configured fallback. A required style with no supported mapping blocks the build. Dimension units and capabilities are handled by the target adapter."],
+      "links": [["Compiler and artifact layout", "../architecture/compiler.md"], ["Diagnostic guide", "../compiler-diagnostics.md"]]
+    },
+    {
+      "id": "adapters", "chapter": "Build the SDK", "nav": "Web and Native split", "title": "The design branches by platform",
+      "lead": "Both adapters consume the same normalized design. Each produces values that its own platform understands.",
+      "type": "compare",
+      "columns": [
+        {"title":"Material UI","label":"packages/mui-adapter → packages/web","items":[["Generated theme", "Maps palette, typography, spacing, radius, breakpoints and dedicated recipes."], ["Consumer API", "Apps import real MUI components and keep sx, slot props, and other MUI features."], ["Verified recipe mappings", "Universal Button maps to MUI Button. Universal TextInput maps to MUI TextField."]]},
+        {"title":"React Native","label":"packages/native-adapter → packages/native","items":[["Generated recipes", "Projects typed slots and values separately for iOS and Android."], ["Consumer API", "Apps import SDK controls such as Button, TextInput, and Switch with native props."], ["Runtime input", "The provider and controls supply OS, theme mode, width and interaction flags."]]}
+      ],
+      "takeaway": "For example, Switch track and thumb colors become native props. The platform supplies the switch geometry.",
+      "notes": ["A bare react-native import does not automatically receive the SDK wrapper’s styles. Use SDK exports for the themed Native components or use token hooks in custom components.", "The Web and Native dependency graphs are isolated. A platform app only needs its applicable peers."],
+      "links": [["MUI adapter", "../adapters/mui.md"], ["Native adapter", "../adapters/native.md"]]
+    },
+    {
+      "id": "runtime", "chapter": "Run and verify", "nav": "App runtime", "title": "What happens when the app opens?",
+      "lead": "The app mounts its DesignSystemProvider, which selects a bundled theme for the platform.",
+      "type": "flow",
+      "nodes": [["Import", "Choose /web or /native"], ["Mount provider", "Select a named or system mode"], ["Render", "Use MUI or SDK Native controls"], ["Interact", "Apply state and viewport rules"]],
+      "takeaway": "Changing light or dark mode uses data already bundled with the app. Shipping new token values requires a new build.",
+      "notes": ["The Next.js App Router example uses MUI’s cache provider to insert styles during server rendering. Browser tests check first paint and hydration.", "On Native, viewport and layout direction help resolve rules. The app still owns text and selection state for controlled inputs and connects callbacks to application logic."],
+      "links": [["Web integration", "../web-integration.md"], ["Next.js integration", "../nextjs-integration.md"], ["Native integration", "../native-integration.md"]]
+    },
+    {
+      "id": "app-code",
+      "chapter": "Run and verify",
+      "nav": "Read the app code",
+      "title": "The provider connects design to UI",
+      "lead": "Wrap a screen or the app root, then import the component from the correct library.",
+      "type": "examples",
+      "examples": [
+        {
+          "title": "React Web",
+          "code": "import Button from '@mui/material/Button';\nimport {\n  DesignSystemProvider,\n} from '@company/design-system/web';\n\nexport function App() {\n  return (\n    <DesignSystemProvider defaultMode=\"system\">\n      <Button variant=\"contained\">Save</Button>\n    </DesignSystemProvider>\n  );\n}",
+          "caption": "The SDK supplies the MUI theme. Button keeps its usual MUI API."
+        },
+        {
+          "title": "React Native",
+          "code": "import {\n  Button,\n  DesignSystemProvider,\n} from '@company/design-system/native';\n\nexport function App() {\n  return (\n    <DesignSystemProvider defaultMode=\"system\">\n      <Button appearance=\"solid\">Save</Button>\n    </DesignSystemProvider>\n  );\n}",
+          "caption": "The SDK supplies a themed Native Button. The app connects onPress to its own action."
+        }
+      ],
+      "notes": [
+        "In Next.js, wrap the Web provider with MUI’s App Router cache provider in the root layout. Keep interactive app logic in client components where appropriate."
+      ],
+      "links": [
+        [
+          "Next.js provider setup",
+          "../nextjs-integration.md"
+        ],
+        [
+          "Native component integration",
+          "../native-integration.md"
+        ]
+      ]
+    },
+    {
+      "id": "playgrounds", "chapter": "Run and verify", "nav": "Playgrounds", "title": "Choose the playground to run",
+      "lead": "Run commands from the repository root. The project uses Node 22.18 or newer within Node 22 and the pinned pnpm version.",
+      "type": "table",
+      "headers": ["Command", "What opens"],
+      "rows": [["pnpm dev:web", "Vite and MUI. Useful for checking theme styles and direct MUI usage."], ["pnpm dev:retro", "Vite at /retro.html. The orange Ember Arcade example."], ["pnpm dev:next", "Next.js App Router. Useful for SSR, style insertion and hydration."], ["pnpm dev:native", "Expo and Metro. Open the Native app with a compatible device or Android emulator."]],
+      "command": "pnpm install --frozen-lockfile",
+      "notes": ["The root scripts select each app explicitly. Nx handles task relationships. The project also has workspace generation commands for the Web and Native SDK presets.", "Use the current app dev scripts to see which configuration they compile. The Native dev script in this checkout compiles the Ember Arcade example before starting Expo. Standard package verification builds from the reference configuration.", "Expo bundle export checks packaging. An emulator or device lets you test the actual UI, keyboard and accessibility."],
+      "links": [["Getting started", "../getting-started.md"], ["Workspace commands", "../../package.json"]]
+    },
+    {
+      "id": "structure", "chapter": "Run and verify", "nav": "Repository map", "title": "Find the code by responsibility",
+      "lead": "A monorepo keeps the config, compiler, platform adapters, and sample apps together.",
+      "type": "table",
+      "headers": ["Where", "What belongs there"],
+      "rows": [["configs/", "Design inputs, template, and JSON Schema."], ["packages/schema, core, compiler", "Validation, token and recipe resolution, and build orchestration."], ["packages/mui-adapter, native-adapter", "Platform mapping and capability checks."], ["packages/web, native", "Providers, hooks, and themed Native controls."], ["apps/", "Vite, Next.js, and Expo consumers."], ["scripts/, tests/, .github/", "Build commands, regressions, and CI checks."], ["distribution/, artifacts/, docs/", "Package metadata, local archives when built, and project guides."]],
+      "notes": ["Start with PROJECT_SPEC.md for requirements and docs/implementation-plan.md for evidence and decisions. Nx tags and ESLint rules enforce module boundaries.", "The packages are in one workspace. Consumers install one distributable archive and import specific subpaths. Independent package tests catch problems that workspace links can hide."],
+      "links": [["Dependency boundaries", "../architecture/dependency-boundaries.md"], ["Implementation plan", "../implementation-plan.md"]]
+    },
+    {
+      "id": "testing", "chapter": "Run and verify", "nav": "How it is tested", "title": "Each check catches a different failure",
+      "lead": "The workflow checks the source, generated design, browser behavior, and installed package.",
+      "type": "table",
+      "headers": ["Check", "What it proves"],
+      "rows": [["pnpm lint · pnpm typecheck", "Checks source quality, package boundaries, and TypeScript."], ["pnpm validate:config · pnpm test", "Checks JSON, aliases, rules, generation, and adapter behavior."], ["pnpm test:integration", "Tests forbidden dependency directions."], ["pnpm test:web", "Builds Vite and Next.js, checks Chromium rendering, visual states and hydration."], ["pnpm test:native:components", "Exercises behavior in React Native’s test environment."], ["pnpm test:native:bundle", "Checks both Metro bundles and their dependency isolation."], ["pnpm package:verify", "Tests separate installs, declarations, upgrade and rollback."]],
+      "takeaway": "Use iOS and Android hardware or simulators for keyboard behavior, screen reader announcements, gestures, and larger text.",
+      "notes": ["The last recorded Native interactive verification passed 78 automated checks. This is recorded evidence for that milestone. Consult the plan and rerun the gates for additional changes.", "The visual matrix covers two Web apps, light and dark modes, narrow and wide views, and several interaction states. Native bundle checks verify exports rather than on-device rendering."],
+      "links": [["Visual validation", "../visual-validation.md"], ["CI workflow", "../../.github/workflows/ci.yml"]]
+    },
+    {
+      "id": "package", "chapter": "Ship the result", "nav": "The end product", "title": "One tarball, four entry points",
+      "lead": "The packer combines generated output, declarations, configuration, and reports into a versioned npm archive.",
+      "type": "table",
+      "headers": ["Import path", "What you get"],
+      "rows": [["@company/design-system/web", "MUI theme provider and Web token hooks."], ["@company/design-system/native", "Native provider, hooks and 17 themed components in the documented candidate."], ["@company/design-system/tokens", "Universal token snapshots and mode lookup."], ["@company/design-system/schema", "Universal JSON types and validation functions."]],
+      "command": "pnpm package:build",
+      "notes": ["The verified local candidate uses version 1.4.0. The name is temporary, and the manifest remains private and unlicensed pending publication approval.", "Package entry points use ESM and carry their own TypeScript declarations. Framework peers are optional at the package level. App consumers install the framework packages they use."],
+      "links": [["Distribution manifest", "../../distribution/package.json"], ["Release guide", "../releasing.md"]]
+    },
+    {
+      "id": "upgrade", "chapter": "Ship the result", "nav": "Install, upgrade, roll back", "title": "Install a design snapshot",
+      "lead": "From the consumer app, install the archive and import the SDK entry for that platform.",
+      "type": "flow",
+      "nodes": [["Build archive", "Use a distinct version"], ["Install in app", "npm install /path/to/file.tgz"], ["Build app", "Bundle the new design"], ["Deliver app", "Deploy or release"], ["Roll back", "Install the old archive and rebuild"]],
+      "command": "npm install /absolute/path/to/company-design-system-1.4.0.tgz",
+      "notes": ["The package test changes the reference Button from blue with radius 8 and height 44 to purple with radius 12 and height 48. It checks upgrade and rollback with unchanged consumer source.", "Install the applicable Web or Native peers in the consumer. A previously deployed app receives the new design when its rebuilt app is deployed or released.", "Publication requires approval of package name, registry, visibility, license, and the exact archive."],
+      "links": [["Installation", "../installation.md"], ["Migration and rollback", "../migration-guide.md"]]
+    },
+    {
+      "id": "build-order", "chapter": "Use the codebase", "nav": "How it was built", "title": "Build order and why it mattered",
+      "lead": "The project proved a narrow path from JSON to real apps before adding more components.",
+      "type": "table",
+      "headers": ["Phase", "What was built"],
+      "rows": [["0–1 · Plan and foundation", "Read the spec, agree on scope, set up the workspace, playgrounds, and checks."], ["2–3 · Contract and Core", "Define JSON, validation, aliases, themes, and recipe precedence."], ["4 · Compiler", "Create the adapter contract, target registration, diagnostics, and reproducible output."], ["5–7 · Platform implementation", "Prove MUI Button and TextField, then Native Button and TextInput. Expand Native foundation and interactive controls."], ["8 · Consumer verification", "Use shared visual fixtures and verify actual consumer builds."], ["9 · Distribution", "Build and test installable tarballs with isolated platform entry points."]],
+      "takeaway": "Keep the verified slice and the broader planned coverage visible in the implementation plan.",
+      "links": [["Phase gates and decisions", "../implementation-plan.md"]]
+    },
+    {
+      "id": "where-to-change", "chapter": "Use the codebase", "nav": "Where to make a change", "title": "Choose the file by what you want to change",
+      "lead": "Use this as a routing guide the next time you want to change a screen or the design system.",
+      "type": "table",
+      "headers": ["I want to change…", "Start here"],
+      "rows": [["Brand colors, font, radius or spacing", "Edit tokens or theme overrides in a copy of the JSON template."], ["A Button state or TextInput slot", "Edit the component recipe in the JSON and verify each affected target."], ["An incorrect Web or Native mapping", "Inspect the adapter and compatibility report. Add a test at the platform boundary."], ["A Native callback or accessibility state", "Inspect the component in packages/native/src and its component tests."], ["One screen’s layout or business logic", "Change the consumer app and use the SDK’s style override mechanism."], ["A new SDK export or distribution behavior", "Inspect the public entry point or distribution manifest and run package verification."]],
+      "takeaway": "Edit the source, regenerate, then test the same entry point your users will use.",
+      "links": [["Configuration reference", "../configuration-reference.md"], ["Custom components", "../custom-components.md"]]
+    },
+    {
+      "id": "troubleshooting",
+      "chapter": "Use the codebase",
+      "nav": "When something breaks",
+      "title": "Start with the first failing stage",
+      "lead": "Use the symptom to choose the smallest check that can explain it.",
+      "type": "table",
+      "headers": [
+        "If you see…",
+        "Check this first"
+      ],
+      "rows": [
+        [
+          "Engine warning on Node 26",
+          "Use a Node 22 release at or above 22.18. The repo has an .nvmrc."
+        ],
+        [
+          "Command dev not found",
+          "Run a named root script such as pnpm dev:web or pnpm dev:retro."
+        ],
+        [
+          "JSON rejected",
+          "Run pnpm validate:config with the file path and follow the reported JSON path."
+        ],
+        [
+          "Theme looks wrong in preview",
+          "Check which document the dev command generated. Stop Vite before switching between reference and retro generation."
+        ],
+        [
+          "Style skipped in compilation",
+          "Check the adapter report. Some optional properties need a supported fallback."
+        ],
+        [
+          "Expo Go SDK mismatch",
+          "Use an Expo Go build compatible with the project’s Expo SDK 56."
+        ],
+        [
+          "Package works only inside the repo",
+          "Run pnpm package:verify to check an actual archive in independent apps."
+        ]
+      ],
+      "takeaway": "Fix the earliest failure, then rerun the stages that depend on it.",
+      "links": [
+        [
+          "Troubleshooting guide",
+          "../troubleshooting.md"
+        ],
+        [
+          "Compiler diagnostics",
+          "../compiler-diagnostics.md"
+        ]
+      ]
+    },
+    {
+      "id": "first-change", "chapter": "Use the codebase", "nav": "Your first design change", "title": "Make one change and follow it",
+      "lead": "Start with the arcade example. Change the Button radius in the JSON, then compare the normal and pressed states in the playground.",
+      "type": "flow",
+      "nodes": [["Open", "configs/design-system.retro.json"], ["Edit", "component.button.radius"], ["Validate", "pnpm validate:config"], ["Preview", "pnpm dev:retro"], ["Package", "Use a fresh version for your design"]],
+      "takeaway": "You now know where to author a design, where it gets translated, and where it becomes visible.",
+      "notes": ["Look under tokens → component → button → radius. The current value aliases primitive.radius. You can retain the alias and edit the primitive, or use a typed dimension value for this component. Other controls can share the primitive radius.", "When switching configurations, restart the playground so the correct generated preset is loaded. The retro and reference Web previews share the Web generation output directory.", "For a separately installed app, run pnpm package:build --config configs/my-design.json --version 1.4.1 from the workspace, then install that archive from the app folder."],
+      "links": [["Ember Arcade JSON", "../../configs/design-system.retro.json"], ["Start here guide", "../getting-started.md"]]
+    },
+    {
+      "id": "status", "chapter": "Use the codebase", "nav": "Coverage and next gates", "title": "What is ready to use today?",
+      "lead": "The documented package can be installed locally. The project tracks rollout and device verification as separate milestones.",
+      "type": "compare",
+      "columns": [
+        {"title":"Available","label":"In the current candidate","items":[["Web", "MUI theme provider with dedicated Button and TextField recipes."], ["Native", "Ten foundation components, Button and TextInput, plus IconButton, Switch, Checkbox, Radio, and SearchInput."], ["Distribution", "A local versioned package with independent install, upgrade, and rollback evidence."]]},
+        {"title":"Still to decide or verify","label":"Before a production release","items":[["Coverage", "Choose any additional Web mappings or Native components required by real apps."], ["Devices", "Verify VoiceOver, TalkBack, keyboard, touch, scrolling, text scaling and screenshots."], ["Publication", "Approve package name, registry, visibility, license and release archive."]]}
+      ],
+      "takeaway": "Use the coverage guide to see exactly which component, slot, and behavior has evidence.",
+      "links": [["Component coverage", "../requirements/component-coverage.md"], ["Release status", "../releasing.md"], ["Implementation plan", "../implementation-plan.md"]]
+    }
+  ]
+}
