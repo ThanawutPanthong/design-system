@@ -4,6 +4,10 @@ A workspace for a JSON-driven MUI Web and React Native design system. [PROJECT_S
 
 Start with the [integration and configuration guides](docs/getting-started.md). The [visual validation guide](docs/visual-validation.md) explains the shared fixtures and how to save screenshots.
 
+## Playground preview
+
+![Ember Arcade dark theme in the Web playground and the React Native Android playground](docs/presentation/Screenshot%202026-11-29%20214742.png)
+
 ## Workspace setup
 
 Use Node.js 22.18 or later within the 22.x line and the pnpm version in the root package manifest. Run `pnpm install --frozen-lockfile` from the workspace root to install the locked dependencies.
