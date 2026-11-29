@@ -6,7 +6,7 @@ import { glob, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
@@ -14,8 +14,6 @@ import { chromium } from 'playwright';
 
 const workspace = fileURLToPath(new URL('../', import.meta.url));
 const { values } = parseArgs({ options: { 'out-dir': { type: 'string' } } });
-const temp = await mkdtemp(join(tmpdir(), 'design-sdk-consumers-'));
-const out = values['out-dir'] ? resolve(values['out-dir']) : join(temp, 'artifacts');
 const env = { ...process.env, CI: 'true', NEXT_TELEMETRY_DISABLED: '1', EXPO_NO_TELEMETRY: '1' };
 const sdk = '@company/design-system';
 const { version } = JSON.parse(await readFile(join(workspace, 'distribution/package.json'), 'utf8'));
@@ -29,6 +27,8 @@ const artifact = (version, directory = out) => join(directory, `company-design-s
 const sdkRoot = (cwd) => join(cwd, 'node_modules', sdk);
 const rgb = ({ channels }) => `rgb(${channels.join(', ')})`;
 const sha = (contents) => createHash('sha256').update(contents).digest('hex');
+const temp = await mkdtemp(join(tmpdir(), 'design-sdk-consumers-'));
+const out = values['out-dir'] ? resolve(values['out-dir']) : join(temp, 'artifacts');
 let browser;
 
 async function run(cwd, command, ...args) {
@@ -41,7 +41,7 @@ async function run(cwd, command, ...args) {
 }
 
 const filesFor = {
-  web: ['main.tsx', 'index.html', 'retro.tsx', 'retro.html', 'tsconfig.json'],
+  web: ['*.tsx', '*.html', 'vite.config.mjs', 'tsconfig.json', 'public/**/*'],
   next: ['app/layout.tsx', 'app/page.tsx', 'app/demo.tsx', 'tsconfig.json'],
   native: ['App.tsx', 'index.ts', 'app.json', 'tsconfig.json'],
 };
@@ -65,8 +65,15 @@ async function consumer(name) {
     dependencies: lock(dependencies), devDependencies: { ...lock(devDependencies), typescript: typeScript },
   }));
   await write(cwd, 'tsconfig.base.json', await readFile(join(workspace, 'tsconfig.base.json')));
-  const files = [...filesFor[name].filter((file) => file !== 'tsconfig.json'), 'visual-fixtures.json'];
-  for (const file of filesFor[name]) {
+  const files = [];
+  for await (const entry of glob(filesFor[name], { cwd: app, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = relative(app, join(entry.parentPath, entry.name)).replaceAll('\\', '/');
+    files.push(file);
+    if (file.startsWith('public/')) {
+      await write(cwd, file, await readFile(join(app, file)));
+      continue;
+    }
     const content = (await read(file))
       .replaceAll(`@design-system/${name === 'native' ? 'native' : 'web'}`, `${sdk}/${name === 'native' ? 'native' : 'web'}`)
       .replaceAll('@design-system/visual-fixtures', file.startsWith('app/') ? '../visual-fixtures.json' : './visual-fixtures.json')
@@ -74,8 +81,13 @@ async function consumer(name) {
     await write(cwd, file, content);
   }
   await write(cwd, 'visual-fixtures.json', await readFile(join(workspace, 'packages/visual-fixtures/fixtures.json')));
-  if (name === 'next') await write(cwd, 'next.config.mjs', 'export default { productionBrowserSourceMaps: true };\n');
-  return { cwd, files, name };
+  files.push('tsconfig.base.json', 'visual-fixtures.json');
+  if (name === 'next') {
+    await write(cwd, 'next.config.mjs', 'export default { productionBrowserSourceMaps: true };\n');
+    files.push('next.config.mjs');
+  }
+
+  return { cwd, files: files.sort(), name };
 }
 
 async function install(cwd, tarball, absent) {
@@ -94,18 +106,23 @@ async function install(cwd, tarball, absent) {
 }
 
 async function auditMaps(cwd, pattern, required, forbidden) {
-  const sources = new Map();
+  let entry;
+  let sourceCount = 0;
   for await (const path of glob(pattern, { cwd })) {
     const map = JSON.parse(await readFile(join(cwd, path), 'utf8'));
     for (const [index, source] of map.sources.entries()) {
-      if (source) sources.set(source.replaceAll('\\', '/'), map.sourcesContent?.[index]);
+      if (!source) continue;
+      const path = source.replaceAll('\\', '/');
+      sourceCount += 1;
+      assert.doesNotMatch(path, forbidden);
+      if (path === entry?.path || (!entry && required.test(path))) {
+        entry = { path, content: map.sourcesContent?.[index] };
+      }
     }
   }
-  assert.ok(sources.size > 0, `No source map inputs for ${cwd}/${pattern}`);
-  for (const path of sources.keys()) assert.doesNotMatch(path, forbidden);
-  const entry = [...sources].find(([path]) => required.test(path));
+  assert.ok(sourceCount > 0, `No source map inputs for ${cwd}/${pattern}`);
   assert.ok(entry, `Missing packed SDK entry in ${cwd}/${pattern}`);
-  return entry[1];
+  return entry.content;
 }
 
 async function webBehavior(project, design) {
@@ -122,11 +139,12 @@ async function webBehavior(project, design) {
   let log = '';
   child.stdout.on('data', (chunk) => { log = (log + chunk).slice(-4096); });
   child.stderr.on('data', (chunk) => { log = (log + chunk).slice(-4096); });
-  const finished = once(child, 'exit');
+  const finished = once(child, 'close');
   // Handle launch failures until the same promise is awaited in cleanup.
   void finished.catch(() => {});
-  const context = await browser.newContext({ colorScheme: 'light' });
+  let context;
   try {
+    context = await browser.newContext({ colorScheme: 'light' });
     let ready = false;
     for (let attempt = 0; attempt < 80 && child.exitCode === null; attempt++) {
       ready = await fetch(url, { signal: AbortSignal.timeout(1000) }).then((response) => response.ok, () => false);
@@ -159,11 +177,26 @@ async function webBehavior(project, design) {
       const css = getComputedStyle(element);
       return [css.backgroundColor, css.borderTopLeftRadius, css.minHeight];
     }), [rgb(design), `${design.radius}px`, `${design.height}px`]);
+    if (!isNext) {
+      await page.goto(new URL('/retro.html', url).href);
+      await page.getByRole('heading', { name: 'Ember Arcade', exact: true }).waitFor();
+      await page.getByRole('tab', { name: 'Game library' }).waitFor();
+      const artwork = await page.request.get(new URL('/arcade/ember.svg', url).href);
+      assert.match(artwork.headers()['content-type'] ?? '', /image\/svg\+xml/);
+    }
     assert.deepEqual(errors, []);
   } finally {
-    await context.close();
-    if (child.exitCode === null) child.kill();
-    await finished;
+    try {
+      await context?.close();
+    } finally {
+      child.kill();
+      const forceStop = setTimeout(() => child.kill('SIGKILL'), 5_000);
+      try {
+        await finished;
+      } finally {
+        clearTimeout(forceStop);
+      }
+    }
   }
 }
 
@@ -294,6 +327,9 @@ try {
     assert.deepEqual(before, after, `${project.name} consumer source changed`);
   }
 } finally {
-  await browser?.close();
-  await rm(temp, { recursive: true, force: true });
+  try {
+    await browser?.close();
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
 }

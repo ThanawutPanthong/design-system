@@ -189,6 +189,10 @@ The owner approved the next interactive batch. IconButton, Switch, Checkbox, Rad
 
 Device focus, gestures, keyboard and screen reader verification remain deferred. The 1.4.0 candidate is local, private and unlicensed.
 
+### Playground feature coverage
+
+Both Vite entries use the pinned MUI inventory in arcade library, player pass and scoreboard workflows. The default entry keeps the shared visual fixtures in a contact details flow. Expo uses all 17 implemented SDK components across player passes, teammate invites and saved games. The Vite and Expo playgrounds type-check, targeted ESLint passes, and Expo exports iOS and Android bundles. Chromium covers the Vite workflows and the existing Web visual matrix. Native device interaction and accessibility verification remain open. [Coverage inventory](requirements/component-coverage.md#playground-feature-coverage)
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.

@@ -48,6 +48,13 @@ Both tiers are included in the production Expo exports. Native device interactio
 
 In the React Native 0.85.3 slice, TextInput wraps a Native primitive and Button is composed on Pressable. View, Text, Pressable, Image, ScrollView, Switch, ActivityIndicator and Modal retain their upstream availability. DrawerLayoutAndroid and InputAccessoryView are platform-specific upstream controls. Native APIs such as AccessibilityInfo, Appearance, Keyboard and StyleSheet remain utilities. Evaluate advanced controls individually before selecting optional dependencies. [React Native Core inventory](https://reactnative.dev/docs/0.85/components-and-apis)
 
+## Playground feature coverage
+
+| Playground | Inventory in use | Try it |
+| --- | --- | --- |
+| React and Vite | All 130 entries in the [pinned MUI inventory](mui-inventory.md), including slots and startup infrastructure | Open the default or Ember Arcade entry. Browse and save games, book a cabinet with a player pass, and sort, page or inspect scores. The default entry also has a contact draft and confirmation flow. |
+| React Native and Expo | All 17 implemented SDK components | Issue a player pass, add an email to the invite list, and search, filter or change the layout of saved games. |
+
 ## First vertical slice
 
 | Recipe | Web target | Native target | Key evidence |

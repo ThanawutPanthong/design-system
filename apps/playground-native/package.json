@@ -8,7 +8,7 @@
     ]
   },
   "scripts": {
-    "dev": "expo start",
+    "dev": "node ../../scripts/compile-design-system.ts --native ../../configs/design-system.retro.json ../../packages/native/generated && expo start",
     "typecheck": "tsc -p tsconfig.json",
     "build": "expo export --platform ios --platform android"
   },
@@ -18,7 +18,8 @@
     "react-native": "0.85.3",
     "@design-system/native": "workspace:*",
     "expo-system-ui": "~56.0.5",
-    "@design-system/visual-fixtures": "workspace:*"
+    "@design-system/visual-fixtures": "workspace:*",
+    "react-native-safe-area-context": "~5.7.0"
   },
   "devDependencies": {
     "@types/react": "~19.2.2"

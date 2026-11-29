@@ -82,21 +82,78 @@ test('direct MUI components use generated recipes, tokens, states and consumer o
     const field = page.getByRole('textbox', { name: 'Email', exact: true });
     assert.equal(await field.getAttribute('type'), 'email');
     await field.focus();
-    await css(page, '.MuiOutlinedInput-notchedOutline', 'border-top-color', 'rgb(166, 20, 41)');
-    await css(page, '.MuiOutlinedInput-notchedOutline', 'border-top-width', '2px');
+    const emailOutline = `[data-testid="${visualFixtures.ids.invalidInput}"] .MuiOutlinedInput-notchedOutline`;
+    await css(page, emailOutline, 'border-top-color', 'rgb(166, 20, 41)');
+    await css(page, emailOutline, 'border-top-width', '2px');
     await page.keyboard.press('Tab');
     assert.ok(await save.evaluate((button) => button === document.activeElement));
     await css(page, selector, 'outline-width', '2px');
     await css(page, selector, 'outline-style', 'solid');
     await css(page, 'button.MuiButton-outlined', 'border-top-left-radius', '20px');
-    assert.ok(await page.getByRole('button', { name: 'Saving' }).isDisabled());
-    assert.notEqual(await page.getByRole('button', { name: 'Secondary' }).evaluate((button) =>
-      getComputedStyle(button).backgroundColor), 'rgb(27, 66, 166)');
+    const sample = page.getByRole('button', { name: 'Use sample email' });
+    assert.notEqual(await sample.evaluate((button) => getComputedStyle(button).backgroundColor), 'rgb(27, 66, 166)');
+    await sample.click();
+    await page.getByRole('button', { name: 'Confirm contact' }).click();
+    assert.ok(await page.getByRole('button', { name: 'Saving', exact: true }).isDisabled());
+    await page.getByText('Club notices will go to player@example.org.').waitFor();
     assert.match(await page.getByLabel('Theme token access').textContent(), /16px.*tokens available/);
     await page.getByRole('combobox', { name: 'Theme' }).selectOption('studioLight');
     await css(page, selector, 'background-color', 'rgb(84, 46, 163)');
     await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark');
     await css(page, 'body', 'background-color', 'rgb(18, 23, 41)');
+  } finally {
+    await page.close();
+  }
+});
+
+test('Vite arcade features connect library, pass and scoreboard controls', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  const issues = [];
+  page.on('pageerror', (error) => issues.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') issues.push(message.text());
+  });
+
+  try {
+    await page.goto(viteUrl);
+    await page.getByRole('combobox', { name: 'Find a game' }).fill('Moon');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Save Moon Circuit' }).click();
+    await page.getByRole('button', { name: 'Saved games (1)' }).click();
+    await page.getByRole('listitem').filter({ hasText: 'Moon Circuit' }).waitFor();
+    await page.getByRole('button', { name: 'Back to the arcade' }).click();
+
+    await page.getByRole('tab', { name: 'Player pass' }).click();
+    await page.getByRole('textbox', { name: 'Player name' }).fill('Mina');
+    await page.getByRole('textbox', { name: 'Receipt email' }).fill('mina@example.org');
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByRole('radio', { name: 'Tournament' }).check();
+    await page.getByRole('button', { name: 'Review pass' }).click();
+    await page.getByRole('dialog', { name: 'Review your arcade pass' }).getByText(/tournament session/).waitFor();
+    await page.getByRole('button', { name: 'Issue pass' }).click();
+    await page.getByText('Pass issued for Mina').waitFor();
+
+    await page.getByRole('tab', { name: 'Scoreboard' }).click();
+    const table = page.getByRole('table', { name: 'Club high scores' });
+    await table.getByRole('button', { name: 'Score' }).click();
+    const first = table.getByRole('row').nth(1);
+    await first.getByRole('button', { name: "View Ada's run" }).click();
+    await page.getByText('Ada scored 1,200 in Pixel Harbor.').waitFor();
+    await page.getByRole('button', { name: 'Close run' }).click();
+    await table.getByRole('button', { name: 'Go to next page' }).click();
+    await table.getByRole('button', { name: "View Mina's run" }).waitFor();
+
+    await page.getByRole('button', { name: 'Actions', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Scoring rules' }).click();
+    const rules = page.getByRole('dialog', { name: 'Scoring rules' });
+    await rules.waitFor();
+    await rules.getByRole('button', { name: 'Close rules' }).click();
+    await rules.waitFor({ state: 'hidden' });
+
+    await page.goto(new URL('/retro.html', viteUrl).href);
+    await page.getByRole('heading', { name: 'Ember Arcade', exact: true }).waitFor();
+    await page.getByRole('tab', { name: 'Game library' }).waitFor();
+    assert.deepEqual(issues, []);
   } finally {
     await page.close();
   }

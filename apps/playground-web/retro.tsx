@@ -6,8 +6,9 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { StyledEngineProvider, alpha, useTheme } from '@mui/material/styles';
 import { DesignSystemProvider, useDesignSystem } from '@design-system/web';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ArcadeFeatures } from './ArcadeFeatures';
 
 const flame = [
   '......oo....',
@@ -52,6 +53,10 @@ function Arcade() {
   const [missingName, setMissingName] = useState(false);
   const [credits, setCredits] = useState(0);
   const night = resolvedMode === 'dark';
+
+  useEffect(() => {
+    document.documentElement.removeAttribute('data-arcade-scheme');
+  }, []);
 
   function insertCoin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,6 +126,7 @@ function Arcade() {
           </Typography>
         </Stack>
       </Box>
+      <ArcadeFeatures />
     </Box>
   );
 }
