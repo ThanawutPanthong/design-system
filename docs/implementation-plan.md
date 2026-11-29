@@ -2,7 +2,7 @@
 
 ## Progress
 
-Phase 0 is **Verified**. The owner confirmed a greenfield launch. Phase 1 is **Verified** for the foundation scope on Node 22.23.5 and pnpm 10.34.2. Phase 2 is **Verified** for the schema and validation scope. Phase 3 is **Verified**. The owner delegated the precedence decision and the documented order was adopted. Phase 4 is **Verified** for compiler infrastructure. Phase 5 is **In progress** with the initial Web slice **Verified**. Phase 6 is **Verified** for the Native adapter slice. Phase 7 is **In progress** with Button, TextInput and all ten Native foundation exports implemented and verified by automated checks. The owner deferred device verification and authorized starting Phase 8. Phase 8 is **Verified in available environments for the initial slice**. Phase 9 local distribution is **Verified**. Registry publication awaits approval.
+Phase 0 is **Verified**. The owner confirmed a greenfield launch. Phase 1 is **Verified** for the foundation scope on Node 22.23.5 and pnpm 10.34.2. Phase 2 is **Verified** for the schema and validation scope. Phase 3 is **Verified**. The owner delegated the precedence decision and the documented order was adopted. Phase 4 is **Verified** for compiler infrastructure. Phase 5 is **In progress** with the initial Web slice **Verified**. Phase 6 is **Verified** for the Native adapter slice. Phase 7 is **In progress** with ten Native foundation exports and seven interactive controls implemented. The owner deferred device verification and authorized starting Phase 8. Phase 8 is **Verified in available environments for the initial slice**. Phase 9 local distribution is **Verified**. Registry publication awaits approval.
 
 ### Phase 1 foundation
 
@@ -175,6 +175,20 @@ Device layout, scrolling, gestures, text scaling and accessibility testing remai
 
 Added the [Ember Arcade configuration](../configs/design-system.retro.json) and a Vite preview at `/retro.html`. `pnpm dev:retro` generates the Web preset from that configuration. The preview uses direct MUI controls, with dark and light orange palettes, hard shadows, square controls, a pixel flame, and an interactive credit counter. The default Vite, Next.js and Expo commands still generate from the reference JSON. The example has no new runtime dependencies. [Configuration guide](configuration-reference.md#orange-pixel-arcade-example)
 
+### Native interactive expansion
+
+The owner approved the next interactive batch. IconButton, Switch, Checkbox, Radio and SearchInput are exported from the Native SDK and demonstrated together in the Expo playground. The reference JSON, template and Ember Arcade example supply their recipes. The controls keep caller-owned selection, use native callbacks and accessibility props, and resolve optional recipes for compatibility with earlier designs. The schema remains at 1.0.0 and there are no new runtime dependencies. [Interactive API](components/native-interactive.md) · [State ownership decision](architecture/decisions/0012-native-interactive-state.md)
+
+| Acceptance gate | Evidence |
+| --- | --- |
+| Configurations and adapter | `pnpm validate:config` passed for all three JSON examples. The Ember Arcade example compiled separately for Web and Native. The Native adapter tests cover both platform presets, interactive slots and the Switch track geometry diagnostic. |
+| Component behavior | `pnpm test:native:components` passed 16 tests, including six new cases covering accessible icon names, controlled Switch callbacks and color overrides, mixed Checkbox, Radio selection and controlled and uncontrolled search clearing. |
+| Workspace regression and exports | Frozen installation, lint, TypeScript, universal compilation and all three playground builds passed. The unit, boundary, Native component, Native bundle and Web suites passed 78 checks. Both Metro maps include the five new exports. |
+| Earlier configurations | The 1.4.0 package build passed using the design embedded in the 1.2.0 tarball and emitted declarations for all five new controls. |
+| Independent consumers | `pnpm package:verify --out-dir artifacts` passed type checks, production builds, dependency isolation, token upgrade and rollback in independent Node, Vite, Next.js and Expo consumers. The byte-identical baseline is `artifacts/company-design-system-1.4.0.tgz`. Version 1.5.0 was a verification fixture. |
+
+Device focus, gestures, keyboard and screen reader verification remain deferred. The 1.4.0 candidate is local, private and unlicensed.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.
@@ -241,3 +255,4 @@ The accepted recipe precedence, property dictionary and extension rules are docu
 - [0009 Native Button and TextInput composition](architecture/decisions/0009-native-control-composition.md) records native element ownership, event forwarding and style precedence.
 - [0010 Shared visual fixture expectations](architecture/decisions/0010-shared-visual-fixtures.md) records the fixture dependency boundary and platform-specific checks.
 - [0011 Optional Native foundation recipes](architecture/decisions/0011-optional-native-foundation-recipes.md) records slot categories and compatibility with older configuration snapshots.
+- [0012 Native interactive state and style ownership](architecture/decisions/0012-native-interactive-state.md) records selection, accessibility and native callback behavior.

@@ -1,6 +1,6 @@
 # Component coverage
 
-The first Web slice verifies dedicated mappings for Button and TextField on MUI 9.6.0. The Native SDK implements all ten foundation exports plus Button and TextInput. Device verification and broader Web and Native tiers remain open.
+The first Web slice verifies dedicated mappings for Button and TextField on MUI 9.6.0. The Native SDK implements all ten foundation exports and seven interactive controls. Device verification and broader Web and Native tiers remain open.
 
 ## Web
 
@@ -38,7 +38,13 @@ Track implementation and iOS/Android verification separately. The first-release 
 | View, Text, Pressable, Image, ScrollView | Themed Native primitives | Recipe projection, Native props and callbacks, refs where supported, style precedence and theme behavior covered in automated tests |
 | Stack, HorizontalStack, VerticalStack, Spacer, Divider | Layout helpers composed on Native View | Axis, spacing and style override cases covered in automated tests |
 
-Both groups are included in the production Expo exports. Native device interaction and accessibility evidence remains pending. [Foundation API and slots](../components/native-foundation.md)
+| Implemented interactive group | Classification | Evidence |
+| --- | --- | --- |
+| Button, IconButton, Checkbox, Radio | Composed on Native Pressable | Press, disabled, loading, selection and mixed-state behavior as applicable |
+| TextInput, SearchInput | Themed Native text input and search composition | Native refs, controlled and uncontrolled input, and clear behavior |
+| Switch | Themed Native primitive | Controlled value, track and thumb colors, native callbacks and disabled state |
+
+Both tiers are included in the production Expo exports. Native device interaction and accessibility evidence remains pending. [Foundation API](../components/native-foundation.md) · [Interactive API](../components/native-interactive.md)
 
 In the React Native 0.85.3 slice, TextInput wraps a Native primitive and Button is composed on Pressable. View, Text, Pressable, Image, ScrollView, Switch, ActivityIndicator and Modal retain their upstream availability. DrawerLayoutAndroid and InputAccessoryView are platform-specific upstream controls. Native APIs such as AccessibilityInfo, Appearance, Keyboard and StyleSheet remain utilities. Evaluate advanced controls individually before selecting optional dependencies. [React Native Core inventory](https://reactnative.dev/docs/0.85/components-and-apis)
 

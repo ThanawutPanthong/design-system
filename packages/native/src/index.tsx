@@ -6,6 +6,10 @@ export {
 } from './theme';
 export { Button, type ButtonProps } from './Button';
 export { TextInput, type TextInputProps } from './TextInput';
+export { IconButton, type IconButtonProps } from './IconButton';
+export { Switch, type SwitchProps } from './Switch';
+export { Checkbox, Radio, type CheckboxProps, type RadioProps } from './selection';
+export { SearchInput, type SearchInputProps } from './SearchInput';
 export {
   Image, Pressable, ScrollView, Text, View, type ImageProps, type PressableProps, type ScrollViewProps,
   type TextProps, type ViewProps,

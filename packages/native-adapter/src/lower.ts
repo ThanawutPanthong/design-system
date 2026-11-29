@@ -18,11 +18,21 @@ const recipeSlots: Readonly<Partial<Record<string, Readonly<Record<string, SlotK
   divider: { root: 'view' },
   button: { root: 'view', label: 'text', leadingIcon: 'view', trailingIcon: 'view', indicator: 'view' },
   textInput: { container: 'view', input: 'text', label: 'text', outline: 'view', helperText: 'text', leadingIcon: 'view', trailingIcon: 'view' },
+  iconButton: { root: 'view', icon: 'view' },
+  switch: { root: 'view', track: 'view', thumb: 'view' },
+  checkbox: { root: 'view', indicator: 'view', label: 'text', mark: 'text' },
+  radio: { root: 'view', indicator: 'view', label: 'text', mark: 'view' },
+  searchInput: { container: 'view', input: 'text', clearButton: 'view', clearLabel: 'text' },
 };
 const recipeStates: Readonly<Partial<Record<string, readonly string[]>>> = {
   pressable: ['pressed', 'disabled'],
   button: ['pressed', 'focused', 'disabled', 'loading'],
   textInput: ['focused', 'disabled', 'readOnly', 'required', 'error', 'invalid'],
+  iconButton: ['pressed', 'disabled', 'loading'],
+  switch: ['checked', 'unchecked', 'disabled'],
+  checkbox: ['checked', 'unchecked', 'indeterminate', 'pressed', 'disabled'],
+  radio: ['selected', 'checked', 'unchecked', 'pressed', 'disabled'],
+  searchInput: ['focused', 'disabled', 'readOnly', 'required', 'error', 'invalid'],
 };
 
 const direct = { status: 'direct' } as const;
@@ -195,6 +205,9 @@ export function nativeCapability(request: CapabilityRequest, target: TargetOptio
     const kind = slotKind(request.component, request.slot ?? '');
     if (!kind) return { status: 'unsupported', reason: 'This logical slot has no Native style category.' };
     if (request.kind === 'property' && request.property && request.value !== undefined) {
+      if (request.component === 'switch' && request.slot !== 'root' && request.property !== 'color') {
+        return unsupported('Native Switch track and thumb slots expose color through native props.').support;
+      }
       return lowerProperty({ ...target, platform: target.platform }, kind, request.slot ?? '', request.property, request.value).support;
     }
   }

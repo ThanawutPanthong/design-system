@@ -1,6 +1,6 @@
 {
   "name": "@company/design-system",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "Generated Material UI and React Native design system",

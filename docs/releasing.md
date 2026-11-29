@@ -10,7 +10,7 @@ pnpm package:build
 pnpm package:verify --out-dir artifacts
 ```
 
-The default build reads the [distribution version](../distribution/package.json). The current version writes `artifacts/company-design-system-1.2.0.tgz`. To build a distinct design revision, pass `--config path/to/design.json --version 1.3.0 --out-dir path/to/artifacts`. An existing archive can be reused when a rebuild is byte-identical. A conflicting rebuild exits with an error and preserves the original archive. The build prints the npm integrity value and validates the pack file list.
+The default build reads the [distribution version](../distribution/package.json). The current version writes `artifacts/company-design-system-1.4.0.tgz`. To build a distinct design revision, pass `--config path/to/design.json --version 1.4.1 --out-dir path/to/artifacts`. An existing archive can be reused when a rebuild is byte-identical. A conflicting rebuild exits with an error and preserves the original archive. The build prints the npm integrity value and validates the pack file list.
 
 In CI, config validation, compilation, lint, TypeScript, unit and integration tests, Native bundle auditing, and the Chromium visual suite run before `pnpm package:verify`. The package verifier uses real npm installs in independent Node, Vite, Next.js and Expo projects. It compares two builds of the reference archive, checks peer and bundle isolation, verifies typings, and rebuilds the three apps with the baseline, upgraded and restored artifacts. The verifier creates the purple test configuration at the next minor version in a temporary directory. It preserves the archives with `--out-dir`.
 

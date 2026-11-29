@@ -204,3 +204,28 @@ test('lowers foundation recipes to category-correct Native slots and keeps platf
   assert.ok(compiled.diagnostics.some(({ code, component, property }) =>
     code === 'UNSUPPORTED_PROPERTY' && component === 'image' && property === 'outlineWidth'));
 });
+
+test('projects interactive slots and reports unsupported native Switch geometry', () => {
+  const input = JSON.parse(reference);
+  input.components.switch.base.track.width = { value: 42, unit: 'px' };
+  const compiled = compileDesignSystem(JSON.stringify(input), options);
+  for (const platform of ['ios', 'android']) {
+    const { recipes } = selectNativeTheme(preset(compiled, platform));
+    const icon = resolveNativeRecipe(recipes.iconButton, { variants: { size: 'large' }, states: { pressed: true } });
+    assert.equal(getNativeSlot(icon, 'root', 'view').style.minWidth, 56);
+    assert.equal(getNativeSlot(icon, 'icon', 'view').foregroundColor, 'rgb(27, 66, 166)');
+    const enabled = resolveNativeRecipe(recipes.switch, { states: { checked: true } });
+    assert.equal(getNativeSlot(enabled, 'track', 'view').foregroundColor, 'rgb(27, 66, 166)');
+    assert.equal(getNativeSlot(enabled, 'track', 'view').style.width, undefined);
+    const mixed = resolveNativeRecipe(recipes.checkbox, { states: { indeterminate: true, pressed: true, disabled: true } });
+    assert.equal(getNativeSlot(mixed, 'indicator', 'view').style.backgroundColor, 'rgb(27, 66, 166)');
+    assert.equal(getNativeSlot(mixed, 'root', 'view').style.opacity, 0.58);
+    const radio = resolveNativeRecipe(recipes.radio, { states: { selected: true } });
+    assert.equal(getNativeSlot(radio, 'mark', 'view').style.borderRadius, 6);
+    const search = resolveNativeRecipe(recipes.searchInput);
+    assert.equal(getNativeSlot(search, 'clearLabel', 'text').style.fontSize, 22);
+    assert.equal(getNativeSlot(search, 'container', 'view').style.minHeight, 48);
+  }
+  assert.ok(compiled.diagnostics.some(({ code, component, property }) =>
+    code === 'UNSUPPORTED_PROPERTY' && component === 'switch' && property === 'width'));
+});

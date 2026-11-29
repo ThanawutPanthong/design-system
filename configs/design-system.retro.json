@@ -3,7 +3,7 @@
   "schemaVersion": "1.0.0",
   "metadata": {
     "name": "ember-arcade",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Orange pixel-arcade playground with light and dark themes."
   },
   "tokens": {
@@ -1039,6 +1039,339 @@
           }
         }
       }
+    },
+    "iconButton": {
+      "description": "An icon-only action that inherits Button behavior and has a square touch target.",
+      "slots": [
+        "root",
+        "icon"
+      ],
+      "base": {
+        "root": {
+          "minHeight": {
+            "value": 48,
+            "unit": "px"
+          },
+          "minWidth": {
+            "value": 48,
+            "unit": "px"
+          },
+          "paddingInline": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        "icon": {
+          "color": "{semantic.color.text}"
+        }
+      },
+      "defaults": {
+        "size": "medium"
+      },
+      "variantOrder": [
+        "size"
+      ],
+      "variants": {
+        "size": {
+          "small": {
+            "root": {
+              "minHeight": {
+                "value": 44,
+                "unit": "px"
+              },
+              "minWidth": {
+                "value": 44,
+                "unit": "px"
+              }
+            }
+          },
+          "medium": {},
+          "large": {
+            "root": {
+              "minHeight": {
+                "value": 56,
+                "unit": "px"
+              },
+              "minWidth": {
+                "value": 56,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "states": {
+        "pressed": {
+          "icon": {
+            "color": "{semantic.color.action}"
+          }
+        },
+        "disabled": {
+          "icon": {
+            "color": "{semantic.color.border}"
+          }
+        },
+        "loading": {}
+      },
+      "stateOrder": [
+        "pressed",
+        "loading",
+        "disabled"
+      ]
+    },
+    "switch": {
+      "description": "Color slots for the track and grip of a native switch.",
+      "slots": [
+        "root",
+        "track",
+        "thumb"
+      ],
+      "base": {
+        "root": {},
+        "track": {
+          "color": "{semantic.color.border}"
+        },
+        "thumb": {
+          "color": "{semantic.color.surface}"
+        }
+      },
+      "states": {
+        "checked": {
+          "track": {
+            "color": "{semantic.color.action}"
+          },
+          "thumb": {
+            "color": "{semantic.color.inverse}"
+          }
+        },
+        "unchecked": {},
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "unchecked",
+        "checked",
+        "disabled"
+      ]
+    },
+    "checkbox": {
+      "description": "Controlled checkbox with checked, unchecked, and mixed states.",
+      "slots": [
+        "root",
+        "indicator",
+        "label",
+        "mark"
+      ],
+      "base": {
+        "root": {
+          "flexDirection": "row",
+          "minHeight": {
+            "value": 44,
+            "unit": "px"
+          },
+          "alignItems": "center",
+          "gap": "{primitive.spacing.small}"
+        },
+        "indicator": {
+          "height": {
+            "value": 24,
+            "unit": "px"
+          },
+          "width": {
+            "value": 24,
+            "unit": "px"
+          },
+          "borderWidth": {
+            "value": 2,
+            "unit": "px"
+          },
+          "borderColor": "{semantic.color.border}",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "borderRadius": "{primitive.radius}"
+        },
+        "label": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}"
+        },
+        "mark": {
+          "color": "{semantic.color.inverse}",
+          "fontWeight": 700,
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      },
+      "states": {
+        "unchecked": {},
+        "checked": {
+          "indicator": {
+            "borderColor": "{semantic.color.action}",
+            "backgroundColor": "{semantic.color.action}"
+          }
+        },
+        "indeterminate": {
+          "indicator": {
+            "borderColor": "{semantic.color.action}",
+            "backgroundColor": "{semantic.color.action}"
+          }
+        },
+        "pressed": {
+          "root": {
+            "opacity": "{primitive.opacity.pressed}"
+          }
+        },
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "unchecked",
+        "checked",
+        "indeterminate",
+        "pressed",
+        "disabled"
+      ]
+    },
+    "radio": {
+      "description": "A controlled radio option with a circular selected marker.",
+      "slots": [
+        "root",
+        "indicator",
+        "label",
+        "mark"
+      ],
+      "base": {
+        "root": {
+          "flexDirection": "row",
+          "minHeight": {
+            "value": 44,
+            "unit": "px"
+          },
+          "alignItems": "center",
+          "gap": "{primitive.spacing.small}"
+        },
+        "indicator": {
+          "height": {
+            "value": 24,
+            "unit": "px"
+          },
+          "width": {
+            "value": 24,
+            "unit": "px"
+          },
+          "borderWidth": {
+            "value": 2,
+            "unit": "px"
+          },
+          "borderColor": "{semantic.color.border}",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "borderRadius": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "label": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}"
+        },
+        "mark": {
+          "width": {
+            "value": 12,
+            "unit": "px"
+          },
+          "height": {
+            "value": 12,
+            "unit": "px"
+          },
+          "borderRadius": {
+            "value": 6,
+            "unit": "px"
+          },
+          "backgroundColor": "{semantic.color.action}"
+        }
+      },
+      "states": {
+        "unchecked": {},
+        "checked": {},
+        "selected": {
+          "indicator": {
+            "borderColor": "{semantic.color.action}"
+          }
+        },
+        "pressed": {
+          "root": {
+            "opacity": "{primitive.opacity.pressed}"
+          }
+        },
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "unchecked",
+        "checked",
+        "selected",
+        "pressed",
+        "disabled"
+      ]
+    },
+    "searchInput": {
+      "description": "Search field with text input behavior and a themed clear action.",
+      "slots": [
+        "container",
+        "input",
+        "clearButton",
+        "clearLabel"
+      ],
+      "base": {
+        "container": {
+          "minHeight": {
+            "value": 48,
+            "unit": "px"
+          }
+        },
+        "input": {},
+        "clearButton": {
+          "marginInline": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        "clearLabel": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}",
+          "fontSize": {
+            "value": 22,
+            "unit": "px"
+          }
+        }
+      },
+      "states": {
+        "focused": {},
+        "disabled": {},
+        "readOnly": {},
+        "required": {},
+        "error": {},
+        "invalid": {}
+      },
+      "stateOrder": [
+        "readOnly",
+        "required",
+        "focused",
+        "error",
+        "invalid",
+        "disabled"
+      ]
     }
   },
   "platformOverrides": {

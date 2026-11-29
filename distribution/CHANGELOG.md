@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- Adds Native IconButton, Switch, Checkbox, Radio and SearchInput with Universal JSON recipes.
+- Preserves native Switch props and TextInput refs. Checkbox and Radio expose controlled selection and native accessibility semantics.
+
 ## 1.2.0
 
 - Adds the Native foundation tier: View, Text, Pressable, Image, ScrollView, Stack, HorizontalStack, VerticalStack, Spacer, and Divider.

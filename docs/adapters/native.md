@@ -51,6 +51,8 @@ View and text slots are lowered separately. Button exposes View slots for root, 
 
 The foundation recipes add a typed Image root and separate ScrollView viewport and content slots. The Image adapter reports unavailable properties such as outline and elevation as capability diagnostics. See the [foundation component reference](../components/native-foundation.md) for variants and state inputs.
 
+The interactive recipes add color slots for the Native Switch track and thumb. The adapter projects only `color` in those two slots through the native props and reports unsupported optional declarations. Checkbox and Radio retain independent indicator and mark slots for their selection states. [Interactive component reference](../components/native-interactive.md)
+
 Button receives pressed, focus, disabled and loading state flags from Native integrations. Hover requires a declared pointer-capable target and a real event. The touch-only baseline reports hover and Web-style focus-visible as unsupported. TextInput accepts focus, disabled, read-only, required, error and invalid flags as defined by the application or component. State flags choose styles and do not change activation, selection, keyboard or accessibility behavior on the control. [React Native Pressable](https://reactnative.dev/docs/0.85/pressable) · [React Native TextInput](https://reactnative.dev/docs/0.85/textinput)
 
 ## Build and verify

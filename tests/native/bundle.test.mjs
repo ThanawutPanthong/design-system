@@ -24,7 +24,7 @@ test('the iOS and Android Metro bundles include the provider without Web or comp
       assert.ok(names.length, `Metro source map missing for ${platform}`);
       const maps = await Promise.all(names.map(async (name) => JSON.parse(await readFile(join(bundles, name), 'utf8'))));
       const sources = maps.flatMap(({ sources }) => sources).filter(Boolean).map((path) => path.replaceAll('\\', '/'));
-      for (const component of ['index', 'theme', 'Button', 'TextInput', 'primitives', 'layout']) {
+      for (const component of ['index', 'theme', 'Button', 'TextInput', 'primitives', 'layout', 'IconButton', 'Switch', 'selection', 'SearchInput']) {
         assert.ok(sources.some((path) => path.includes(`packages/native/src/${component}.tsx`)), component);
       }
       assert.ok(sources.some((path) => path.includes('native-adapter/src/runtime.ts')));
