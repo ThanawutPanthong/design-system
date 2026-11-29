@@ -19,5 +19,6 @@
         "^generate"
       ]
     }
-  }
+  },
+  "analytics": false
 }
