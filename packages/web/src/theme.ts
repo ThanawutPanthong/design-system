@@ -73,16 +73,18 @@ function options(data: ModeData, dark?: ModeData): ThemeOptions {
   const { MuiButton: button, MuiTextField: textField } = data.components;
   const components: NonNullable<ThemeOptions['components']> = {};
   if (button || dark?.components.MuiButton) {
+    const rules = ruleStyles(button, dark?.components.MuiButton, system);
     components.MuiButton = {
       // The adapter only emits valid values from its MUI prop mapping.
       defaultProps: button?.defaultProps as Pick<ButtonProps, 'variant' | 'size' | 'color'> | undefined,
-      styleOverrides: { root: () => ruleStyles(button, dark?.components.MuiButton, system) },
+      styleOverrides: { root: () => rules },
     };
   }
   if (textField || dark?.components.MuiTextField) {
+    const rules = ruleStyles(textField, dark?.components.MuiTextField, system);
     components.MuiTextField = {
       defaultProps: textField?.defaultProps as Pick<TextFieldProps, 'variant'> | undefined,
-      styleOverrides: { root: () => ruleStyles(textField, dark?.components.MuiTextField, system) },
+      styleOverrides: { root: () => rules },
     };
   }
 

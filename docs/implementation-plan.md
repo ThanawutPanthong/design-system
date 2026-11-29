@@ -193,6 +193,14 @@ Device focus, gestures, keyboard and screen reader verification remain deferred.
 
 Both Vite entries use the pinned MUI inventory in arcade library, player pass and scoreboard workflows. The default entry keeps the shared visual fixtures in a contact details flow. Expo uses all 17 implemented SDK components across player passes, teammate invites and saved games. The Vite and Expo playgrounds type-check, targeted ESLint passes, and Expo exports iOS and Android bundles. Chromium covers the Vite workflows and the existing Web visual matrix. Native device interaction and accessibility verification remain open. [Coverage inventory](requirements/component-coverage.md#playground-feature-coverage)
 
+### Code quality and performance review
+
+- **Compiler:** An unchanged build keeps the installed artifacts and their timestamps after verifying both manifests against their files. Local median time for the write step with ten unchanged Native artifacts fell from 55.4 ms to 23.7 ms over 21 alternating Node 22.23.5 runs. Modified and unmanaged output still fails verification.
+- **Native:** The recipe resolver avoids temporary arrays in its inner loops. A local Node benchmark of 31,360 Android recipe resolutions per sample fell from 102.1 ms to 80.4 ms at the median across seven samples. All 112 sampled inputs produced equal styles and slot results. The provider freezes the selected platform preset on first use. Uncontrolled search tracks whether the field contains text, and the Expo pass and game filters own separate state.
+- **Web:** Cached themes reuse generated CSS rule arrays, and library artwork loads as it approaches the viewport. Vite still reports a large shared arcade chunk. The packed consumer includes both Vite entries and checks the arcade artwork response.
+- **Verification tooling:** The verifier releases browser contexts, preview processes and its temporary workspace on failure. Its source map audit retains only the SDK entry content used for comparison. Native device startup and memory profiling remain open.
+- **Checks:** Workspace lint, type checks, config validation, unit and boundary tests, production Web tests, Native component and Metro audits, and packed consumer baseline, upgrade and rollback all passed. Chromium held the same DOM and listener counts across 60 tab and drawer cycles after warmup. In a separate snapshot run, V8 code accounted for about 95% of the net heap growth across 60 cycles. This check covers the exercised Web flow.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.

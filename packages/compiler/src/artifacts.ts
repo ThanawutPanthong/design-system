@@ -92,6 +92,7 @@ async function readManaged(directory: string): Promise<ArtifactFile[]> {
   const manifest = await lstat(join(directory, manifestPath)).catch(() => undefined);
   if (!manifest?.isFile()) throw new Error('Refusing to replace an unmanaged artifact directory.');
   const files: ArtifactFile[] = [];
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
   async function visit(folder: string, prefix = ''): Promise<void> {
     const entries = await readdir(folder, { withFileTypes: true });
@@ -102,7 +103,7 @@ async function readManaged(directory: string): Promise<ArtifactFile[]> {
       const location = join(folder, entry.name);
       if (entry.isDirectory()) await visit(location, `${path}/`);
       else if (entry.isFile()) {
-        files.push({ path, content: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await readFile(location)) });
+        files.push({ path, content: decoder.decode(await readFile(location)) });
       } else throw new Error(`Unexpected non-file entry "${path}".`);
     }
   }
@@ -129,16 +130,23 @@ export async function writeArtifacts(output: string, files: readonly ArtifactFil
   const lock = join(parent, `.${folder}.compile-lock`);
   await mkdir(lock);
   try {
+    const existing = await lstat(directory).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      return undefined;
+    });
+    if (existing) {
+      const current = await readManaged(directory);
+      const currentManifest = current.find(({ path }) => path === manifestPath)?.content;
+      const nextManifest = snapshot.find(({ path }) => path === manifestPath)?.content;
+      // Both manifests have been verified against their files.
+      if (currentManifest === nextManifest) return;
+    }
+
     const staging = await mkdtemp(join(lock, 'stage-'));
     const previous = join(lock, 'previous');
     let installed = false;
     let backedUp = false;
     try {
-      const existing = await lstat(directory).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== 'ENOENT') throw error;
-        return undefined;
-      });
-      if (existing) await readManaged(directory);
       for (const { path, content } of snapshot) {
         const dest = join(staging, ...path.split('/'));
         await mkdir(dirname(dest), { recursive: true });

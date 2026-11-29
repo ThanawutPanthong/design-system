@@ -119,10 +119,20 @@ export function resolveNativeRecipe(recipe: NativeRecipe, options: NativeRecipeO
 
   function matches(condition: NativeCondition): boolean {
     if (condition.minWidth !== undefined && (width === undefined || width < condition.minWidth)) return false;
-    return Object.entries(condition.variants ?? {}).every(([name, value]) =>
-      Object.hasOwn(variants, name) && variants[name] === value)
-      && Object.entries(condition.states ?? {}).every(([name, value]) =>
-        (states !== undefined && Object.hasOwn(states, name) && states[name] === true) === value);
+    if (condition.variants) {
+      for (const name in condition.variants) {
+        if (Object.hasOwn(condition.variants, name)
+          && (!Object.hasOwn(variants, name) || variants[name] !== condition.variants[name])) return false;
+      }
+    }
+    if (condition.states) {
+      for (const name in condition.states) {
+        if (!Object.hasOwn(condition.states, name)) continue;
+        const active = states !== undefined && Object.hasOwn(states, name) && states[name] === true;
+        if (active !== condition.states[name]) return false;
+      }
+    }
+    return true;
   }
 
   const result: Partial<Record<string, ResolvedNativeSlot>> = Object.create(null);
@@ -131,9 +141,16 @@ export function resolveNativeRecipe(recipe: NativeRecipe, options: NativeRecipeO
     const winners = new Map<string, NativeDeclaration<SlotKind>>();
     for (const layer of slot.layers) {
       if (!matches(layer.when)) continue;
-      const ordered = Object.keys(layer.declarations);
-      for (const property of ['typography', ...ordered.filter((key) => key !== 'typography')]) {
-        const declaration = layer.declarations[property];
+      const { declarations } = layer;
+      // Apply the typography shorthand before any individual properties in the same layer.
+      const typography = declarations.typography;
+      if (typography !== undefined) {
+        winners.delete('typography');
+        if (typography !== null) winners.set('typography', typography);
+      }
+      for (const property in declarations) {
+        if (property === 'typography' || !Object.hasOwn(declarations, property)) continue;
+        const declaration = declarations[property];
         if (declaration === undefined) continue;
         winners.delete(property);
         if (declaration !== null) winners.set(property, declaration);

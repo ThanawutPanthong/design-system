@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -169,7 +169,13 @@ test('verifies hashes, refuses competing writes and replaces only a managed arti
     const attempts = await Promise.allSettled([writeArtifacts(output, first), writeArtifacts(output, first)]);
     assert.equal(attempts.filter(({ status }) => status === 'fulfilled').length, 1);
     assert.equal(attempts.filter(({ status }) => status === 'rejected').length, 1);
-    await writeFile(join(output, 'metadata.json'), '{}');
+    const metadata = join(output, 'metadata.json');
+    const originalTime = new Date('2020-01-01T00:00:00Z');
+    await utimes(metadata, originalTime, originalTime);
+    await writeArtifacts(output, first);
+    assert.equal((await stat(metadata)).mtimeMs, originalTime.getTime());
+
+    await writeFile(metadata, '{}');
     await assert.rejects(writeArtifacts(output, first), /modified/);
     assert.equal(await readFile(join(output, 'metadata.json'), 'utf8'), '{}');
   } finally {

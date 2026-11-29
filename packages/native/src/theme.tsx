@@ -24,12 +24,12 @@ function freezePreset<T>(value: T): T {
   return value;
 }
 
-const presets: Readonly<Record<NativePlatform, NativePreset>> = freezePreset({ ios, android });
+const presets = { ios, android } as const satisfies Readonly<Record<NativePlatform, NativePreset>>;
 
-function getPreset(): NativePreset {
+function getPreset() {
   const os = Platform.OS;
   if (os !== 'ios' && os !== 'android') throw new Error(`The Native design system has no preset for "${os}".`);
-  return presets[os];
+  return freezePreset(presets[os]);
 }
 
 type ThemeContextValue = {
@@ -49,7 +49,7 @@ export interface DesignSystemProviderProps {
 export function DesignSystemProvider({ children, mode, defaultMode, onModeChange }: DesignSystemProviderProps) {
   const preset = getPreset();
   const appearance = useColorScheme();
-  const [localMode, setLocalMode] = useState<NativeDesignMode>(defaultMode ?? ios.defaultMode);
+  const [localMode, setLocalMode] = useState<NativeDesignMode>(defaultMode ?? preset.defaultMode);
   const selection = mode ?? localMode;
   const theme = selectNativeTheme(preset, selection, appearance === 'light' || appearance === 'dark' ? appearance : null);
   const setMode = useCallback((next: NativeDesignMode) => {
