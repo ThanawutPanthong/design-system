@@ -1,0 +1,32 @@
+{
+  "actionSpace": {
+    "height": {
+      "small": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "medium": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "large": {
+        "$type": "dimension",
+        "$value": "56px"
+      }
+    },
+    "width": {
+      "small": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "medium": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "large": {
+        "$type": "dimension",
+        "$value": "56px"
+      }
+    }
+  }
+}

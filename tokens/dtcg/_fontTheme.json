@@ -1,0 +1,55 @@
+{
+  "_fontTheme": {
+    "fontFamily": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": [
+          "BBL Sans",
+          "sans-serif"
+        ]
+      },
+      "title": {
+        "$type": "fontFamily",
+        "$value": [
+          "BBL Sans",
+          "sans-serif"
+        ]
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": [
+          "BBL Sans",
+          "sans-serif"
+        ]
+      },
+      "label": {
+        "$type": "fontFamily",
+        "$value": [
+          "BBL Sans",
+          "sans-serif"
+        ]
+      },
+      "caption": {
+        "$type": "fontFamily",
+        "$value": [
+          "BBL Sans",
+          "sans-serif"
+        ]
+      },
+      "hyperlink": {
+        "$type": "fontFamily",
+        "$value": [
+          "BBL Sans",
+          "sans-serif"
+        ]
+      },
+      "onCard": {
+        "$type": "fontFamily",
+        "$value": [
+          "BBL Sans",
+          "sans-serif"
+        ]
+      }
+    }
+  }
+}

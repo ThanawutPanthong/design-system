@@ -1,0 +1,14 @@
+{
+  "eecPalette": {
+    "darkBlue": {
+      "80": {
+        "$type": "color",
+        "$value": "#022161"
+      },
+      "120": {
+        "$type": "color",
+        "$value": "#00000c"
+      }
+    }
+  }
+}

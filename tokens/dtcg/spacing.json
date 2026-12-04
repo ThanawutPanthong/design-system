@@ -1,0 +1,62 @@
+{
+  "spacing": {
+    "general": {
+      "space0": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "space0_5": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "space1": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "space1_5": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "space2": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "space2_5": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "space3": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "space4": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "space5": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "space6": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "space7": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "space8": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "space10": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "space12": {
+        "$type": "dimension",
+        "$value": "48px"
+      }
+    }
+  }
+}

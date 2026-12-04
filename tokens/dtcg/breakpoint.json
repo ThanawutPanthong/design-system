@@ -1,0 +1,16 @@
+{
+  "breakpoint": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "393px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "768px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "1440px"
+    }
+  }
+}

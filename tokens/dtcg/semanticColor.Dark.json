@@ -1,0 +1,1122 @@
+{
+  "semanticColor": {
+    "surface": {
+      "general": {
+        "generalDefault": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.120}"
+        },
+        "generallDefaultInverse": {
+          "$type": "color",
+          "$value": "{attaPalette.color.lightGray.10}"
+        },
+        "generalRised": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        },
+        "generalRisedInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "generalBrandDefault": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.110}"
+        },
+        "generallBrandDefaultInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.110}"
+        }
+      },
+      "input": {
+        "inputPrimaryActive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        },
+        "inputPrimaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        },
+        "inputSecondaryActive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.90}"
+        },
+        "inputSecondaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        }
+      },
+      "selection": {
+        "selectionPrimaryChecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "selectionPrimaryUnchecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.120}"
+        },
+        "selectionSecondaryChecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.120}"
+        },
+        "selectionSecondaryUnchecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.120}"
+        }
+      },
+      "action": {
+        "actionPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "actionPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        },
+        "actionPrimaryTonal": {
+          "$type": "color",
+          "$value": "#0064ff33"
+        },
+        "actionPrimaryTonalInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.10}"
+        },
+        "actionSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "actionSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.20}"
+        },
+        "actionTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "actionTertiaryInverse": {
+          "$type": "color",
+          "$value": "#e3e3e599"
+        }
+      },
+      "actionCard": {
+        "actionCardPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        }
+      },
+      "disable": {
+        "disablePrimary": {
+          "$type": "color",
+          "$value": "#0064ff33"
+        },
+        "disablePrimaryInverse": {
+          "$type": "color",
+          "$value": "#357ef833"
+        },
+        "disablePrimaryTonal": {
+          "$type": "color",
+          "$value": "#00338233"
+        },
+        "disablePrimaryTonalInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.20}"
+        },
+        "disableSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.90}"
+        },
+        "disableSecondaryInverse": {
+          "$type": "color",
+          "$value": "#e3e3e599"
+        },
+        "disableTertiary": {
+          "$type": "color",
+          "$value": "#32323880"
+        },
+        "disableNegative": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.110}"
+        }
+      },
+      "negative": {
+        "negativePrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.70}"
+        }
+      },
+      "display": {
+        "displayNeutral": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        },
+        "displayPrimary": {
+          "$type": "color",
+          "$value": "#0064ff33"
+        },
+        "displaySecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "displayTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        },
+        "displayPositive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.100}"
+        },
+        "displayNegative": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.110}"
+        },
+        "displayWarning": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.yellow.100}"
+        },
+        "displayPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.10}"
+        },
+        "displaySecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
+        },
+        "displayPositiveInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.10}"
+        },
+        "displayNegativeInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.20}"
+        },
+        "displayWarningInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.yellow.10}"
+        },
+        "displarEecGradientStart": {
+          "$type": "color",
+          "$value": "{eecPalette.darkBlue.120}"
+        },
+        "displarEecGradientEnd": {
+          "$type": "color",
+          "$value": "{eecPalette.darkBlue.80}"
+        }
+      },
+      "accent": {
+        "accentPurple": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.purple.90}"
+        },
+        "accentGrey": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        },
+        "accentGreen": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.70}"
+        },
+        "accentPink": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.60}"
+        },
+        "accentOrange": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.orange.100}"
+        },
+        "accentBrown": {
+          "$type": "color",
+          "$value": "{attaPalette.color.brown.100}"
+        }
+      },
+      "navigation": {
+        "navigationEmphasizedPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "navigationEmphasizedPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.black}"
+        },
+        "navigationEmphasizedSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.70}"
+        },
+        "navigationEmphasizedSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.20}"
+        },
+        "navigationEmphasizedTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.90}"
+        },
+        "navigationEmphasizedTertiaryInverse": {
+          "$type": "color",
+          "$value": "{attaPalette.color.lightGray.20}"
+        }
+      }
+    },
+    "border": {
+      "general": {
+        "generalPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "generalPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.20}"
+        },
+        "generalBrand": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        }
+      },
+      "display": {
+        "DisplayPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "displayPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        }
+      },
+      "action": {
+        "actionPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.90}"
+        },
+        "actionPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.50}"
+        },
+        "actionSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.90}"
+        },
+        "actionSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.20}"
+        }
+      },
+      "negative": {
+        "negativePrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.90}"
+        }
+      },
+      "selection": {
+        "selectionPrimaryChecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "selectionPrimaryUnchecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.90}"
+        },
+        "selectionSecondaryChecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "selectionSecondaryUnchecked": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        }
+      },
+      "disable": {
+        "disablePrimary": {
+          "$type": "color",
+          "$value": "#0064ff66"
+        },
+        "disablePrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.30}"
+        },
+        "disableSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        },
+        "disableSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.30}"
+        },
+        "disableTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.90}"
+        },
+        "disableNegative": {
+          "$type": "color",
+          "$value": "#e2105666"
+        }
+      },
+      "navigation": {
+        "navigationEmphasizedPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "navigationEmphasizedPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        }
+      },
+      "input": {
+        "inputInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "inputInactiveInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.60}"
+        },
+        "inputActive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "inputActiveInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        }
+      }
+    },
+    "content": {
+      "general": {
+        "generalPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.60}"
+        },
+        "generalSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
+        },
+        "generalTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "generalPositive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.10}"
+        },
+        "generalNegative": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.10}"
+        },
+        "generalWarning": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.yellow.10}"
+        },
+        "generalPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        },
+        "generalSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "generalTertiaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.70}"
+        },
+        "generalPositiveInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.80}"
+        },
+        "generalNegativeInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.yellow.80}"
+        },
+        "generalWarningInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.90}"
+        }
+      },
+      "input": {
+        "inputPrimaryActive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "inputPrimaryActiveInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        },
+        "inputPrimaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.70}"
+        },
+        "inputSecondaryActive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "inputSecondaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.70}"
+        }
+      },
+      "selection": {
+        "onSelectionPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        },
+        "onSelectionSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "SelectionPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "SelectionSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        }
+      },
+      "action": {
+        "actionPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "actionPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        },
+        "onActionPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "onActionPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "actionPrimaryTonal": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "onActionPrimaryTonal": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.60}"
+        },
+        "onActionPrimaryTonalInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        },
+        "actionSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "actionSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "onActionSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "onActionSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "actionTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        },
+        "actionTertiaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.70}"
+        },
+        "onActionTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        }
+      },
+      "actionCard": {
+        "actionPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "actionCardSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
+        },
+        "actionCardTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        }
+      },
+      "disable": {
+        "onDisablePrimary": {
+          "$type": "color",
+          "$value": "#ffffff66"
+        },
+        "onDisablePrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "onDisablePrimaryTonal": {
+          "$type": "color",
+          "$value": "#ffffff66"
+        },
+        "onDisablePrimaryTonalInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "disablePrimary": {
+          "$type": "color",
+          "$value": "#0064ff66"
+        },
+        "disablePrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.40}"
+        },
+        "disableSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        },
+        "disableSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "onDisableSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        },
+        "onDisableSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "disableTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        },
+        "disableTertiaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "onDisableTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        },
+        "onDisableTertiaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "onDisableNegative": {
+          "$type": "color",
+          "$value": "#ffffff66"
+        },
+        "disableNegative": {
+          "$type": "color",
+          "$value": "#e2105666"
+        }
+      },
+      "negative": {
+        "negativePrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.70}"
+        },
+        "onNegativePrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "negativeSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.100}"
+        },
+        "negativePrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.80}"
+        },
+        "negativeSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.20}"
+        }
+      },
+      "display": {
+        "displayPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.60}"
+        },
+        "displaySecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
+        },
+        "displayTertiary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "displayPositive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.10}"
+        },
+        "displayNegative": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.60}"
+        },
+        "displayWarning": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.yellow.10}"
+        },
+        "displayPrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.80}"
+        },
+        "displaySecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "displayPositiveInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.80}"
+        },
+        "displayNegativeInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.80}"
+        },
+        "displayWarningInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.yellow.90}"
+        }
+      },
+      "accent": {
+        "purple": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.purple.20}"
+        },
+        "grey": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
+        },
+        "green": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.green.10}"
+        },
+        "pink": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.10}"
+        },
+        "orange": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.orange.10}"
+        }
+      },
+      "navigation": {
+        "navigationEmphasizedPrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        },
+        "navigationEmphasizedSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "navigationSubtlePrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
+        },
+        "navigationSubtlePrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        },
+        "navigationSubtleSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.40}"
+        },
+        "navigationSubtleSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.80}"
+        }
+      }
+    },
+    "overlaySurface": {
+      "general": {
+        "generalPrimary": {
+          "$type": "color",
+          "$value": "#28282dcc"
+        },
+        "generalSecondary": {
+          "$type": "color",
+          "$value": "#f5f5f50d"
+        }
+      },
+      "action": {
+        "actionPrimaryHovered": {
+          "$type": "color",
+          "$value": "#0048b71f"
+        },
+        "actionPrimaryPressed": {
+          "$type": "color",
+          "$value": "#0048b729"
+        },
+        "actionPrimaryFocused": {
+          "$type": "color",
+          "$value": "#0048b71f"
+        },
+        "actionPrimaryInvereseHovered": {
+          "$type": "color",
+          "$value": "#0048b70f"
+        },
+        "actionPrimaryInveresePressed": {
+          "$type": "color",
+          "$value": "#0048b71f"
+        },
+        "actionPrimaryInvereseFocused": {
+          "$type": "color",
+          "$value": "#0048b70f"
+        },
+        "actionSecondaryHovered": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "actionSecondaryPressed": {
+          "$type": "color",
+          "$value": "#32323829"
+        },
+        "actionSecondaryFocused": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "actionSecondaryInvereseHovered": {
+          "$type": "color",
+          "$value": "#a9a9aa1f"
+        },
+        "actionSecondaryInveresePressed": {
+          "$type": "color",
+          "$value": "#a9a9aa29"
+        },
+        "actionSecondaryInvereseFocused": {
+          "$type": "color",
+          "$value": "#a9a9aa1f"
+        },
+        "actionTertiaryHovered": {
+          "$type": "color",
+          "$value": "#5e5e661f"
+        },
+        "actionTertiaryPressed": {
+          "$type": "color",
+          "$value": "#5e5e6629"
+        },
+        "actionTertiaryFocused": {
+          "$type": "color",
+          "$value": "#5e5e661f"
+        },
+        "actionTertiaryHoveredInverse": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "actionTertiaryPressedInverse": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "actionTertiaryFocusedInverse": {
+          "$type": "color",
+          "$value": "#3232380f"
+        }
+      },
+      "actionCard": {
+        "actionCardPrimarHovered": {
+          "$type": "color",
+          "$value": "#0000001a"
+        },
+        "actionCardPrimaryPressed": {
+          "$type": "color",
+          "$value": "#00000033"
+        },
+        "actionCardPrimaryFocused": {
+          "$type": "color",
+          "$value": "#0000001a"
+        }
+      },
+      "overflow": {
+        "overflowStart": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.110}"
+        },
+        "overflowInverseStart": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "overflowEnd": {
+          "$type": "color",
+          "$value": "#28282d00"
+        },
+        "overflowInverseEnd": {
+          "$type": "color",
+          "$value": "#ffffff00"
+        },
+        "overflowOnScreenStart": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.120}"
+        },
+        "overflowOnScreenInverseStart": {
+          "$type": "color",
+          "$value": "{attaPalette.color.lightGray.10}"
+        },
+        "overflowOnScreenEnd": {
+          "$type": "color",
+          "$value": "#17171a00"
+        },
+        "overflowOnScreenInverseEnd": {
+          "$type": "color",
+          "$value": "#fafafa00"
+        }
+      },
+      "display": {
+        "displayNeutralHovered": {
+          "$type": "color",
+          "$value": "#ffffff0d"
+        },
+        "displayNeutralPressed": {
+          "$type": "color",
+          "$value": "#ffffff1a"
+        },
+        "displayNeutralFocused": {
+          "$type": "color",
+          "$value": "#ffffff0d"
+        },
+        "displayTertiaryHovered": {
+          "$type": "color",
+          "$value": "#ffffff0f"
+        },
+        "displayTertiaryPressed": {
+          "$type": "color",
+          "$value": "#ffffff14"
+        },
+        "displayTertiaryFocused": {
+          "$type": "color",
+          "$value": "#ffffff0f"
+        }
+      },
+      "selection": {
+        "selectionPrimaryCheckedHovered": {
+          "$type": "color",
+          "$value": "#ffffff0d"
+        },
+        "selectionPrimaryCheckedPressed": {
+          "$type": "color",
+          "$value": "#ffffff33"
+        },
+        "selectionPrimaryCheckedFocused": {
+          "$type": "color",
+          "$value": "#ffffff0d"
+        },
+        "selectionPrimaryUncheckedHovered": {
+          "$type": "color",
+          "$value": "#ffffff0d"
+        },
+        "selectionPrimaryUncheckedPressed": {
+          "$type": "color",
+          "$value": "#ffffff33"
+        },
+        "selectionPrimaryUncheckedFocused": {
+          "$type": "color",
+          "$value": "#ffffff0d"
+        },
+        "selectionSecondaryCheckedHovered": {
+          "$type": "color",
+          "$value": "#0000001a"
+        },
+        "selectionSecondaryCheckedPressed": {
+          "$type": "color",
+          "$value": "#00000033"
+        },
+        "selectionSecondaryCheckedFocused": {
+          "$type": "color",
+          "$value": "#0000001a"
+        },
+        "selectionSecondaryUncheckedHovered": {
+          "$type": "color",
+          "$value": "#0000001a"
+        },
+        "selectionSecondaryUncheckedPressed": {
+          "$type": "color",
+          "$value": "#00000033"
+        },
+        "selectionSecondaryUncheckedFocused": {
+          "$type": "color",
+          "$value": "#0000001a"
+        }
+      },
+      "input": {
+        "inputSecondaryHovered": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "inputSecondaryPressed": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "inputSecondaryFocused": {
+          "$type": "color",
+          "$value": "#3232380f"
+        }
+      },
+      "negative": {
+        "negativePrimaryHovered": {
+          "$type": "color",
+          "$value": "#a30c421f"
+        },
+        "negativePrimaryPressed": {
+          "$type": "color",
+          "$value": "#a30c4229"
+        },
+        "negativePrimaryFocused": {
+          "$type": "color",
+          "$value": "#a30c421f"
+        },
+        "negativePrimaryInvereseHovered": {
+          "$type": "color",
+          "$value": "#a30c420f"
+        },
+        "negativePrimaryInveresePressed": {
+          "$type": "color",
+          "$value": "#a30c421f"
+        },
+        "negativePrimaryInvereseFocused": {
+          "$type": "color",
+          "$value": "#a30c420f"
+        }
+      },
+      "navigation": {
+        "navigationEmphasizedPrimaryHovered": {
+          "$type": "color",
+          "$value": "#0048b71f"
+        },
+        "navigationEmphasizedPrimaryPressed": {
+          "$type": "color",
+          "$value": "#0048b729"
+        },
+        "navigationEmphasizedPrimaryFocused": {
+          "$type": "color",
+          "$value": "#0048b71f"
+        },
+        "navigationEmphasizedPrimaryInvereseHovered": {
+          "$type": "color",
+          "$value": "#0048b70f"
+        },
+        "navigationEmphasizedPrimaryInveresePressed": {
+          "$type": "color",
+          "$value": "#0048b71f"
+        },
+        "navigationEmphasizedPrimaryInvereseFocused": {
+          "$type": "color",
+          "$value": "#0048b70f"
+        },
+        "navigationEmphasizedSecondaryHovered": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationEmphasizedSecondaryPressed": {
+          "$type": "color",
+          "$value": "#32323829"
+        },
+        "navigationEmphasizedSecondaryFocused": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationEmphasizedSecondaryInvereseHovered": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationEmphasizedSecondaryInveresePressed": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationEmphasizedSecondaryInvereseFocused": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationEmphasizedTertiaryHovered": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationEmphasizedTertiaryPressed": {
+          "$type": "color",
+          "$value": "#32323829"
+        },
+        "navigationEmphasizedTertiaryFocused": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationEmphasizedTertiaryInverseHovered": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationEmphasizedTertiaryInversePressed": {
+          "$type": "color",
+          "$value": "#32323829"
+        },
+        "navigationEmphasizedTertiaryInverseFocused": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationSubtlePrimaryHovered": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationSubtlePrimaryPreesed": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationSubtlePrimaryFocused": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationSubtlePrimaryInverseHovered": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationSubtlePrimaryInversePreesed": {
+          "$type": "color",
+          "$value": "#32323821"
+        },
+        "navigationSubtlePrimaryInverseFocused": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationSubtleSecodaryHovered": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationSubtleSecodaryPreesed": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationSubtleSecodaryFocused": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationSubtleSecodaryInversePreesed": {
+          "$type": "color",
+          "$value": "#3232380f"
+        },
+        "navigationSubtleSecodaryInverseHovered": {
+          "$type": "color",
+          "$value": "#3232381f"
+        },
+        "navigationSubtleSecodaryInverseFocused": {
+          "$type": "color",
+          "$value": "#3232380f"
+        }
+      },
+      "disable": {
+        "disablePrimary": {
+          "$type": "color",
+          "$value": "#32323899"
+        }
+      }
+    },
+    "utilities": {
+      "loading": {
+        "loadingSolid": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.90}"
+        },
+        "loadingTransparent": {
+          "$type": "color",
+          "$value": "#46464d00"
+        }
+      },
+      "shadow": {
+        "shadow": {
+          "$type": "color",
+          "$value": "#17171a4d"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "attaPalette": {
+    "color": {
+      "lightGray": {
+        "10": {
+          "$type": "color",
+          "$value": "#fafafa"
+        },
+        "20": {
+          "$type": "color",
+          "$value": "#ededed"
+        },
+        "30": {
+          "$type": "color",
+          "$value": "#e5e5e5"
+        },
+        "40": {
+          "$type": "color",
+          "$value": "#dbdbdb"
+        },
+        "50": {
+          "$type": "color",
+          "$value": "#d2d2d2"
+        },
+        "60": {
+          "$type": "color",
+          "$value": "#cacaca"
+        },
+        "70": {
+          "$type": "color",
+          "$value": "#c3c3c3"
+        },
+        "80": {
+          "$type": "color",
+          "$value": "#bcbcbc"
+        },
+        "90": {
+          "$type": "color",
+          "$value": "#b6b6b6"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#b0b0b0"
+        }
+      },
+      "brown": {
+        "10": {
+          "$type": "color",
+          "$value": "#fbf8f6"
+        },
+        "20": {
+          "$type": "color",
+          "$value": "#f3eae2"
+        },
+        "30": {
+          "$type": "color",
+          "$value": "#ede0d5"
+        },
+        "40": {
+          "$type": "color",
+          "$value": "#e4d2c1"
+        },
+        "50": {
+          "$type": "color",
+          "$value": "#dfc9b5"
+        },
+        "60": {
+          "$type": "color",
+          "$value": "#d7bca3"
+        },
+        "70": {
+          "$type": "color",
+          "$value": "#c4ab94"
+        },
+        "80": {
+          "$type": "color",
+          "$value": "#998574"
+        },
+        "90": {
+          "$type": "color",
+          "$value": "#76675a"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#5a4f44"
+        }
+      }
+    }
+  }
+}

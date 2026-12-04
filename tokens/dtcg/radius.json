@@ -1,0 +1,40 @@
+{
+  "radius": {
+    "radius0": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "radius1": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "radius1_5": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "radius2": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "radius2_5": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "radius3": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "radius4": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "radius5": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "radius25": {
+      "$type": "dimension",
+      "$value": "100px"
+    }
+  }
+}

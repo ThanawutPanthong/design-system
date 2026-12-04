@@ -1,0 +1,36 @@
+{
+  "componentColor": {
+    "surface": {
+      "searchResultHighlighter": {
+        "default": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.yellow.40}"
+        },
+        "current": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.orange.70}"
+        }
+      },
+      "slideBar": {
+        "default": {
+          "$type": "color",
+          "$value": "#ffffff1a"
+        }
+      }
+    },
+    "content": {
+      "action": {
+        "actionTertiarySpecial": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.blue.70}"
+        }
+      },
+      "searchResultHighlighter": {
+        "default": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.100}"
+        }
+      }
+    }
+  }
+}
