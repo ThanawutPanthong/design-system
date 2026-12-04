@@ -1,0 +1,22 @@
+{
+  "name": "token-demo-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tokens": "node scripts/figma-to-dtcg.mjs && node scripts/build-tokens.mjs",
+    "demo": "pnpm tokens && vite"
+  },
+  "dependencies": {
+    "@ds/tokens": "link:../../../../tokens",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "style-dictionary": "^5.8.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}
