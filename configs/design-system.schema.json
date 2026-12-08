@@ -1072,7 +1072,7 @@
         "$ref": "#/$defs/tokenOverride"
       },
       "minProperties": 0,
-      "maxProperties": 256
+      "maxProperties": 1024
     },
     "styleRule_display": {
       "anyOf": [

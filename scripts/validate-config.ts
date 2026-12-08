@@ -4,6 +4,7 @@ import { readDesignSystem } from './read-design-system.ts';
 const requested = process.argv.slice(2);
 const files = requested.length ? requested : [
   'configs/design-system.json', 'configs/design-system.template.json', 'configs/design-system.retro.json',
+  'configs/design-system.bbl.json',
 ];
 
 for (const file of files) {

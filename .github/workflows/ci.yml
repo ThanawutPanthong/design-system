@@ -24,6 +24,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm --filter @ds/tokens test
+      - run: pnpm tokens:build
+      - run: git diff --exit-code configs/design-system.bbl.json
       - run: pnpm validate:config
       - run: pnpm compile:design-system
       - run: pnpm test
