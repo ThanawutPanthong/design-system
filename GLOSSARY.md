@@ -5,7 +5,7 @@
 ## Language
 
 **Design Token**:
-ค่าดีไซน์ที่มีชื่อเรียก เช่น สี ฟอนต์ spacing radius ซึ่งเก็บรวมเป็น JSON กลางชุดเดียว
+ค่าดีไซน์ที่มีชื่อเรียกและมีชนิด เช่น สี ฟอนต์ spacing radius ซึ่งเก็บรวมเป็น JSON กลางชุดเดียว และอ้างถึง token ตัวอื่นได้ ในเอกสารของ SDK เรียกสั้นๆ ว่า **Token**
 _Avoid_: style, ค่า config, variable (ใน Figma เรียกว่า Variable แต่ฝั่งเราเรียก token)
 
 **Adapter**:
@@ -27,3 +27,15 @@ _Avoid_: alias token, theme token
 **Component Token**:
 Design Token ที่ใช้กับ component ตัวใดตัวหนึ่งเท่านั้น ทีม dev ใช้ได้เหมือน Semantic Token
 _Avoid_: local token
+
+**Theme mode**:
+A named set of overrides to **Token** values.
+
+**Component recipe**:
+A declaration of styles for a component's **Slots**, including variations based on design options and states.
+
+**Slot**:
+A logical part of a component addressed by a **Component recipe**. A slot can correspond to different rendered structures on different platforms.
+
+**Normalized design system**:
+The validated, platform-independent representation of design decisions consumed by adapters.

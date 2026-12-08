@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Design System Native Playground",
+    "slug": "design-system-native-playground",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "userInterfaceStyle": "automatic"
+  }
+}

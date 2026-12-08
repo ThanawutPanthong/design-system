@@ -1,0 +1,10 @@
+{
+  "name": "@design-system/visual-fixtures",
+  "private": true,
+  "exports": {
+    ".": "./fixtures.json"
+  },
+  "nx": {
+    "tags": ["layer:playground-fixtures"]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@design-system/compiler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "nx": { "tags": ["layer:compiler"] },
+  "exports": { ".": "./src/index.ts", "./artifacts": "./src/artifacts.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@design-system/core": "workspace:*", "@design-system/schema": "workspace:*" },
+  "devDependencies": { "@types/node": "^22.0.0" }
+}

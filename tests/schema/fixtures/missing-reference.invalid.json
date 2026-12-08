@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "metadata": {
+    "name": "sample",
+    "version": "1.0.0"
+  },
+  "tokens": {
+    "primitive": {
+      "gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      }
+    },
+    "semantic": {
+      "gap": {
+        "$type": "dimension",
+        "$value": "{primitive.gap}"
+      }
+    },
+    "component": {
+      "gap": {
+        "$type": "dimension",
+        "$value": "{semantic.gap}"
+      }
+    }
+  },
+  "themes": {
+    "default": "light",
+    "system": {
+      "light": "light",
+      "dark": "dark"
+    },
+    "modes": {
+      "light": {
+        "overrides": {}
+      },
+      "dark": {
+        "overrides": {}
+      }
+    }
+  },
+  "components": {
+    "panel": {
+      "slots": [
+        "root"
+      ],
+      "base": {
+        "root": {
+          "gap": "{component.unknown}"
+        }
+      }
+    }
+  }
+}

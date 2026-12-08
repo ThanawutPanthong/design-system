@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Nx prepares its native tooling and esbuild selects its platform binary.
+onlyBuiltDependencies:
+  - esbuild
+  - nx

@@ -1,0 +1,1427 @@
+{
+  "$schema": "./design-system.schema.json",
+  "schemaVersion": "1.0.0",
+  "metadata": {
+    "name": "ember-arcade",
+    "version": "1.1.0",
+    "description": "Orange pixel-arcade playground with light and dark themes."
+  },
+  "tokens": {
+    "primitive": {
+      "color": {
+        "transparent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0
+          }
+        },
+        "copper": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6784313725490196,
+              0.24705882352941178,
+              0.03137254901960784
+            ]
+          }
+        },
+        "copperPressed": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.49411764705882355,
+              0.16862745098039217,
+              0.027450980392156862
+            ]
+          }
+        },
+        "orange": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.5450980392156862,
+              0.19607843137254902
+            ]
+          }
+        },
+        "orangePressed": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8980392156862745,
+              0.41568627450980394,
+              0.12549019607843137
+            ]
+          }
+        },
+        "gold": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.8274509803921568,
+              0.42745098039215684
+            ]
+          }
+        },
+        "sand": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.9098039215686274,
+              0.7686274509803922
+            ]
+          }
+        },
+        "paper": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.9607843137254902,
+              0.8901960784313725
+            ]
+          }
+        },
+        "raspberry": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6431372549019608,
+              0.11764705882352941,
+              0.20392156862745098
+            ]
+          }
+        },
+        "blush": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.6235294117647059,
+              0.6588235294117647
+            ]
+          }
+        },
+        "espresso": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.17254901960784313,
+              0.09019607843137255,
+              0.058823529411764705
+            ]
+          }
+        },
+        "night": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.13725490196078433,
+              0.0784313725490196,
+              0.06274509803921569
+            ]
+          }
+        },
+        "cabinet": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2196078431372549,
+              0.12549019607843137,
+              0.09803921568627451
+            ]
+          }
+        },
+        "brick": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588235294117647,
+              0.396078431372549,
+              0.2627450980392157
+            ]
+          }
+        },
+        "cocoa": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4980392156862745,
+              0.2901960784313726,
+              0.19607843137254902
+            ]
+          }
+        },
+        "coin": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.7529411764705882,
+              0.4666666666666667
+            ]
+          }
+        }
+      },
+      "spacing": {
+        "small": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
+        },
+        "medium": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "large": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "breakpoint": {
+        "tablet": {
+          "$type": "dimension",
+          "$value": {
+            "value": 640,
+            "unit": "px"
+          }
+        }
+      },
+      "opacity": {
+        "disabled": {
+          "$type": "number",
+          "$value": 0.58
+        },
+        "pressed": {
+          "$type": "number",
+          "$value": 0.78
+        }
+      },
+      "font": {
+        "family": {
+          "$type": "fontFamily",
+          "$value": "monospace"
+        },
+        "bodySize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.4
+        }
+      },
+      "motion": {
+        "duration": {
+          "$type": "duration",
+          "$value": {
+            "value": 70,
+            "unit": "ms"
+          }
+        },
+        "ease": {
+          "$type": "cubicBezier",
+          "$value": [
+            0.2,
+            0,
+            0.2,
+            1
+          ]
+        }
+      },
+      "stroke": {
+        "$type": "strokeStyle",
+        "$value": "solid"
+      }
+    },
+    "semantic": {
+      "color": {
+        "action": {
+          "$type": "color",
+          "$value": "{primitive.color.copper}"
+        },
+        "actionPressed": {
+          "$type": "color",
+          "$value": "{primitive.color.copperPressed}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{primitive.color.sand}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{primitive.color.espresso}"
+        },
+        "inverse": {
+          "$type": "color",
+          "$value": "{primitive.color.paper}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{primitive.color.cocoa}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{primitive.color.copper}"
+        },
+        "error": {
+          "$type": "color",
+          "$value": "{primitive.color.raspberry}"
+        },
+        "clear": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "warning": {
+          "$type": "color",
+          "$value": "{primitive.color.gold}"
+        },
+        "background": {
+          "default": {
+            "$type": "color",
+            "$value": "{primitive.color.sand}"
+          },
+          "surface": {
+            "$type": "color",
+            "$value": "{primitive.color.paper}"
+          }
+        }
+      },
+      "typography": {
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{primitive.font.family}",
+            "fontSize": "{primitive.font.bodySize}",
+            "fontWeight": "{primitive.font.weight}",
+            "letterSpacing": "{primitive.font.tracking}",
+            "lineHeight": "{primitive.font.lineHeight}"
+          }
+        },
+        "eyebrow": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{primitive.font.family}",
+            "fontSize": {
+              "value": 14,
+              "unit": "px"
+            },
+            "fontWeight": "{primitive.font.weight}",
+            "letterSpacing": "{primitive.font.tracking}",
+            "lineHeight": "{primitive.font.lineHeight}"
+          }
+        },
+        "h1": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{primitive.font.family}",
+            "fontSize": {
+              "value": 48,
+              "unit": "px"
+            },
+            "fontWeight": 900,
+            "letterSpacing": {
+              "value": -2,
+              "unit": "px"
+            },
+            "lineHeight": 1.05
+          }
+        }
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "{semantic.color.border}",
+          "width": {
+            "value": 2,
+            "unit": "px"
+          },
+          "style": "{primitive.stroke}"
+        }
+      },
+      "shadow": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "{semantic.color.border}",
+            "offsetX": {
+              "value": 4,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 4,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ]
+      },
+      "gradient": {
+        "$type": "gradient",
+        "$value": [
+          {
+            "color": "{semantic.color.action}",
+            "position": 0
+          },
+          {
+            "color": "{semantic.color.actionPressed}",
+            "position": 1
+          }
+        ]
+      },
+      "transition": {
+        "$type": "transition",
+        "$value": {
+          "duration": "{primitive.motion.duration}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{primitive.motion.ease}"
+        }
+      },
+      "pressedShadow": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "{semantic.color.border}",
+            "offsetX": {
+              "value": 1,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ]
+      }
+    },
+    "component": {
+      "button": {
+        "minHeight": {
+          "$type": "dimension",
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{primitive.radius}"
+        }
+      },
+      "textInput": {
+        "minHeight": {
+          "$type": "dimension",
+          "$value": {
+            "value": 44,
+            "unit": "px"
+          }
+        }
+      }
+    }
+  },
+  "themes": {
+    "default": "dark",
+    "system": {
+      "light": "light",
+      "dark": "dark"
+    },
+    "modes": {
+      "light": {
+        "overrides": {}
+      },
+      "dark": {
+        "overrides": {
+          "semantic.color.action": {
+            "$value": "{primitive.color.orange}"
+          },
+          "semantic.color.actionPressed": {
+            "$value": "{primitive.color.orangePressed}"
+          },
+          "semantic.color.surface": {
+            "$value": "{primitive.color.night}"
+          },
+          "semantic.color.text": {
+            "$value": "{primitive.color.sand}"
+          },
+          "semantic.color.inverse": {
+            "$value": "{primitive.color.espresso}"
+          },
+          "semantic.color.border": {
+            "$value": "{primitive.color.brick}"
+          },
+          "semantic.color.focus": {
+            "$value": "{primitive.color.gold}"
+          },
+          "semantic.color.error": {
+            "$value": "{primitive.color.blush}"
+          },
+          "semantic.color.warning": {
+            "$value": "{primitive.color.coin}"
+          },
+          "semantic.color.background.default": {
+            "$value": "{primitive.color.night}"
+          },
+          "semantic.color.background.surface": {
+            "$value": "{primitive.color.cabinet}"
+          }
+        }
+      }
+    }
+  },
+  "breakpoints": {
+    "tablet": "{primitive.breakpoint.tablet}"
+  },
+  "components": {
+    "button": {
+      "description": "Primary action with optional icons and progress indicator.",
+      "slots": [
+        "root",
+        "label",
+        "leadingIcon",
+        "trailingIcon",
+        "indicator"
+      ],
+      "base": {
+        "root": {
+          "minHeight": "{component.button.minHeight}",
+          "borderRadius": "{component.button.radius}",
+          "paddingInline": "{primitive.spacing.medium}",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "borderWidth": {
+            "value": 2,
+            "unit": "px"
+          },
+          "borderStyle": "solid",
+          "transition": "{semantic.transition}"
+        },
+        "label": {
+          "typography": "{semantic.typography.body}"
+        }
+      },
+      "defaults": {
+        "appearance": "solid",
+        "size": "medium",
+        "intent": "primary"
+      },
+      "variantOrder": [
+        "appearance",
+        "size",
+        "intent"
+      ],
+      "variants": {
+        "appearance": {
+          "solid": {
+            "root": {
+              "backgroundColor": "{semantic.color.action}",
+              "borderColor": "{semantic.color.border}",
+              "shadow": "{semantic.shadow}"
+            },
+            "label": {
+              "color": "{semantic.color.inverse}"
+            }
+          },
+          "outline": {
+            "root": {
+              "backgroundColor": "{semantic.color.clear}",
+              "borderColor": "{semantic.color.border}",
+              "borderWidth": {
+                "value": 2,
+                "unit": "px"
+              }
+            },
+            "label": {
+              "color": "{semantic.color.text}"
+            }
+          },
+          "ghost": {
+            "root": {
+              "backgroundColor": "{semantic.color.clear}",
+              "borderColor": "{semantic.color.clear}"
+            },
+            "label": {
+              "color": "{semantic.color.text}"
+            }
+          }
+        },
+        "size": {
+          "small": {
+            "root": {
+              "paddingInline": "{primitive.spacing.small}"
+            }
+          },
+          "medium": {},
+          "large": {
+            "root": {
+              "minHeight": {
+                "value": 48,
+                "unit": "px"
+              }
+            }
+          }
+        },
+        "intent": {
+          "primary": {},
+          "neutral": {}
+        }
+      },
+      "states": {
+        "hover": {},
+        "pressed": {},
+        "focusVisible": {
+          "root": {
+            "outlineColor": {
+              "value": "{semantic.color.focus}",
+              "fallback": "{semantic.color.border}"
+            },
+            "outlineWidth": {
+              "value": 3,
+              "unit": "px"
+            }
+          }
+        },
+        "loading": {
+          "indicator": {
+            "color": "{semantic.color.inverse}"
+          }
+        },
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "hover",
+        "pressed",
+        "focusVisible",
+        "loading",
+        "disabled"
+      ],
+      "compoundVariants": [
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionPressed}",
+              "shadow": "{semantic.pressedShadow}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutral"
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.border}"
+            }
+          }
+        }
+      ],
+      "responsive": [
+        {
+          "at": "tablet",
+          "styles": {
+            "root": {
+              "paddingInline": "{primitive.spacing.large}"
+            }
+          }
+        }
+      ],
+      "platformOverrides": {
+        "web": {
+          "root": {
+            "cursor": "pointer"
+          }
+        },
+        "native": {
+          "root": {
+            "paddingBlock": "{primitive.spacing.small}",
+            "flexDirection": "row",
+            "gap": "{primitive.spacing.small}"
+          }
+        },
+        "android": {
+          "root": {
+            "elevation": 2
+          }
+        }
+      }
+    },
+    "textInput": {
+      "slots": [
+        "container",
+        "input",
+        "label",
+        "outline",
+        "helperText",
+        "leadingIcon",
+        "trailingIcon"
+      ],
+      "base": {
+        "container": {
+          "minHeight": "{component.textInput.minHeight}",
+          "backgroundColor": "{semantic.color.background.surface}",
+          "borderRadius": "{primitive.radius}"
+        },
+        "input": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}",
+          "paddingInline": "{primitive.spacing.small}"
+        },
+        "label": {
+          "color": "{semantic.color.text}"
+        },
+        "outline": {
+          "borderWidth": {
+            "value": 2,
+            "unit": "px"
+          },
+          "borderColor": "{semantic.color.border}"
+        },
+        "helperText": {
+          "color": "{semantic.color.text}"
+        }
+      },
+      "defaults": {
+        "appearance": "outline"
+      },
+      "variantOrder": [
+        "appearance"
+      ],
+      "variants": {
+        "appearance": {
+          "outline": {},
+          "plain": {
+            "outline": {
+              "borderWidth": null
+            }
+          }
+        }
+      },
+      "states": {
+        "focused": {
+          "outline": {
+            "borderColor": "{semantic.color.focus}"
+          }
+        },
+        "error": {
+          "outline": {
+            "borderColor": "{semantic.color.error}"
+          },
+          "helperText": {
+            "color": "{semantic.color.error}"
+          }
+        },
+        "readOnly": {},
+        "required": {},
+        "disabled": {
+          "container": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "readOnly",
+        "required",
+        "focused",
+        "error",
+        "disabled"
+      ],
+      "compoundVariants": [
+        {
+          "when": {
+            "states": {
+              "focused": true,
+              "error": true
+            }
+          },
+          "styles": {
+            "outline": {
+              "borderWidth": {
+                "value": 3,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      ],
+      "platformOverrides": {
+        "native": {
+          "container": {
+            "flexDirection": "row"
+          },
+          "input": {
+            "flexGrow": 1,
+            "flexShrink": 1
+          }
+        }
+      }
+    },
+    "view": {
+      "description": "Native container with an optional themed surface.",
+      "slots": [
+        "root"
+      ],
+      "base": {
+        "root": {}
+      },
+      "defaults": {
+        "appearance": "plain"
+      },
+      "variantOrder": [
+        "appearance"
+      ],
+      "variants": {
+        "appearance": {
+          "plain": {},
+          "surface": {
+            "root": {
+              "backgroundColor": "{semantic.color.surface}",
+              "borderRadius": "{primitive.radius}"
+            }
+          }
+        }
+      }
+    },
+    "text": {
+      "description": "Native body and eyebrow text with semantic text color.",
+      "slots": [
+        "root"
+      ],
+      "base": {
+        "root": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}"
+        }
+      },
+      "defaults": {
+        "variant": "body"
+      },
+      "variantOrder": [
+        "variant"
+      ],
+      "variants": {
+        "variant": {
+          "body": {},
+          "eyebrow": {
+            "root": {
+              "typography": "{semantic.typography.eyebrow}"
+            }
+          }
+        }
+      }
+    },
+    "pressable": {
+      "description": "Native pressable primitive with feedback on press and disable.",
+      "slots": [
+        "root"
+      ],
+      "base": {
+        "root": {}
+      },
+      "states": {
+        "pressed": {
+          "root": {
+            "opacity": "{primitive.opacity.pressed}"
+          }
+        },
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "pressed",
+        "disabled"
+      ]
+    },
+    "image": {
+      "description": "Native Image with an optional token-based radius.",
+      "slots": [
+        "root"
+      ],
+      "base": {
+        "root": {}
+      },
+      "defaults": {
+        "appearance": "plain"
+      },
+      "variantOrder": [
+        "appearance"
+      ],
+      "variants": {
+        "appearance": {
+          "plain": {},
+          "rounded": {
+            "root": {
+              "borderRadius": "{primitive.radius}"
+            }
+          }
+        }
+      }
+    },
+    "scrollView": {
+      "description": "Native scroll container with an independently themed content slot.",
+      "slots": [
+        "root",
+        "content"
+      ],
+      "base": {
+        "root": {},
+        "content": {}
+      },
+      "defaults": {
+        "appearance": "plain"
+      },
+      "variantOrder": [
+        "appearance"
+      ],
+      "variants": {
+        "appearance": {
+          "plain": {},
+          "padded": {
+            "content": {
+              "padding": "{primitive.spacing.medium}"
+            }
+          }
+        }
+      }
+    },
+    "stack": {
+      "description": "Native row or column with a token-based gap.",
+      "slots": [
+        "root"
+      ],
+      "base": {
+        "root": {
+          "gap": "{primitive.spacing.small}"
+        }
+      },
+      "defaults": {
+        "axis": "vertical"
+      },
+      "variantOrder": [
+        "axis"
+      ],
+      "variants": {
+        "axis": {
+          "horizontal": {
+            "root": {
+              "flexDirection": "row"
+            }
+          },
+          "vertical": {
+            "root": {
+              "flexDirection": "column"
+            }
+          }
+        }
+      }
+    },
+    "divider": {
+      "description": "Native visual separator using the semantic border color.",
+      "slots": [
+        "root"
+      ],
+      "base": {
+        "root": {
+          "backgroundColor": "{semantic.color.border}"
+        }
+      },
+      "defaults": {
+        "axis": "horizontal"
+      },
+      "variantOrder": [
+        "axis"
+      ],
+      "variants": {
+        "axis": {
+          "horizontal": {
+            "root": {
+              "height": {
+                "value": 2,
+                "unit": "px"
+              }
+            }
+          },
+          "vertical": {
+            "root": {
+              "width": {
+                "value": 2,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      }
+    },
+    "iconButton": {
+      "description": "An icon-only action that inherits Button behavior and has a square touch target.",
+      "slots": [
+        "root",
+        "icon"
+      ],
+      "base": {
+        "root": {
+          "minHeight": {
+            "value": 48,
+            "unit": "px"
+          },
+          "minWidth": {
+            "value": 48,
+            "unit": "px"
+          },
+          "paddingInline": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        "icon": {
+          "color": "{semantic.color.text}"
+        }
+      },
+      "defaults": {
+        "size": "medium"
+      },
+      "variantOrder": [
+        "size"
+      ],
+      "variants": {
+        "size": {
+          "small": {
+            "root": {
+              "minHeight": {
+                "value": 44,
+                "unit": "px"
+              },
+              "minWidth": {
+                "value": 44,
+                "unit": "px"
+              }
+            }
+          },
+          "medium": {},
+          "large": {
+            "root": {
+              "minHeight": {
+                "value": 56,
+                "unit": "px"
+              },
+              "minWidth": {
+                "value": 56,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "states": {
+        "pressed": {
+          "icon": {
+            "color": "{semantic.color.action}"
+          }
+        },
+        "disabled": {
+          "icon": {
+            "color": "{semantic.color.border}"
+          }
+        },
+        "loading": {}
+      },
+      "stateOrder": [
+        "pressed",
+        "loading",
+        "disabled"
+      ]
+    },
+    "switch": {
+      "description": "Color slots for the track and grip of a native switch.",
+      "slots": [
+        "root",
+        "track",
+        "thumb"
+      ],
+      "base": {
+        "root": {},
+        "track": {
+          "color": "{semantic.color.border}"
+        },
+        "thumb": {
+          "color": "{semantic.color.surface}"
+        }
+      },
+      "states": {
+        "checked": {
+          "track": {
+            "color": "{semantic.color.action}"
+          },
+          "thumb": {
+            "color": "{semantic.color.inverse}"
+          }
+        },
+        "unchecked": {},
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "unchecked",
+        "checked",
+        "disabled"
+      ]
+    },
+    "checkbox": {
+      "description": "Controlled checkbox with checked, unchecked, and mixed states.",
+      "slots": [
+        "root",
+        "indicator",
+        "label",
+        "mark"
+      ],
+      "base": {
+        "root": {
+          "flexDirection": "row",
+          "minHeight": {
+            "value": 44,
+            "unit": "px"
+          },
+          "alignItems": "center",
+          "gap": "{primitive.spacing.small}"
+        },
+        "indicator": {
+          "height": {
+            "value": 24,
+            "unit": "px"
+          },
+          "width": {
+            "value": 24,
+            "unit": "px"
+          },
+          "borderWidth": {
+            "value": 2,
+            "unit": "px"
+          },
+          "borderColor": "{semantic.color.border}",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "borderRadius": "{primitive.radius}"
+        },
+        "label": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}"
+        },
+        "mark": {
+          "color": "{semantic.color.inverse}",
+          "fontWeight": 700,
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      },
+      "states": {
+        "unchecked": {},
+        "checked": {
+          "indicator": {
+            "borderColor": "{semantic.color.action}",
+            "backgroundColor": "{semantic.color.action}"
+          }
+        },
+        "indeterminate": {
+          "indicator": {
+            "borderColor": "{semantic.color.action}",
+            "backgroundColor": "{semantic.color.action}"
+          }
+        },
+        "pressed": {
+          "root": {
+            "opacity": "{primitive.opacity.pressed}"
+          }
+        },
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "unchecked",
+        "checked",
+        "indeterminate",
+        "pressed",
+        "disabled"
+      ]
+    },
+    "radio": {
+      "description": "A controlled radio option with a circular selected marker.",
+      "slots": [
+        "root",
+        "indicator",
+        "label",
+        "mark"
+      ],
+      "base": {
+        "root": {
+          "flexDirection": "row",
+          "minHeight": {
+            "value": 44,
+            "unit": "px"
+          },
+          "alignItems": "center",
+          "gap": "{primitive.spacing.small}"
+        },
+        "indicator": {
+          "height": {
+            "value": 24,
+            "unit": "px"
+          },
+          "width": {
+            "value": 24,
+            "unit": "px"
+          },
+          "borderWidth": {
+            "value": 2,
+            "unit": "px"
+          },
+          "borderColor": "{semantic.color.border}",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "borderRadius": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "label": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}"
+        },
+        "mark": {
+          "width": {
+            "value": 12,
+            "unit": "px"
+          },
+          "height": {
+            "value": 12,
+            "unit": "px"
+          },
+          "borderRadius": {
+            "value": 6,
+            "unit": "px"
+          },
+          "backgroundColor": "{semantic.color.action}"
+        }
+      },
+      "states": {
+        "unchecked": {},
+        "checked": {},
+        "selected": {
+          "indicator": {
+            "borderColor": "{semantic.color.action}"
+          }
+        },
+        "pressed": {
+          "root": {
+            "opacity": "{primitive.opacity.pressed}"
+          }
+        },
+        "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          }
+        }
+      },
+      "stateOrder": [
+        "unchecked",
+        "checked",
+        "selected",
+        "pressed",
+        "disabled"
+      ]
+    },
+    "searchInput": {
+      "description": "Search field with text input behavior and a themed clear action.",
+      "slots": [
+        "container",
+        "input",
+        "clearButton",
+        "clearLabel"
+      ],
+      "base": {
+        "container": {
+          "minHeight": {
+            "value": 48,
+            "unit": "px"
+          }
+        },
+        "input": {},
+        "clearButton": {
+          "marginInline": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        "clearLabel": {
+          "typography": "{semantic.typography.body}",
+          "color": "{semantic.color.text}",
+          "fontSize": {
+            "value": 22,
+            "unit": "px"
+          }
+        }
+      },
+      "states": {
+        "focused": {},
+        "disabled": {},
+        "readOnly": {},
+        "required": {},
+        "error": {},
+        "invalid": {}
+      },
+      "stateOrder": [
+        "readOnly",
+        "required",
+        "focused",
+        "error",
+        "invalid",
+        "disabled"
+      ]
+    }
+  },
+  "platformOverrides": {
+    "web": {
+      "components": {
+        "button": {
+          "root": {
+            "cursor": {
+              "value": "pointer",
+              "required": false,
+              "fallback": "default"
+            }
+          }
+        }
+      }
+    },
+    "native": {
+      "tokens": {
+        "component.textInput.minHeight": {
+          "$value": {
+            "value": 44,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "ios": {
+      "tokens": {
+        "component.textInput.minHeight": {
+          "$value": {
+            "value": 44,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "android": {
+      "tokens": {
+        "component.textInput.minHeight": {
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        }
+      }
+    }
+  },
+  "extensions": {
+    "org.designSystem": {
+      "description": "Ember Arcade example for the Vite playground"
+    }
+  }
+}

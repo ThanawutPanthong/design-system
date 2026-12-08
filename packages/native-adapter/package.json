@@ -1,0 +1,17 @@
+{
+  "name": "@design-system/native-adapter",
+  "private": true,
+  "type": "module",
+  "nx": { "tags": ["layer:native-adapter"] },
+  "exports": { ".": "./src/index.ts", "./runtime": "./src/runtime.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@design-system/compiler": "workspace:*",
+    "@design-system/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "react": "19.2.3",
+    "react-native": "0.85.3"
+  }
+}
