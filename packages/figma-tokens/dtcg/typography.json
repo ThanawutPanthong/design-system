@@ -1,13 +1,13 @@
 {
   "typography": {
-    "titleLarge": {
+    "onCardTitleLarge": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{_fontTheme.fontFamily.title}",
-        "fontSize": "{_typeScale.title.titleLarge.fontSize}",
-        "fontWeight": "{_typeScale.title.titleLarge.fontWeight}",
-        "lineHeight": "{_typeScale.title.titleLarge.lineHeight}",
-        "letterSpacing": "{_typeScale.title.titleLarge.letterSpacing}"
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.titleLarge.fontSize}",
+        "fontWeight": "{_typeScale.onCard.titleLarge.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.titleLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.titleLarge.letterSpacing}"
       }
     },
     "displayLarge": {
@@ -50,6 +50,16 @@
         "letterSpacing": "{_typeScale.display.displaySmall.letterSpacing}"
       }
     },
+    "titleLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.title}",
+        "fontSize": "{_typeScale.title.titleLarge.fontSize}",
+        "fontWeight": "{_typeScale.title.titleLarge.fontWeight}",
+        "lineHeight": "{_typeScale.title.titleLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.title.titleLarge.letterSpacing}"
+      }
+    },
     "titleMedium": {
       "$type": "typography",
       "$value": {
@@ -73,11 +83,11 @@
     "titleSmall": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{_fontTheme.fontFamily.onCard}",
-        "fontSize": "{_typeScale.onCard.titleSmall.fontSize}",
-        "fontWeight": "{_typeScale.onCard.titleSmall.fontWeight}",
-        "lineHeight": "{_typeScale.onCard.titleSmall.lineHeight}",
-        "letterSpacing": "{_typeScale.onCard.titleSmall.letterSpacing}"
+        "fontFamily": "{_fontTheme.fontFamily.title}",
+        "fontSize": "{_typeScale.title.titleSmall.fontSize}",
+        "fontWeight": "{_typeScale.title.titleSmall.fontWeight}",
+        "lineHeight": "{_typeScale.title.titleSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.title.titleSmall.letterSpacing}"
       }
     },
     "titleTiny": {
@@ -123,11 +133,11 @@
     "labelLarge": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{_fontTheme.fontFamily.onCard}",
-        "fontSize": "{_typeScale.onCard.labelLarge.fontSize}",
-        "fontWeight": "{_typeScale.onCard.labelLarge.fontWeight}",
-        "lineHeight": "{_typeScale.onCard.labelLarge.lineHeight}",
-        "letterSpacing": "{_typeScale.onCard.labelLarge.letterSpacing}"
+        "fontFamily": "{_fontTheme.fontFamily.label}",
+        "fontSize": "{_typeScale.label.labelLarge.fontSize}",
+        "fontWeight": "{_typeScale.label.labelLarge.fontWeight}",
+        "lineHeight": "{_typeScale.label.labelLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.label.labelLarge.letterSpacing}"
       }
     },
     "labelSmall": {
@@ -230,7 +240,17 @@
         "letterSpacing": "{_typeScale.label.labelDoubleExtraLarge.letterSpacing}"
       }
     },
-    "subTitleLarge": {
+    "onCardTitleSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.titleSmall.fontSize}",
+        "fontWeight": "{_typeScale.onCard.titleSmall.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.titleSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.titleSmall.letterSpacing}"
+      }
+    },
+    "onCardSubTitleLarge": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{_fontTheme.fontFamily.onCard}",
@@ -240,7 +260,7 @@
         "letterSpacing": "{_typeScale.onCard.subTitleLarge.letterSpacing}"
       }
     },
-    "subTitleSmall": {
+    "onCardSubTitleSmall": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{_fontTheme.fontFamily.onCard}",
@@ -250,7 +270,17 @@
         "letterSpacing": "{_typeScale.onCard.subTitleSmall.letterSpacing}"
       }
     },
-    "valueLarge": {
+    "onCardLabelLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.labelLarge.fontSize}",
+        "fontWeight": "{_typeScale.onCard.labelLarge.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.labelLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.labelLarge.letterSpacing}"
+      }
+    },
+    "onCardValueLarge": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{_fontTheme.fontFamily.onCard}",
@@ -260,7 +290,7 @@
         "letterSpacing": "{_typeScale.onCard.valueLarge.letterSpacing}"
       }
     },
-    "valueMedium": {
+    "onCardValueMedium": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{_fontTheme.fontFamily.onCard}",
@@ -270,7 +300,7 @@
         "letterSpacing": "{_typeScale.onCard.valueMedium.letterSpacing}"
       }
     },
-    "valueSmall": {
+    "onCardValueSmall": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{_fontTheme.fontFamily.onCard}",

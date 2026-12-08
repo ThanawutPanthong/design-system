@@ -97,7 +97,10 @@ for (const v of Object.values(variables)) {
   if (v.remote || collectionName(v) !== "_typeScale" || !v.name.endsWith("/fontSize")) continue;
   const [group, style] = v.name.split("/");
   const base = `{_typeScale.${group}.${style}`;
-  typography[style] = {
+  // onCard reuses style names from other groups (titleSmall, labelLarge), so it keeps its group as a prefix.
+  const name = group === "onCard" ? `onCard${style[0].toUpperCase()}${style.slice(1)}` : style;
+  if (typography[name]) throw new Error(`Two text styles are named ${name}`);
+  typography[name] = {
     $type: "typography",
     $value: {
       fontFamily: `{_fontTheme.fontFamily.${group}}`,
