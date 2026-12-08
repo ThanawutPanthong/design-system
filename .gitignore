@@ -3,9 +3,5 @@ dist/
 .playwright-mcp/
 
 # Raw Figma API responses (re-fetch with a token)
-tokens/figma/
+packages/figma-tokens/figma/
 .scratch/design-system/experiments/figma-api/out/
-
-# Prototype build output
-.scratch/design-system/experiments/token-demo/build/
-.scratch/design-system/experiments/token-demo/tokens/
