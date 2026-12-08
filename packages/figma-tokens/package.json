@@ -19,7 +19,7 @@
     "./css/dark.css": "./dist/css/dark.css"
   },
   "scripts": {
-    "fetch": "node scripts/fetch-figma.mjs",
+    "fetch:figma": "node scripts/fetch-figma.mjs",
     "tokens": "node scripts/figma-to-dtcg.mjs",
     "build": "node scripts/build.mjs && node scripts/build-config.mjs",
     "test": "node scripts/build.mjs && node --test test/*.test.js"

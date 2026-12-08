@@ -1,5 +1,5 @@
 // Pull the current variables of the Design-System file into figma/variables.json.
-// Run: FIGMA_TOKEN=<token with file_variables:read> pnpm fetch
+// Run: FIGMA_TOKEN=<token with file_variables:read> pnpm fetch:figma
 
 import { mkdir, writeFile } from "node:fs/promises";
 
@@ -8,7 +8,7 @@ const OUT = new URL("../figma/variables.json", import.meta.url);
 
 const token = process.env.FIGMA_TOKEN;
 if (!token) {
-  console.error("Missing FIGMA_TOKEN. Run: FIGMA_TOKEN=<token> pnpm fetch");
+  console.error("Missing FIGMA_TOKEN. Run: FIGMA_TOKEN=<token> pnpm fetch:figma");
   process.exit(1);
 }
 

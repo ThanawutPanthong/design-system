@@ -693,7 +693,7 @@ The exact command implementation may use Nx targets.
 
 Define the most important contract in the entire project: the Universal Design System JSON format.
 
-This specification must be extensible enough for future Figma integration without being dependent on Figma, MUI, or React Native.
+This specification must be extensible enough for Figma integration without being dependent on Figma, MUI, or React Native.
 
 ## 2.1 Required Files
 
@@ -1316,7 +1316,7 @@ Never silently reinterpret an incompatible configuration.
 - Compound conditions reference valid variant dimensions.
 - Platform overrides are validated independently.
 - The configuration contains no MUI or React Native dependency.
-- A future Figma converter can generate this JSON without knowing the internal adapter implementations.
+- The Figma converter can generate this JSON without knowing the internal adapter implementations.
 
 ---
 

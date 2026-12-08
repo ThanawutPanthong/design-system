@@ -34,4 +34,4 @@ Use one reference configuration for Button and TextInput, mapping TextInput to M
 
 ## Future compatibility
 
-The documented, versioned JSON contract is the future extractor interface. Keep schema, configuration, compiler and SDK version identities distinct. Define migration behavior and support explicit version rejection. Keep React, application code and adapter internals out of the JSON contract. Figma, remote configuration and infrastructure are outside this project.
+The documented, versioned JSON contract is the interface to `packages/figma-tokens`, which converts Figma variables. Keep schema, configuration, compiler and SDK version identities distinct. Define migration behavior and support explicit version rejection. Keep React, application code and adapter internals out of the JSON contract. Keep Figma inside that package. Remote configuration and infrastructure are outside this project.

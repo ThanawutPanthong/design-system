@@ -11,9 +11,9 @@ Design tokens ที่ดึงมาจากไฟล์ Figma **Design-Syste
 
 ```bash
 read -rs FIGMA_TOKEN && export FIGMA_TOKEN   # paste token แล้วกด Enter (scope: Variables Read)
-pnpm fetch    # Figma -> figma/variables.json (ไม่ commit)
-pnpm tokens   # figma/variables.json -> dtcg/*.json (commit ไฟล์พวกนี้ จะได้เห็น diff)
-pnpm build    # dtcg/ -> dist/ และ configs/design-system.bbl.json (commit ไฟล์ config ด้วย)
+pnpm fetch:figma   # Figma -> figma/variables.json (ไม่ commit)
+pnpm tokens        # figma/variables.json -> dtcg/*.json (commit ไฟล์พวกนี้ จะได้เห็น diff)
+pnpm build         # dtcg/ -> dist/ และ configs/design-system.bbl.json (commit ไฟล์ config ด้วย)
 pnpm test
 ```
 

@@ -38,7 +38,7 @@ export function toToken(value, path) {
 }
 
 export function blend(base, overlay) {
-  const [r, g, b, a] = channels(overlay);
+  const [r, g, b, a = 255] = channels(overlay);
   const alpha = a / 255;
   const mixed = channels(base).map((n, i) => Math.round(n * (1 - alpha) + [r, g, b][i] * alpha));
   return "#" + mixed.map((n) => n.toString(16).padStart(2, "0")).join("");
@@ -56,6 +56,7 @@ function readMode(tree) {
   for (const path of [ACTION, PRESSED_OVERLAY]) {
     if (!values.has(path)) throw new Error(`Missing ${path}, needed for the pressed button color`);
   }
+  if (values.get(ACTION).length !== 7) throw new Error(`${ACTION} must be opaque to build the pressed button color`);
   // Figma lays a see-through color over the button, but the SDK replaces the whole background,
   // so using the overlay directly would make a pressed button almost transparent.
   values.set("color.actionPressed", blend(values.get(ACTION), values.get(PRESSED_OVERLAY)));
@@ -104,6 +105,11 @@ function mergeTokens(base, figma, path = []) {
 
 export function mergeConfig(base, { tokens, darkOverrides }) {
   const { modes } = base.themes;
+  for (const path of Object.keys(modes.dark.overrides)) {
+    if (path.split(".").reduce((node, key) => node?.[key], tokens)) {
+      throw new Error(`${path} comes from Figma, so the base config cannot override it in dark`);
+    }
+  }
   const dark = { ...modes.dark, overrides: { ...modes.dark.overrides, ...darkOverrides } };
   return {
     ...base,

@@ -39,6 +39,16 @@ test("blends the pressed overlay into an opaque color", () => {
   assert.equal(blend("#357ef8", "#0048b729"), "#2c75ee");
 });
 
+test("an opaque pressed color replaces the button color", () => {
+  assert.equal(blend("#0064ff", "#0048b7"), "#0048b7");
+});
+
+test("rejects a see-through button color by name", () => {
+  const broken = tree({});
+  broken.semanticColor.surface.action.actionPrimary = "#0064ff80";
+  assert.throws(() => toUniversal(broken, broken), /surface\.action\.actionPrimary must be opaque/);
+});
+
 test("places collections by tier and keeps only dark differences", () => {
   const { tokens, darkOverrides } = toUniversal(
     tree({ radius: { radius2: "8px" }, componentColor: { x: "#ffffff" } }),
@@ -80,4 +90,13 @@ test("rejects a base token that a Figma token would overwrite", () => {
   assert.throws(() => mergeConfig(baseWith({ radius: { radius2: number } }), universal), /semantic\.radius\.radius2/);
   assert.throws(() => mergeConfig(baseWith({ radius: number }), universal), /semantic\.radius/);
   assert.throws(() => mergeConfig(baseWith({ radius: { radius2: { nested: number } } }), universal), /semantic\.radius\.radius2/);
+});
+
+test("rejects a base dark override for a Figma token", () => {
+  const base = baseWith({});
+  base.themes.modes.dark.overrides["semantic.radius.a"] = { $value: { value: 9, unit: "px" } };
+  const same = toUniversal(tree({ radius: { a: "1px" } }), tree({ radius: { a: "1px" } }));
+  const different = toUniversal(tree({ radius: { a: "1px" } }), tree({ radius: { a: "2px" } }));
+  assert.throws(() => mergeConfig(base, same), /semantic\.radius\.a/);
+  assert.throws(() => mergeConfig(base, different), /semantic\.radius\.a/);
 });

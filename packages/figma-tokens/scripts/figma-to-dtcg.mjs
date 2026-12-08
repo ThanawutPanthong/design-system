@@ -11,6 +11,8 @@ const collections = meta.variableCollections;
 const variables = meta.variables;
 
 const FONT_WEIGHTS = { Thin: 100, ExtraLight: 200, Light: 300, Regular: 400, Medium: 500, SemiBold: 600, Bold: 700, ExtraBold: 800, Black: 900 };
+// Figma numbers have no unit. Only these scopes are lengths, so anything else must not become px.
+const LENGTH_SCOPES = ["WIDTH_HEIGHT", "GAP", "CORNER_RADIUS", "STROKE_FLOAT", "FONT_SIZE", "LINE_HEIGHT", "LETTER_SPACING"];
 const warnings = [];
 
 const hex = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
@@ -33,7 +35,12 @@ function aliasToken(v, aliasId) {
 
 function dtcgType(v) {
   if (v.resolvedType === "COLOR") return "color";
-  if (v.resolvedType === "FLOAT") return "dimension";
+  if (v.resolvedType === "FLOAT") {
+    if (v.scopes.length === 0 || !v.scopes.every((scope) => LENGTH_SCOPES.includes(scope))) {
+      throw new Error(`${collectionName(v)}/${v.name} is a number that may not be a length (scopes: ${v.scopes.join(", ") || "none"})`);
+    }
+    return "dimension";
+  }
   if (/fontWeight/.test(v.name)) return "fontWeight";
   if (v.name.startsWith("fontFamily/")) return "fontFamily";
   return undefined;
