@@ -207,14 +207,9 @@ Implement:
 
 Do not implement the following in this project phase:
 
-- Figma integration.
 - Figma plugins.
-- Figma REST API integration.
-- Figma authentication.
-- Figma variables extraction.
 - Figma component extraction.
-- Figma-to-Universal Design System conversion.
-- Figma synchronization.
+- Automatic Figma synchronization.
 - Database.
 - Backend API.
 - Configuration management server.
@@ -228,7 +223,7 @@ Do not implement the following in this project phase:
 
 The Universal Design System JSON file is the source of truth for the current project.
 
-Future Figma integration must be able to produce JSON that conforms to the specification implemented in this project.
+`packages/figma-tokens` reads Figma variables through the REST API and produces JSON that conforms to the specification implemented in this project. No other package may depend on Figma.
 
 Do not introduce unused infrastructure for future features.
 
@@ -239,9 +234,9 @@ Do not introduce unused infrastructure for future features.
 The architecture must follow this direction:
 
 ```text
-Future Figma Integration
+Figma variables
           |
-          | Out of scope
+          | packages/figma-tokens
           v
 Universal Design System JSON
           |
@@ -3240,7 +3235,7 @@ The following rules must remain true throughout the project:
 14. Public APIs are typed and documented.
 15. Package versions contain immutable design configuration snapshots.
 16. Generated files are reproducible.
-17. Future Figma integration occurs through the Universal JSON contract.
+17. Figma integration occurs through the Universal JSON contract.
 18. New platforms can be added through adapters.
 19. Application developers can use platform-specific capabilities.
 20. Visual consistency must not come at the cost of incorrect native behavior or accessibility.
@@ -3531,7 +3526,7 @@ Use Button and TextInput as the initial end-to-end vertical slices.
 
 Prove that the same configuration can produce a valid MUI theme and working Native components before expanding component coverage.
 
-Do not implement Figma integration.
+Keep Figma integration inside `packages/figma-tokens`.
 
 Do not implement a backend.
 

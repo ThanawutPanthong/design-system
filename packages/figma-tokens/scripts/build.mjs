@@ -1,6 +1,6 @@
-// dtcg/*.json -> dist/: CSS variables, JS/TS objects and a React Native object, for light and dark.
+// dtcg/*.json -> dist/: CSS variables and JS/TS objects, for light and dark.
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import StyleDictionary from "style-dictionary";
 
 // Primitive Tokens stay internal (ticket 07): they resolve aliases but are never written to dist/.
@@ -12,6 +12,7 @@ const THEMES = {
   dark: { mode: "Dark", selector: '[data-theme="dark"]' },
 };
 
+await rm("dist", { recursive: true, force: true });
 for (const [theme, { mode, selector }] of Object.entries(THEMES)) {
   const sd = new StyleDictionary({
     // Single-mode files plus only this theme's Light/Dark files, so the two modes never collide.
@@ -54,15 +55,5 @@ async function writeModule(dir, values) {
   await writeFile(`${dir}/index.d.ts`, dts.join("\n"));
 }
 
-// React Native wants unitless numbers, a single font family name and fontWeight as a string.
-function toNative(value, key) {
-  if (typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toNative(v, k)]));
-  if (key === "fontFamily") return value.split(",")[0].replace(/['"]/g, "").trim();
-  if (key === "fontWeight") return String(value);
-  if (typeof value === "string" && /^-?[\d.]+px$/.test(value)) return parseFloat(value);
-  return value;
-}
-
 await writeModule("dist/js", { light, dark });
-await writeModule("dist/rn", { light: toNative(light), dark: toNative(dark) });
-console.log("Built dist/css, dist/json, dist/js, dist/rn");
+console.log("Built dist/css, dist/json, dist/js");

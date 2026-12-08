@@ -8,8 +8,7 @@
     "tags": ["layer:figma-tokens"]
   },
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
   "exports": {
     ".": {
@@ -17,15 +16,7 @@
       "default": "./dist/js/index.js"
     },
     "./css/light.css": "./dist/css/light.css",
-    "./css/dark.css": "./dist/css/dark.css",
-    "./mui": {
-      "types": "./src/mui.d.ts",
-      "default": "./src/mui.js"
-    },
-    "./rn": {
-      "types": "./dist/rn/index.d.ts",
-      "default": "./dist/rn/index.js"
-    }
+    "./css/dark.css": "./dist/css/dark.css"
   },
   "scripts": {
     "fetch": "node scripts/fetch-figma.mjs",
@@ -33,20 +24,7 @@
     "build": "node scripts/build.mjs && node scripts/build-config.mjs",
     "test": "node scripts/build.mjs && node --test test/*.test.js"
   },
-  "peerDependencies": {
-    "@mui/material": "^9.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@mui/material": {
-      "optional": true
-    }
-  },
   "devDependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^9.6.0",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
     "style-dictionary": "^5.8.0"
   }
 }

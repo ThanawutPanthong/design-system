@@ -26,10 +26,14 @@ Spec ไว้คุยกับหัวหน้า: แนวทางที�
 - ใช้ Storybook เป็นหน้าเอกสารกลาง
 
 ตกลงเพิ่มเมื่อ 2026-12-04 (ผู้ใช้สั่ง):
-- **ขอทำ token package ตัวจริงในเครื่องก่อน** (folder `tokens/` ที่ root) ข้อนี้ยกเว้นจากหลัก "วางแผนอย่างเดียว" ส่วน Azure pipeline, publish และ component ยังไม่ทำ
+- **ขอทำ token package ตัวจริงในเครื่องก่อน** (ตอนนี้อยู่ที่ `packages/figma-tokens/`) ข้อนี้ยกเว้นจากหลัก "วางแผนอย่างเดียว" ส่วน Azure pipeline, publish และ component ยังไม่ทำ
 - **สมมติไปก่อนว่าไฟล์ Figma "Design-System" เป็นต้นทาง** ยังรอ designer ยืนยัน เพราะไฟล์นี้ยังไม่เคย publish (ดู [ลองยิง Figma API ด้วย plan token จริง](issues/10-verify-figma-api-with-plan-token.md))
 - **adapter ทำตาม MUI ตัวล่าสุด (v9)** ส่วน version เก่ายังไม่ได้ทดสอบ
 - ชื่อ package ชั่วคราว `@ds/tokens` ค่อยเปลี่ยนเป็น scope ของบริษัทตอน publish
+
+ตกลงเพิ่มเมื่อ 2026-12-08 (ผู้ใช้สั่ง):
+- **รวมกับ SDK ของเพื่อน (`yakginbuffet`) เป็น repo นี้ repo เดียว** เพราะดูแลด้วยกัน ดู [spec](../../docs/superpowers/specs/2026-12-08-merge-figma-tokens-and-sdk-design.md)
+- **MUI และ React Native ใช้ SDK ทางเดียว** `@ds/tokens` เหลือแค่ CSS กับ JS ข้อนี้แทน output MUI/RN ที่เขียนไว้ในตั๋ว 07
 
 ## Decisions so far
 

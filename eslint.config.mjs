@@ -24,7 +24,7 @@ const constraints = [
   ['layer:sdk-shared', ['layer:schema', 'layer:core'], framework],
   ['layer:sdk-web', ['layer:mui-adapter', 'layer:sdk-shared'], native],
   ['layer:sdk-native', ['layer:native-components', 'layer:native-adapter', 'layer:sdk-shared'], web],
-  ['layer:figma-tokens', [], native],
+  ['layer:figma-tokens', [], framework],
   ['layer:playground-fixtures', [], framework],
   ['layer:app-web', ['layer:sdk-web', 'layer:sdk-shared', 'layer:playground-fixtures'], native],
   ['layer:app-native', ['layer:sdk-native', 'layer:sdk-shared', 'layer:playground-fixtures'], web],

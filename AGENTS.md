@@ -4,7 +4,7 @@
 
 Build a production-quality, versioned npm SDK that delivers one organizational design system to independent React Web, Next.js, and React Native (iOS/Android, including Expo) applications. Optimize for correctness, accessibility, maintainability, and a stable developer experience—not the quantity of code produced.
 
-The current project starts with a Universal Design System JSON document and ends with a verified npm package. Figma extraction/conversion, synchronization, backend APIs, databases, management portals, and remote runtime configuration are explicitly out of scope.
+The project starts with Figma variables, converts them to a Universal Design System JSON document, and ends with a verified npm package. Figma variable extraction and conversion live only in `packages/figma-tokens`. Figma plugins, Figma component extraction, automatic synchronization, backend APIs, databases, management portals, and remote runtime configuration are explicitly out of scope.
 
 ## 2. Read before changing code
 
@@ -27,7 +27,8 @@ The current project starts with a Universal Design System JSON document and ends
 - Publish one versioned public package with isolated `/web`, `/native`, `/tokens`, and `/schema` entry points (temporary package name: `@company/design-system`). Preserve backward compatibility according to the approved versioning policy.
 - Enforce actual dependency boundaries through Nx/lint rules and build verification, not documentation alone. Do not introduce cycles, unrelated platform peer requirements, or duplicate React runtimes.
 - Generated artifacts must come from the compiler. Never manually patch them to make a test or demo pass.
-- Future Figma integration must target the documented Universal JSON contract. Do not introduce speculative Figma-specific fields or infrastructure.
+- `packages/figma-tokens` hands over design values only through the documented Universal JSON contract. Core, compiler, adapters and SDK entries must not depend on Figma. Do not add Figma-specific fields to the schema.
+- `configs/design-system.bbl.json` is generated. Edit the Figma file or `configs/design-system.bbl.base.json`, then run `pnpm tokens:build`.
 
 ## 4. Agent execution workflow
 

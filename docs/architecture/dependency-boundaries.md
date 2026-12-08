@@ -16,6 +16,7 @@ Arrows in this table are imports from the module to the listed dependencies. Mod
 | SDK tokens and schema entries | Relevant universal artifacts or schema modules only |
 | Consumer playgrounds | Relevant SDK entry points, app-local platform dependencies and the private visual fixtures |
 | Visual fixtures | None |
+| Figma tokens | None. It writes `configs/design-system.bbl.json` for the compiler. |
 
 Put adapter selection in a build composition module so the adapter contract does not pull concrete adapters back through compiler orchestration. Use separate target tasks and a common normalized input. Node filesystem operations stay in build tooling. Type-only imports are checked as well because declaration files can otherwise require unrelated packages.
 

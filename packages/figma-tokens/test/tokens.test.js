@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { light, dark } from "../dist/js/index.js";
-import * as native from "../dist/rn/index.js";
-import { createDsTheme } from "../src/mui.js";
 
 const PRIMITIVE = ["bblPrimative", "attaPalette", "eecPalette", "_typeScale", "_fontTheme"];
 const readCss = (theme) => readFileSync(new URL(`../dist/css/${theme}.css`, import.meta.url), "utf8");
@@ -34,23 +32,6 @@ test("every color is a hex value", () => {
 test("dark CSS only applies under data-theme=dark", () => {
   assert.ok(css.light.includes(':root, [data-theme="light"] {'));
   assert.ok(css.dark.includes('[data-theme="dark"] {'));
-});
-
-test("React Native values are unitless numbers", () => {
-  assert.equal(native.light.radius.radius2, 8);
-  assert.deepEqual(native.light.typography.labelMedium, { fontFamily: "BBL Sans", fontSize: 16, fontWeight: "400", lineHeight: 22, letterSpacing: 0 });
-});
-
-test("the MUI theme uses token colors for both color schemes", () => {
-  const theme = createDsTheme();
-  assert.equal(theme.colorSchemes.light.palette.primary.main, light.semanticColor.surface.action.actionPrimary);
-  assert.equal(theme.colorSchemes.dark.palette.primary.main, dark.semanticColor.surface.action.actionPrimary);
-});
-
-test("extra MUI options are merged on top", () => {
-  const theme = createDsTheme({ shape: { borderRadius: 2 } });
-  assert.equal(theme.shape.borderRadius, 2);
-  assert.equal(theme.typography.button.textTransform, "none");
 });
 
 test("text styles from different groups keep their own size", () => {

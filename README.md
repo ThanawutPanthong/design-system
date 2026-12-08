@@ -8,20 +8,30 @@ Start with the [integration and configuration guides](docs/getting-started.md). 
 
 ![Ember Arcade dark theme in the Web playground and the React Native Android playground](docs/presentation/Screenshot%202026-11-29%20214742.png)
 
+## Update the BBL design from Figma
+
+1. Follow the [Figma token guide](packages/figma-tokens/README.md) to fetch the variables and regenerate `packages/figma-tokens/dtcg/`.
+2. Run `pnpm tokens:build` to generate `configs/design-system.bbl.json`. Commit it together with the `dtcg/` changes, and never edit it by hand.
+3. Run `pnpm dev:bbl` to check the result.
+
+Component recipes and the mapping from SDK names to Figma tokens are in `configs/design-system.bbl.base.json`. To package the BBL design, run `pnpm package:build --config configs/design-system.bbl.json`.
+
 ## Workspace setup
 
-Use Node.js 22.18 or later within the 22.x line and the pnpm version in the root package manifest. Run `pnpm install --frozen-lockfile` from the workspace root to install the locked dependencies.
+Use Node.js 22.18 or later within the 22.x line and the pnpm version in the root package manifest. Use an official Node.js build, because the Ubuntu `nodejs` package cannot run the TypeScript scripts. Run `pnpm install --frozen-lockfile` from the workspace root to install the locked dependencies.
 
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev:web` | Start the Vite React and MUI playground |
 | `pnpm dev:retro` | Compile the orange arcade example and open its Vite playground |
+| `pnpm dev:bbl` | Generate the BBL configuration and open it in the Vite playground |
 | `pnpm dev:next` | Start the Next.js App Router playground |
 | `pnpm dev:native` | Start Expo Metro for Android and iOS |
 | `pnpm lint` | Check source and Nx dependency boundaries |
 | `pnpm typecheck` | Type-check each playground |
 | `pnpm test` | Run the workspace, schema, Core, compiler and adapter tests |
 | `pnpm test:integration` | Verify allowed and forbidden imports through ESLint and Nx |
+| `pnpm tokens:build` | Build the Figma tokens and generate `configs/design-system.bbl.json` |
 | `pnpm compile:native` | Generate the iOS and Android presets |
 | `pnpm compile:web` | Generate the MUI preset and type augmentation |
 | `pnpm test:web` | Build and verify Vite and Next.js in Chromium |
