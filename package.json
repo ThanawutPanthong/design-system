@@ -14,6 +14,7 @@
     "build": "nx run-many -t build",
     "dev:web": "nx run playground-web:dev",
     "dev:retro": "pnpm compile:design-system --web configs/design-system.retro.json && pnpm --filter playground-web dev --open /retro.html",
+    "dev:bbl": "pnpm tokens:build && pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter playground-web dev --open /",
     "dev:next": "nx run playground-next:dev",
     "dev:native": "nx run playground-native:dev",
     "tokens:build": "pnpm --filter @ds/tokens build",
