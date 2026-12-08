@@ -24,6 +24,7 @@ const constraints = [
   ['layer:sdk-shared', ['layer:schema', 'layer:core'], framework],
   ['layer:sdk-web', ['layer:mui-adapter', 'layer:sdk-shared'], native],
   ['layer:sdk-native', ['layer:native-components', 'layer:native-adapter', 'layer:sdk-shared'], web],
+  ['layer:figma-tokens', [], native],
   ['layer:playground-fixtures', [], framework],
   ['layer:app-web', ['layer:sdk-web', 'layer:sdk-shared', 'layer:playground-fixtures'], native],
   ['layer:app-native', ['layer:sdk-native', 'layer:sdk-shared', 'layer:playground-fixtures'], web],
@@ -36,7 +37,7 @@ const constraints = [
 const boundaryOptions = { banTransitiveDependencies: true, depConstraints: constraints };
 
 export default [
-  { ignores: ['**/.next/**', '**/.expo/**', '**/.nx/**', '**/dist/**', '**/coverage/**', '**/next-env.d.ts', 'generated/**', 'packages/{web,native}/generated/**'] },
+  { ignores: ['.scratch/**', '**/.next/**', '**/.expo/**', '**/.nx/**', '**/dist/**', '**/coverage/**', '**/next-env.d.ts', 'generated/**', 'packages/{web,native}/generated/**'] },
   ...tseslint.configs.recommended,
   {
     files: ['apps/**/*.{ts,tsx,js,jsx,mjs,cjs}', 'packages/**/*.{ts,tsx,js,jsx,mjs,cjs}'],

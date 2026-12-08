@@ -4,6 +4,9 @@
   "private": true,
   "description": "Design tokens synced from the Figma Design-System file",
   "type": "module",
+  "nx": {
+    "tags": ["layer:figma-tokens"]
+  },
   "files": [
     "dist",
     "src"
@@ -42,8 +45,8 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.6.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
     "style-dictionary": "^5.8.0",
     "vitest": "^5.1.2"
   }
