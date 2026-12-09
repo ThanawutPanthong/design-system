@@ -26,7 +26,8 @@ const constraints = [
   ['layer:sdk-native', ['layer:native-components', 'layer:native-adapter', 'layer:sdk-shared'], web],
   ['layer:figma-tokens', [], framework],
   ['layer:playground-fixtures', [], framework],
-  ['layer:app-web', ['layer:sdk-web', 'layer:sdk-shared', 'layer:playground-fixtures'], native],
+  // The Web playground reads the Figma snapshot and images for its showcase page (ADR 0014). The SDK never does.
+  ['layer:app-web', ['layer:sdk-web', 'layer:sdk-shared', 'layer:playground-fixtures', 'layer:figma-tokens'], native],
   ['layer:app-native', ['layer:sdk-native', 'layer:sdk-shared', 'layer:playground-fixtures'], web],
 ].map(([sourceTag, onlyDependOnLibsWithTags, bannedExternalImports]) => ({
   sourceTag,

@@ -13,13 +13,22 @@ Design tokens ที่ดึงมาจากไฟล์ Figma **Design-Syste
 
 ```bash
 read -rs FIGMA_TOKEN && export FIGMA_TOKEN   # paste token แล้วกด Enter
-pnpm fetch:figma   # Figma -> figma/ (variables, styles, component; ไม่ commit)
+pnpm fetch:figma   # Figma -> figma/ (variables, styles, component, รูปของทุก variant; ไม่ commit) ใช้เวลาราว 4-5 นาที
 pnpm tokens        # figma/ -> dtcg/*.json และ snapshot/components.json (commit ทั้งคู่ จะได้เห็น diff)
 pnpm build         # dtcg/ -> dist/ และ configs/design-system.bbl.json (commit ไฟล์ config ด้วย)
 pnpm test
 ```
 
 ถ้าแค่ build จาก `dtcg/` ที่มีอยู่แล้ว ไม่ต้องใช้ token: `pnpm build && pnpm test`
+
+## หน้าเทียบกับ Figma
+
+รัน `pnpm dev:figma` ที่ root ของ repo จะ compile config BBL แล้วเปิด `/figma.html` ใน playground ของ Web หน้านี้แสดง token ทั้งหมด และทุก variant ของ component ใน `figma-components.json` โดยวางรูปจาก Figma คู่กับสิ่งที่ SDK วาดบน Web ช่องที่ SDK ยังไม่มีจะบอกเหตุผล
+
+- รูปจาก Figma อยู่ใน `figma/images/` (ไม่ commit) ต้องรัน `pnpm fetch:figma` ก่อน
+- รูปเป็นโหมด Light เสมอ เพราะ Figma API วาดตามโหมดตั้งต้นของไฟล์
+- hover กับ pressed บังคับแสดงค้างไม่ได้ ช่องพวกนี้เป็นปุ่มจริงให้ชี้หรือกดดู
+- ถ้าเครื่องไม่มีฟอนต์ BBL Sans ตัวอักษรจะไม่เหมือนรูป
 
 ## ตรวจ component กับ Figma
 

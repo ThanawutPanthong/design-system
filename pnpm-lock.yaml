@@ -112,6 +112,9 @@ importers:
       '@design-system/web':
         specifier: workspace:*
         version: link:../../packages/web
+      '@ds/tokens':
+        specifier: workspace:*
+        version: link:../../packages/figma-tokens
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.2.18)(react@19.2.3)

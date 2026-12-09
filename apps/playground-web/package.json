@@ -19,7 +19,8 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "@design-system/web": "workspace:*",
-    "@design-system/visual-fixtures": "workspace:*"
+    "@design-system/visual-fixtures": "workspace:*",
+    "@ds/tokens": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "~19.2.2",

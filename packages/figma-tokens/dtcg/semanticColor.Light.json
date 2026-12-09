@@ -27,24 +27,6 @@
           "$value": "{bblPrimative.color.corporate.blue.110}"
         }
       },
-      "input": {
-        "inputPrimaryActive": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.basic.white}"
-        },
-        "inputPrimaryInactive": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.basic.white}"
-        },
-        "inputSecondaryActive": {
-          "$type": "color",
-          "$value": "{attaPalette.color.lightGray.20}"
-        },
-        "inputSecondaryInactive": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.corporate.grey.10}"
-        }
-      },
       "selection": {
         "selectionPrimaryChecked": {
           "$type": "color",
@@ -61,6 +43,24 @@
         "selectionSecondaryUnchecked": {
           "$type": "color",
           "$value": "{bblPrimative.color.basic.white}"
+        }
+      },
+      "input": {
+        "inputPrimaryActive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "inputPrimaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "inputSecondaryActive": {
+          "$type": "color",
+          "$value": "{attaPalette.color.lightGray.20}"
+        },
+        "inputSecondaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
         }
       },
       "action": {
@@ -539,28 +539,6 @@
           "$value": "{bblPrimative.color.corporate.grey.70}"
         }
       },
-      "negative": {
-        "negativePrimary": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.corporate.red.80}"
-        },
-        "onNegativePrimary": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.basic.white}"
-        },
-        "negativeSecondary": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.corporate.red.20}"
-        },
-        "negativePrimaryInverse": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.corporate.red.70}"
-        },
-        "negativeSecondaryInverse": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.corporate.red.100}"
-        }
-      },
       "disable": {
         "onDisablePrimary": {
           "$type": "color",
@@ -625,6 +603,28 @@
         "disableNegative": {
           "$type": "color",
           "$value": "{bblPrimative.color.corporate.red.50}"
+        }
+      },
+      "negative": {
+        "negativePrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.80}"
+        },
+        "onNegativePrimary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "negativeSecondary": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.20}"
+        },
+        "negativePrimaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.70}"
+        },
+        "negativeSecondaryInverse": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.red.100}"
         }
       },
       "display": {

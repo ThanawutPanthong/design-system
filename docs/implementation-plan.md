@@ -240,6 +240,12 @@ The BBL Button now follows the Figma colors for every mapped variant and state. 
 
 The Native IconButton passes its appearance and intent to the `iconButton` recipe, and recipes that declare only size ignore them. The BBL recipe uses the Figma sizes (40, 44 and 56), padding, outline insets and icon colors per appearance and intent. As with Button, only the focus ring and the disabled colors still differ. The icon size (16, 20 or 24 in Figma) comes from the icon the app passes. The xs size, the inLine style and the inverse and negative variants are missing. Native devices are unverified.
 
+### Figma showcase page
+
+`pnpm dev:figma` opens `/figma.html` in the Web playground with the BBL configuration. It lists every token, and every variant of the 15 Figma component sets beside what the SDK renders on Web. Cells the SDK cannot render say why: a missing variant, no SDK component, no Web styling yet, or no mapping. `pnpm fetch:figma` now saves every listed set and a PNG of each of the 1,181 variants (not committed). The Web playground may import `@ds/tokens` for this page. The lint rule still keeps the SDK free of Figma.
+
+Chromium showed all 1,181 Figma images and 90 SDK buttons. The Figma images are always Light mode, hover and press cells need a pointer, and MUI still uppercases the SDK labels. Successive fetches returned the semantic colors in different orders without changing a value, so the token files may show reordering diffs.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.
