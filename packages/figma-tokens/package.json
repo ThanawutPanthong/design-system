@@ -1,0 +1,30 @@
+{
+  "name": "@ds/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens synced from the Figma Design-System file",
+  "type": "module",
+  "nx": {
+    "tags": ["layer:figma-tokens"]
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/js/index.d.ts",
+      "default": "./dist/js/index.js"
+    },
+    "./css/light.css": "./dist/css/light.css",
+    "./css/dark.css": "./dist/css/dark.css"
+  },
+  "scripts": {
+    "fetch:figma": "node scripts/fetch-figma.mjs",
+    "tokens": "node scripts/figma-to-dtcg.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-config.mjs",
+    "test": "node scripts/build.mjs && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.8.0"
+  }
+}

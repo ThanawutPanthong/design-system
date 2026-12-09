@@ -1,0 +1,27 @@
+{
+  "name": "playground-native",
+  "private": true,
+  "main": "./index.ts",
+  "nx": {
+    "tags": [
+      "layer:app-native"
+    ]
+  },
+  "scripts": {
+    "dev": "node ../../scripts/compile-design-system.ts --native ../../configs/design-system.retro.json ../../packages/native/generated && expo start",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "expo export --platform ios --platform android"
+  },
+  "dependencies": {
+    "expo": "~56.0.24",
+    "react": "19.2.3",
+    "react-native": "0.85.3",
+    "@design-system/native": "workspace:*",
+    "expo-system-ui": "~56.0.5",
+    "@design-system/visual-fixtures": "workspace:*",
+    "react-native-safe-area-context": "~5.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2"
+  }
+}

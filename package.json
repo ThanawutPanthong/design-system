@@ -1,0 +1,41 @@
+{
+  "name": "universal-design-system-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.2",
+  "engines": {
+    "node": "^22.18.0"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -p scripts/tsconfig.json && nx run-many -t typecheck",
+    "test": "node --test tests/foundation/workspace.test.mjs tests/schema/validation.test.mjs tests/schema/bbl.test.mjs tests/core/engine.test.mjs tests/compiler/compiler.test.mjs tests/web/adapter.test.mjs tests/native/adapter.test.mjs",
+    "test:integration": "node --test tests/foundation/boundaries.test.mjs",
+    "build": "nx run-many -t build",
+    "dev:web": "nx run playground-web:dev",
+    "dev:retro": "pnpm compile:design-system --web configs/design-system.retro.json && pnpm --filter playground-web dev --open /retro.html",
+    "dev:bbl": "pnpm tokens:build && pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter playground-web dev --open /",
+    "dev:next": "nx run playground-next:dev",
+    "dev:native": "nx run playground-native:dev",
+    "tokens:build": "pnpm --filter @ds/tokens build",
+    "validate:config": "node scripts/validate-config.ts",
+    "compile:design-system": "node scripts/compile-design-system.ts",
+    "compile:web": "pnpm --filter @design-system/web generate",
+    "test:web": "nx run-many -t build -p playground-web playground-next && node --test tests/web/browser.test.mjs tests/web/declarations.test.mjs",
+    "compile:native": "pnpm --filter @design-system/native generate",
+    "test:native:bundle": "pnpm compile:native && node --test tests/native/bundle.test.mjs",
+    "test:native:components": "pnpm compile:native && pnpm --filter @design-system/native exec jest --runInBand",
+    "package:build": "node scripts/package-sdk.mjs",
+    "package:verify": "node scripts/verify-sdk-package.mjs"
+  },
+  "devDependencies": {
+    "@nx/eslint-plugin": "^22.0.0",
+    "esbuild": "0.28.2",
+    "eslint": "^10.16.0",
+    "nx": "^22.0.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.0.0",
+    "playwright": "^1.65.1",
+    "@types/node": "^22.0.0"
+  }
+}

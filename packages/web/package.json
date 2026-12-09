@@ -1,0 +1,26 @@
+{
+  "name": "@design-system/web",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "tags": ["layer:sdk-web"],
+    "targets": { "typecheck": { "dependsOn": ["generate"] } }
+  },
+  "exports": { ".": "./src/index.tsx" },
+  "scripts": {
+    "generate": "node ../../scripts/compile-design-system.ts --web ../../configs/design-system.json generated",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@mui/material": "^9.0.0",
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/material": "9.6.0",
+    "@types/react": "~19.2.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}

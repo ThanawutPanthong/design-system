@@ -1,0 +1,39 @@
+name: Foundation CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NX_DAEMON: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @ds/tokens test
+      - run: pnpm tokens:build
+      - run: git diff --exit-code configs/design-system.bbl.json
+      - run: pnpm validate:config
+      - run: pnpm compile:design-system
+      - run: pnpm test
+      - run: pnpm test:integration
+      - run: pnpm --filter @design-system/native exec jest --runInBand
+      - run: pnpm build
+      - run: node --test tests/native/bundle.test.mjs
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: node --test tests/web/browser.test.mjs tests/web/declarations.test.mjs
+      - run: pnpm package:verify

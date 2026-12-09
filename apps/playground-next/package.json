@@ -1,0 +1,31 @@
+{
+  "name": "playground-next",
+  "private": true,
+  "nx": {
+    "tags": [
+      "layer:app-web"
+    ]
+  },
+  "scripts": {
+    "dev": "next dev",
+    "typecheck": "next typegen && tsc -p tsconfig.json",
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "@design-system/web": "workspace:*",
+    "@mui/material": "9.6.0",
+    "@mui/material-nextjs": "9.6.0",
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@design-system/visual-fixtures": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.2.2",
+    "@types/react-dom": "~19.2.0"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@design-system/native",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "tags": [
+      "layer:sdk-native"
+    ],
+    "targets": {
+      "typecheck": {
+        "dependsOn": [
+          "generate"
+        ]
+      }
+    }
+  },
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "scripts": {
+    "generate": "node ../../scripts/compile-design-system.ts --native ../../configs/design-system.json generated",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@design-system/native-adapter": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-native": "~0.85.3"
+  },
+  "devDependencies": {
+    "@react-native/babel-preset": "0.85.3",
+    "@react-native/jest-preset": "0.85.3",
+    "@testing-library/react-native": "^14.1.0",
+    "@types/react": "~19.2.2",
+    "jest": "29.7.0",
+    "react": "19.2.3",
+    "react-native": "0.85.3",
+    "test-renderer": "1.2.0"
+  }
+}

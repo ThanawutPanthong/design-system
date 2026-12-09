@@ -1,0 +1,314 @@
+{
+  "typography": {
+    "onCardTitleLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.titleLarge.fontSize}",
+        "fontWeight": "{_typeScale.onCard.titleLarge.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.titleLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.titleLarge.letterSpacing}"
+      }
+    },
+    "displayLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.display}",
+        "fontSize": "{_typeScale.display.displayLarge.fontSize}",
+        "fontWeight": "{_typeScale.display.displayLarge.fontWeight}",
+        "lineHeight": "{_typeScale.display.displayLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.display.displayLarge.letterSpacing}"
+      }
+    },
+    "displayMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.display}",
+        "fontSize": "{_typeScale.display.displayMedium.fontSize}",
+        "fontWeight": "{_typeScale.display.displayMedium.fontWeight}",
+        "lineHeight": "{_typeScale.display.displayMedium.lineHeight}",
+        "letterSpacing": "{_typeScale.display.displayMedium.letterSpacing}"
+      }
+    },
+    "displayExtraLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.display}",
+        "fontSize": "{_typeScale.display.displayExtraLarge.fontSize}",
+        "fontWeight": "{_typeScale.display.displayExtraLarge.fontWeight}",
+        "lineHeight": "{_typeScale.display.displayExtraLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.display.displayExtraLarge.letterSpacing}"
+      }
+    },
+    "displaySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.display}",
+        "fontSize": "{_typeScale.display.displaySmall.fontSize}",
+        "fontWeight": "{_typeScale.display.displaySmall.fontWeight}",
+        "lineHeight": "{_typeScale.display.displaySmall.lineHeight}",
+        "letterSpacing": "{_typeScale.display.displaySmall.letterSpacing}"
+      }
+    },
+    "titleLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.title}",
+        "fontSize": "{_typeScale.title.titleLarge.fontSize}",
+        "fontWeight": "{_typeScale.title.titleLarge.fontWeight}",
+        "lineHeight": "{_typeScale.title.titleLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.title.titleLarge.letterSpacing}"
+      }
+    },
+    "titleMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.title}",
+        "fontSize": "{_typeScale.title.titleMedium.fontSize}",
+        "fontWeight": "{_typeScale.title.titleMedium.fontWeight}",
+        "lineHeight": "{_typeScale.title.titleMedium.lineHeight}",
+        "letterSpacing": "{_typeScale.title.titleMedium.letterSpacing}"
+      }
+    },
+    "titleExtraLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.title}",
+        "fontSize": "{_typeScale.title.titleExtraLarge.fontSize}",
+        "fontWeight": "{_typeScale.title.titleExtraLarge.fontWeight}",
+        "lineHeight": "{_typeScale.title.titleExtraLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.title.titleExtraLarge.letterSpacing}"
+      }
+    },
+    "titleSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.title}",
+        "fontSize": "{_typeScale.title.titleSmall.fontSize}",
+        "fontWeight": "{_typeScale.title.titleSmall.fontWeight}",
+        "lineHeight": "{_typeScale.title.titleSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.title.titleSmall.letterSpacing}"
+      }
+    },
+    "titleTiny": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.title}",
+        "fontSize": "{_typeScale.title.titleTiny.fontSize}",
+        "fontWeight": "{_typeScale.title.titleTiny.fontWeight}",
+        "lineHeight": "{_typeScale.title.titleTiny.lineHeight}",
+        "letterSpacing": "{_typeScale.title.titleTiny.letterSpacing}"
+      }
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.body}",
+        "fontSize": "{_typeScale.body.bodySmall.fontSize}",
+        "fontWeight": "{_typeScale.body.bodySmall.fontWeight}",
+        "lineHeight": "{_typeScale.body.bodySmall.lineHeight}",
+        "letterSpacing": "{_typeScale.body.bodySmall.letterSpacing}"
+      }
+    },
+    "bodyMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.body}",
+        "fontSize": "{_typeScale.body.bodyMedium.fontSize}",
+        "fontWeight": "{_typeScale.body.bodyMedium.fontWeight}",
+        "lineHeight": "{_typeScale.body.bodyMedium.lineHeight}",
+        "letterSpacing": "{_typeScale.body.bodyMedium.letterSpacing}"
+      }
+    },
+    "labelExtraLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.label}",
+        "fontSize": "{_typeScale.label.labelExtraLarge.fontSize}",
+        "fontWeight": "{_typeScale.label.labelExtraLarge.fontWeight}",
+        "lineHeight": "{_typeScale.label.labelExtraLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.label.labelExtraLarge.letterSpacing}"
+      }
+    },
+    "labelLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.label}",
+        "fontSize": "{_typeScale.label.labelLarge.fontSize}",
+        "fontWeight": "{_typeScale.label.labelLarge.fontWeight}",
+        "lineHeight": "{_typeScale.label.labelLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.label.labelLarge.letterSpacing}"
+      }
+    },
+    "labelSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.label}",
+        "fontSize": "{_typeScale.label.labelSmall.fontSize}",
+        "fontWeight": "{_typeScale.label.labelSmall.fontWeight}",
+        "lineHeight": "{_typeScale.label.labelSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.label.labelSmall.letterSpacing}"
+      }
+    },
+    "labelMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.label}",
+        "fontSize": "{_typeScale.label.labelMedium.fontSize}",
+        "fontWeight": "{_typeScale.label.labelMedium.fontWeight}",
+        "lineHeight": "{_typeScale.label.labelMedium.lineHeight}",
+        "letterSpacing": "{_typeScale.label.labelMedium.letterSpacing}"
+      }
+    },
+    "labelTiny": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.label}",
+        "fontSize": "{_typeScale.label.labelTiny.fontSize}",
+        "fontWeight": "{_typeScale.label.labelTiny.fontWeight}",
+        "lineHeight": "{_typeScale.label.labelTiny.lineHeight}",
+        "letterSpacing": "{_typeScale.label.labelTiny.letterSpacing}"
+      }
+    },
+    "hyperlinkLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.hyperlink}",
+        "fontSize": "{_typeScale.hyperlink.hyperlinkLarge.fontSize}",
+        "fontWeight": "{_typeScale.hyperlink.hyperlinkLarge.fontWeight}",
+        "lineHeight": "{_typeScale.hyperlink.hyperlinkLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.hyperlink.hyperlinkLarge.letterSpacing}"
+      }
+    },
+    "hyperlinkMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.hyperlink}",
+        "fontSize": "{_typeScale.hyperlink.hyperlinkMedium.fontSize}",
+        "fontWeight": "{_typeScale.hyperlink.hyperlinkMedium.fontWeight}",
+        "lineHeight": "{_typeScale.hyperlink.hyperlinkMedium.lineHeight}",
+        "letterSpacing": "{_typeScale.hyperlink.hyperlinkMedium.letterSpacing}"
+      }
+    },
+    "hyperlinkSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.hyperlink}",
+        "fontSize": "{_typeScale.hyperlink.hyperlinkSmall.fontSize}",
+        "fontWeight": "{_typeScale.hyperlink.hyperlinkSmall.fontWeight}",
+        "lineHeight": "{_typeScale.hyperlink.hyperlinkSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.hyperlink.hyperlinkSmall.letterSpacing}"
+      }
+    },
+    "captionLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.caption}",
+        "fontSize": "{_typeScale.caption.captionLarge.fontSize}",
+        "fontWeight": "{_typeScale.caption.captionLarge.fontWeight}",
+        "lineHeight": "{_typeScale.caption.captionLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.caption.captionLarge.letterSpacing}"
+      }
+    },
+    "captionMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.caption}",
+        "fontSize": "{_typeScale.caption.captionMedium.fontSize}",
+        "fontWeight": "{_typeScale.caption.captionMedium.fontWeight}",
+        "lineHeight": "{_typeScale.caption.captionMedium.lineHeight}",
+        "letterSpacing": "{_typeScale.caption.captionMedium.letterSpacing}"
+      }
+    },
+    "captionSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.caption}",
+        "fontSize": "{_typeScale.caption.captionSmall.fontSize}",
+        "fontWeight": "{_typeScale.caption.captionSmall.fontWeight}",
+        "lineHeight": "{_typeScale.caption.captionSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.caption.captionSmall.letterSpacing}"
+      }
+    },
+    "labelDoubleExtraLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.label}",
+        "fontSize": "{_typeScale.label.labelDoubleExtraLarge.fontSize}",
+        "fontWeight": "{_typeScale.label.labelDoubleExtraLarge.fontWeight}",
+        "lineHeight": "{_typeScale.label.labelDoubleExtraLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.label.labelDoubleExtraLarge.letterSpacing}"
+      }
+    },
+    "onCardTitleSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.titleSmall.fontSize}",
+        "fontWeight": "{_typeScale.onCard.titleSmall.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.titleSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.titleSmall.letterSpacing}"
+      }
+    },
+    "onCardSubTitleLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.subTitleLarge.fontSize}",
+        "fontWeight": "{_typeScale.onCard.subTitleLarge.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.subTitleLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.subTitleLarge.letterSpacing}"
+      }
+    },
+    "onCardSubTitleSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.subTitleSmall.fontSize}",
+        "fontWeight": "{_typeScale.onCard.subTitleSmall.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.subTitleSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.subTitleSmall.letterSpacing}"
+      }
+    },
+    "onCardLabelLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.labelLarge.fontSize}",
+        "fontWeight": "{_typeScale.onCard.labelLarge.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.labelLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.labelLarge.letterSpacing}"
+      }
+    },
+    "onCardValueLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.valueLarge.fontSize}",
+        "fontWeight": "{_typeScale.onCard.valueLarge.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.valueLarge.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.valueLarge.letterSpacing}"
+      }
+    },
+    "onCardValueMedium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.valueMedium.fontSize}",
+        "fontWeight": "{_typeScale.onCard.valueMedium.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.valueMedium.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.valueMedium.letterSpacing}"
+      }
+    },
+    "onCardValueSmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{_fontTheme.fontFamily.onCard}",
+        "fontSize": "{_typeScale.onCard.valueSmall.fontSize}",
+        "fontWeight": "{_typeScale.onCard.valueSmall.fontWeight}",
+        "lineHeight": "{_typeScale.onCard.valueSmall.lineHeight}",
+        "letterSpacing": "{_typeScale.onCard.valueSmall.letterSpacing}"
+      }
+    }
+  }
+}
