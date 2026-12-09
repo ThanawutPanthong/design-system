@@ -18,7 +18,9 @@ export function IconButton({
   const inactive = Boolean(disabled || loading || props['aria-disabled'] || props.accessibilityState?.disabled);
 
   function recipeFor({ pressed }: PressableStateCallbackType) {
-    return resolve({ variants: size ? { size } : undefined, states: { pressed: pressed && !inactive, disabled: inactive, loading } });
+    // A recipe that declares no appearance or intent ignores them, so older designs keep working.
+    const variants = { appearance, ...(size && { size }), ...(props.intent && { intent: props.intent }) };
+    return resolve({ variants, states: { pressed: pressed && !inactive, disabled: inactive, loading } });
   }
 
   return (

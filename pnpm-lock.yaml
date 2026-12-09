@@ -33,6 +33,40 @@ importers:
         specifier: ^8.0.0
         version: 8.74.0(eslint@10.16.0)(typescript@5.9.3)
 
+  apps/figma-showcase:
+    dependencies:
+      '@design-system/web':
+        specifier: workspace:*
+        version: link:../../packages/web
+      '@ds/tokens':
+        specifier: workspace:*
+        version: link:../../packages/figma-tokens
+      '@emotion/react':
+        specifier: ^11.14.0
+        version: 11.14.0(@types/react@19.2.18)(react@19.2.3)
+      '@emotion/styled':
+        specifier: ^11.14.0
+        version: 11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.3))(@types/react@19.2.18)(react@19.2.3)
+      '@mui/material':
+        specifier: ^9.0.0
+        version: 9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.3))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.3))(@types/react@19.2.18)(react@19.2.3))(@types/react@19.2.18)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      react:
+        specifier: 19.2.3
+        version: 19.2.3
+      react-dom:
+        specifier: 19.2.3
+        version: 19.2.3(react@19.2.3)
+    devDependencies:
+      '@types/react':
+        specifier: ~19.2.2
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: ~19.2.0
+        version: 19.2.7(@types/react@19.2.18)
+      vite:
+        specifier: ~7.3.0
+        version: 7.3.8(@types/node@22.20.7)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
+
   apps/playground-native:
     dependencies:
       '@design-system/native':

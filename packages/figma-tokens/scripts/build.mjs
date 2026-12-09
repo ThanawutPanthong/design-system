@@ -2,9 +2,8 @@
 
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import StyleDictionary from "style-dictionary";
+import { PRIMITIVE } from "./primitive.mjs";
 
-// Primitive Tokens stay internal (ticket 07): they resolve aliases but are never written to dist/.
-const PRIMITIVE = ["bblPrimative", "attaPalette", "eecPalette", "_typeScale", "_fontTheme"];
 const isPublic = (token) => !PRIMITIVE.includes(token.path[0]);
 
 const THEMES = {
@@ -22,7 +21,7 @@ for (const [theme, { mode, selector }] of Object.entries(THEMES)) {
       css: {
         // CSS `font` shorthand can't carry letter-spacing, so typography is split into one variable per property.
         expand: { include: ["typography"] },
-        transforms: ["name/kebab", "fontFamily/css"],
+        transforms: ["name/kebab", "fontFamily/css", "shadow/css/shorthand"],
         buildPath: "dist/css/",
         files: [{ destination: `${theme}.css`, format: "css/variables", filter: isPublic, options: { selector } }],
       },

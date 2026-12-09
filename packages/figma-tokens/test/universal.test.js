@@ -2,11 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { blend, mergeConfig, toToken, toUniversal } from "../scripts/universal.mjs";
 
-// Every tree needs the two colors that make up the pressed button color.
+// Every tree needs the button colors and the state overlays that are blended into them.
 const tree = (extra) => ({
   semanticColor: {
-    surface: { action: { actionPrimary: "#0064ff" } },
-    overlaySurface: { action: { actionPrimaryPressed: "#0048b71a" } },
+    surface: { action: { actionPrimary: "#0064ff", actionSecondary: "#e3e3e5" } },
+    overlaySurface: {
+      action: {
+        actionPrimaryHovered: "#0048b70f", actionPrimaryPressed: "#0048b71a", actionPrimaryFocused: "#0048b70f",
+        actionSecondaryHovered: "#a9a9aa1f", actionSecondaryPressed: "#a9a9aa29", actionSecondaryFocused: "#a9a9aa1f",
+      },
+    },
   },
   ...extra,
 });
@@ -30,6 +35,28 @@ test("converts colors, dimensions and typography", () => {
   );
 });
 
+test("converts shadow layers from the resolved token files", () => {
+  const layer = { color: "#17171a0d", offsetX: "0px", offsetY: "8px", blur: "14px", spread: "0px" };
+  assert.deepEqual(toToken([layer, { ...layer, inset: true }], "elevation.4"), {
+    $type: "shadow",
+    $value: [0, 1].map((index) => ({
+      color: { colorSpace: "srgb", components: [0.0902, 0.0902, 0.102], alpha: 0.051 },
+      offsetX: { value: 0, unit: "px" },
+      offsetY: { value: 8, unit: "px" },
+      blur: { value: 14, unit: "px" },
+      spread: { value: 0, unit: "px" },
+      ...(index === 1 && { inset: true }),
+    })),
+  });
+});
+
+test("keeps a shadow as one token and puts its dark color in the overrides", () => {
+  const layer = (color) => [{ color, offsetX: "0px", offsetY: "0px", blur: "2px", spread: "0px" }];
+  const { tokens, darkOverrides } = toUniversal(tree({ elevation: { 1: layer("#17171a0d") } }), tree({ elevation: { 1: layer("#17171a4d") } }));
+  assert.equal(tokens.semantic.elevation["1"].$type, "shadow");
+  assert.deepEqual(darkOverrides["semantic.elevation.1"].$value[0].color.alpha, 0.302);
+});
+
 test("rejects values it cannot convert", () => {
   assert.throws(() => toToken("auto", "spacing.general.fill"), /spacing\.general\.fill/);
 });
@@ -37,6 +64,15 @@ test("rejects values it cannot convert", () => {
 test("blends the pressed overlay into an opaque color", () => {
   assert.equal(blend("#0064ff", "#0048b71a"), "#0061f8");
   assert.equal(blend("#357ef8", "#0048b729"), "#2c75ee");
+});
+
+test("blends every state overlay into the filled button color it covers", () => {
+  const { tokens } = toUniversal(tree({}), tree({}));
+  const hex = (name) => "#" + tokens.semantic.color[name].$value.components.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
+  assert.deepEqual(
+    ["actionHovered", "actionPressed", "actionFocused", "secondaryHovered", "secondaryPressed", "secondaryFocused"].map(hex),
+    ["#0062fb", "#0061f8", "#0062fb", "#dcdcde", "#dadadc", "#dcdcde"],
+  );
 });
 
 test("an opaque pressed color replaces the button color", () => {
@@ -65,10 +101,12 @@ test("rejects a token that exists in one mode only", () => {
   assert.throws(() => toUniversal(tree({}), tree({ radius: { a: "1px" } })), /radius\.a/);
 });
 
-test("names the missing token when the pressed color cannot be built", () => {
-  const broken = tree({});
-  delete broken.semanticColor.overlaySurface.action.actionPrimaryPressed;
-  assert.throws(() => toUniversal(broken, broken), /actionPrimaryPressed/);
+test("names the missing token when a state color cannot be built", () => {
+  for (const overlay of ["actionPrimaryPressed", "actionSecondaryFocused"]) {
+    const broken = tree({});
+    delete broken.semanticColor.overlaySurface.action[overlay];
+    assert.throws(() => toUniversal(broken, broken), new RegExp(overlay));
+  }
 });
 
 const number = { $type: "number", $value: 1 };

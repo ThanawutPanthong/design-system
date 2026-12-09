@@ -27,24 +27,6 @@
           "$value": "{bblPrimative.color.corporate.blue.110}"
         }
       },
-      "input": {
-        "inputPrimaryActive": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.basic.white}"
-        },
-        "inputPrimaryInactive": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.basic.white}"
-        },
-        "inputSecondaryActive": {
-          "$type": "color",
-          "$value": "{attaPalette.color.lightGray.20}"
-        },
-        "inputSecondaryInactive": {
-          "$type": "color",
-          "$value": "{bblPrimative.color.corporate.grey.10}"
-        }
-      },
       "selection": {
         "selectionPrimaryChecked": {
           "$type": "color",
@@ -61,6 +43,24 @@
         "selectionSecondaryUnchecked": {
           "$type": "color",
           "$value": "{bblPrimative.color.basic.white}"
+        }
+      },
+      "input": {
+        "inputPrimaryActive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "inputPrimaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.basic.white}"
+        },
+        "inputSecondaryActive": {
+          "$type": "color",
+          "$value": "{attaPalette.color.lightGray.20}"
+        },
+        "inputSecondaryInactive": {
+          "$type": "color",
+          "$value": "{bblPrimative.color.corporate.grey.10}"
         }
       },
       "action": {

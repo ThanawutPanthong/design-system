@@ -5,7 +5,9 @@
   "description": "Design tokens synced from the Figma Design-System file",
   "type": "module",
   "nx": {
-    "tags": ["layer:figma-tokens"]
+    "tags": [
+      "layer:figma-tokens"
+    ]
   },
   "files": [
     "dist"
@@ -16,7 +18,9 @@
       "default": "./dist/js/index.js"
     },
     "./css/light.css": "./dist/css/light.css",
-    "./css/dark.css": "./dist/css/dark.css"
+    "./css/dark.css": "./dist/css/dark.css",
+    "./snapshot/components.json": "./snapshot/components.json",
+    "./figma-components.json": "./figma-components.json"
   },
   "scripts": {
     "fetch:figma": "node scripts/fetch-figma.mjs",

@@ -2,12 +2,18 @@
 
 import { isDeepStrictEqual } from "node:util";
 
-const ACTION = "semanticColor.surface.action.actionPrimary";
-const PRESSED_OVERLAY = "semanticColor.overlaySurface.action.actionPrimaryPressed";
+// Button state colors: [generated name, filled button color, Figma state overlay].
+const STATE_COLORS = ["Hovered", "Pressed", "Focused"].flatMap((state) => [
+  [`color.action${state}`, "semanticColor.surface.action.actionPrimary", `semanticColor.overlaySurface.action.actionPrimary${state}`],
+  [`color.secondary${state}`, "semanticColor.surface.action.actionSecondary", `semanticColor.overlaySurface.action.actionSecondary${state}`],
+]);
 
 const round = (n) => Number(n.toFixed(4));
 const channels = (hex) => hex.slice(1).match(/../g).map((part) => parseInt(part, 16));
 const isTypography = (value) => typeof value === "object" && "fontSize" in value;
+// Shadow tokens are written as a list of layers, the only token value that is an array.
+const isShadow = (value) => Array.isArray(value);
+const isComposite = (value) => isTypography(value) || isShadow(value);
 const isToken = (node) => Object.hasOwn(node, "$value");
 
 function toDimension(value, path) {
@@ -15,7 +21,18 @@ function toDimension(value, path) {
   return { value: parseFloat(value), unit: "px" };
 }
 
+function shadowLayer(layer, path) {
+  const color = toToken(layer.color, `${path}.color`);
+  if (color.$type !== "color") throw new Error(`Cannot convert ${path}.color: ${JSON.stringify(layer.color)}`);
+  return {
+    color: color.$value,
+    ...Object.fromEntries(["offsetX", "offsetY", "blur", "spread"].map((field) => [field, toDimension(layer[field], `${path}.${field}`)])),
+    ...(layer.inset && { inset: true }),
+  };
+}
+
 export function toToken(value, path) {
+  if (isShadow(value)) return { $type: "shadow", $value: value.map((layer, index) => shadowLayer(layer, `${path}.${index}`)) };
   if (isTypography(value)) {
     const fontSize = toDimension(value.fontSize, `${path}.fontSize`);
     const lineHeight = toDimension(value.lineHeight, `${path}.lineHeight`);
@@ -47,19 +64,21 @@ export function blend(base, overlay) {
 function flatten(tree, path = []) {
   return Object.entries(tree).flatMap(([key, value]) => {
     const next = [...path, key];
-    return typeof value === "object" && !isTypography(value) ? flatten(value, next) : [[next.join("."), value]];
+    return typeof value === "object" && !isComposite(value) ? flatten(value, next) : [[next.join("."), value]];
   });
 }
 
 function readMode(tree) {
   const values = new Map(flatten(tree));
-  for (const path of [ACTION, PRESSED_OVERLAY]) {
-    if (!values.has(path)) throw new Error(`Missing ${path}, needed for the pressed button color`);
+  // Figma lays a see-through color over a filled button, but the SDK replaces the whole background,
+  // so using the overlay directly would make the button almost transparent.
+  for (const [name, base, overlay] of STATE_COLORS) {
+    for (const path of [base, overlay]) {
+      if (!values.has(path)) throw new Error(`Missing ${path}, needed for the button state color ${name}`);
+    }
+    if (values.get(base).length !== 7) throw new Error(`${base} must be opaque to build the button state color ${name}`);
+    values.set(name, blend(values.get(base), values.get(overlay)));
   }
-  if (values.get(ACTION).length !== 7) throw new Error(`${ACTION} must be opaque to build the pressed button color`);
-  // Figma lays a see-through color over the button, but the SDK replaces the whole background,
-  // so using the overlay directly would make a pressed button almost transparent.
-  values.set("color.actionPressed", blend(values.get(ACTION), values.get(PRESSED_OVERLAY)));
   return values;
 }
 

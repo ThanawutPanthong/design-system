@@ -36,6 +36,7 @@ export function fontWeight(value: TokenValue<'fontWeight'>): number {
   return typeof value === 'number' ? value : weights[value] ?? 400;
 }
 
+// A typography token has no letter case, so the text shows as written instead of MUI's uppercase Button and overline.
 export function typography(value: TokenValue<'typography'>): Css {
   return {
     fontFamily: fontFamily(value.fontFamily),
@@ -43,6 +44,7 @@ export function typography(value: TokenValue<'typography'>): Css {
     fontWeight: fontWeight(value.fontWeight),
     letterSpacing: dimension(value.letterSpacing),
     lineHeight: value.lineHeight,
+    textTransform: 'none',
   };
 }
 

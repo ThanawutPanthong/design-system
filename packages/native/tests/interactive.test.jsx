@@ -3,6 +3,13 @@ import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Checkbox, DesignSystemProvider, IconButton, Radio, SearchInput, Switch } from '../src/index';
 
+// The real resolver, wrapped to see which variants a control asks for.
+jest.mock('@design-system/native-adapter/runtime', () => {
+  const actual = jest.requireActual('@design-system/native-adapter/runtime');
+  return { ...actual, resolveNativeRecipe: jest.fn(actual.resolveNativeRecipe) };
+});
+const { resolveNativeRecipe } = jest.requireMock('@design-system/native-adapter/runtime');
+
 function LightTheme({ children }) {
   return <DesignSystemProvider mode="light">{children}</DesignSystemProvider>;
 }
@@ -25,6 +32,15 @@ test('IconButton exposes the supplied name, pressed icon color and consumer styl
   expect(busy.props.accessibilityState).toMatchObject({ disabled: true, busy: true });
   await fireEvent.press(busy);
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test('IconButton gives its recipe the appearance and intent, so a design can style the icon per button style', async () => {
+  resolveNativeRecipe.mockClear();
+  await render(<IconButton accessibilityLabel="Add item" icon={<Text>+</Text>} appearance="outline" intent="neutral" size="small" />,
+    { wrapper: LightTheme });
+  const asked = resolveNativeRecipe.mock.calls.filter(([recipe]) => recipe.name === 'iconButton').map(([, options]) => options.variants);
+  expect(asked.length).toBeGreaterThan(0);
+  for (const variants of asked) expect(variants).toEqual({ appearance: 'outline', size: 'small', intent: 'neutral' });
 });
 
 test('Switch preserves controlled value and native callbacks, colors and overrides', async () => {

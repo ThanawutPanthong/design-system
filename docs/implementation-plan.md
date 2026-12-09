@@ -201,6 +201,57 @@ Both Vite entries use the pinned MUI inventory in arcade library, player pass an
 - **Verification tooling:** The verifier releases browser contexts, preview processes and its temporary workspace on failure. Its source map audit retains only the SDK entry content used for comparison. Native device startup and memory profiling remain open.
 - **Checks:** Workspace lint, type checks, config validation, unit and boundary tests, production Web tests, Native component and Metro audits, and packed consumer baseline, upgrade and rollback all passed. Chromium held the same DOM and listener counts across 60 tab and drawer cycles after warmup. In a separate snapshot run, V8 code accounted for about 95% of the net heap growth across 60 cycles. This check covers the exercised Web flow.
 
+### BBL emphasized text styles
+
+A check of the Figma file against `configs/design-system.bbl.json` found every variable value in sync and 12 of the 43 text styles missing. The converter now builds the "(M)" styles of Label, Hyperlink and Caption as `semantic.typography.<style>Emphasize`, and the BBL button label uses `labelMediumEmphasize` (weight 500). The other 31 styles keep their values. Verified with `pnpm validate:config`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:integration`, the `@ds/tokens` tests, and the computed button style in Chromium. Native devices are unverified.
+
+### BBL button sizes and elevations
+
+The BBL Button now uses the height, radius, padding, gap and label size of the Figma MainButton sm, md and lg sizes. The responsive padding step was removed because Figma uses the same spacing at every width. Outline buttons subtract the 1px border from their padding, because Figma draws the border inside. `semantic.elevation.1` to `.5` hold the Figma effect styles `elevation01` to `elevation05`. They are written by hand in `configs/design-system.bbl.base.json`, because the Figma Variables API returns only the shadow color. `semantic.shadow` is now an alias of level 2.
+
+The owner approved the 40px small button with a 44 touch area on Native. Button adds the missing area with `hitSlop`.
+
+Chromium measurements of every size and appearance matched Figma, and all five shadows rendered with the Figma values. Native devices are unverified. The default Android target skips the elevation tokens, because box shadows need a stated minimum API of 28.
+
+Still different from Figma:
+
+- MUI renders button labels in uppercase. The schema has no text transform property.
+- MUI gives the solid button its default shadow on Web. The Figma button has none.
+- The xs size and the negative, inverse and link variants are missing.
+- IconButton sizes, the Hyperlink underline and a Badge recipe.
+
+### Figma styles and component check
+
+**Implemented but unverified against the live file.** Following [ADR 0014](architecture/decisions/0014-figma-component-check.md), `pnpm fetch:figma` also saves the component sets listed in `packages/figma-tokens/figma-components.json`, and the text and effect styles once the library is published. `pnpm tokens` builds typography from the type scale variables as before, turns effect styles into `semantic.elevation.<n>`, checks each text style against its token, and writes `packages/figma-tokens/snapshot/components.json`. `pnpm check:figma` compares that snapshot with the BBL recipes on web, iOS and Android in light and dark, and prints a report.
+
+On 2026-12-09 the owner's token reached the API, and `/styles` returned no styles because the library is unpublished. A committed style list could not replace it: the Plugin API exposes only style keys, and 20 of the 48 styles have no node that uses them. The owner chose to continue without the designer, so the fetch skips the styles and the elevations stay in the base config. Publishing the library later moves the elevations and the Hyperlink underline check to Figma.
+
+The first fetch on 2026-12-09 saved 8 component sets and left every config value unchanged (Figma only reordered the negative colors). The first report compared 90 MainButton variants and listed 41 differences: state overlays on ghost buttons, outline and ghost colors, disabled colors, the neutral pressed color turning blue, a 1px extra padding on small and medium outline buttons, the focus ring, and the iOS shadow. The xs size, linkText, inverse and negative variants are missing. CI runs `pnpm check:figma` as a report. Only MainButton has a variant mapping so far.
+
+### BBL button colors and states
+
+The BBL Button now follows the Figma colors for every mapped variant and state. Outline and ghost buttons use the action colors and show hover, focus and press with the Figma overlay colors. Filled buttons use the converter's blended state colors, now six instead of one, so the neutral pressed color no longer turns blue. Small and medium outline buttons subtract the border from their padding, and the iOS shadow and Android elevation are gone. The loading spinner follows the label color.
+
+`pnpm check:figma` reported 16 differences at that point, all on purpose until the designer decides: the keyboard focus ring and the disabled colors, which still use opacity. A test fails if any other MainButton difference appears. Chromium measurements of every appearance, both colors and four states matched Figma. MUI still adds its default shadow to the solid button and paints the loading spinner with its disabled color on Web. Both were already the case and need adapter changes. Native devices are unverified.
+
+### BBL IconButton
+
+`pnpm check:figma` now also compares the Figma IconButton with the Native IconButton, which layers the `iconButton` recipe over the `button` recipe. A mapping can list several recipes and the platforms to compare. Web is left out because the SDK does not style the MUI IconButton yet. The snapshot now records icon colors.
+
+The Native IconButton passes its appearance and intent to the `iconButton` recipe, and recipes that declare only size ignore them. The BBL recipe uses the Figma sizes (40, 44 and 56), padding, outline insets and icon colors per appearance and intent. As with Button, only the focus ring and the disabled colors still differ. The icon size (16, 20 or 24 in Figma) comes from the icon the app passes. The xs size, the inLine style and the inverse and negative variants are missing. Native devices are unverified.
+
+### Figma showcase page
+
+`pnpm dev:figma` opens the `apps/figma-showcase` app with the BBL configuration. It lists every token, and every variant of the 15 Figma component sets beside what the SDK renders on Web. Cells the SDK cannot render say why: a missing variant, no SDK component, no Web styling yet, or no mapping. `pnpm fetch:figma` now saves every listed set and a PNG of each of the 1,181 variants (not committed). The showcase is its own app with a `layer:app-figma` tag that may import `@ds/tokens`, so the Web playground stays a plain consumer for `pnpm package:verify`, and the SDK stays free of Figma.
+
+Chromium showed all 1,181 Figma images and 90 SDK buttons. The Figma images are always Light mode, hover and press cells need a pointer, and MUI still uppercases the SDK labels. Successive fetches returned the semantic colors in different orders without changing a value, so the token files may show reordering diffs.
+
+### Web Button text, shadow, spinner and IconButton
+
+Token-based MUI text styles set `textTransform: none`, so Button labels show as written. MuiButton sets `disableElevation` by default because the recipe owns the shadow. The loading indicator rule now reaches the indicator inside MUI's loading wrapper. These apply to every configuration, including the reference.
+
+The adapter maps the `iconButton` recipe to MuiIconButton. MUI IconButton has no variant prop, so the owner chose `data-appearance="solid"` or `"outline"`, with ghost as the default. The BBL `iconButton` recipe now carries the colors, border, radius and states for Web. Its `platformOverrides.native` resets them to `null`, because the Native IconButton draws the Button recipe underneath and passes only pressed, disabled and loading to the `iconButton` recipe. `pnpm check:figma` now compares IconButton on Web too. Chromium measured the Figma sizes, radius, colors, hover colors and borders. The reference playground's MUI IconButtons now follow the reference `iconButton` recipe.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.
@@ -269,3 +320,4 @@ The accepted recipe precedence, property dictionary and extension rules are docu
 - [0011 Optional Native foundation recipes](architecture/decisions/0011-optional-native-foundation-recipes.md) records slot categories and compatibility with older configuration snapshots.
 - [0012 Native interactive state and style ownership](architecture/decisions/0012-native-interactive-state.md) records selection, accessibility and native callback behavior.
 - [0013 Figma as the source of BBL design values](architecture/decisions/0013-figma-token-source.md) records the converter, the base configuration and the override limit.
+- [0014 Reading Figma components to check recipes](architecture/decisions/0014-figma-component-check.md) records the approved scope change, the committed component file and the report-only check.

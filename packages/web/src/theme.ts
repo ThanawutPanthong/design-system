@@ -1,5 +1,6 @@
 import { createTheme, type CSSObject, type Theme, type ThemeOptions } from '@mui/material/styles';
 import type { ButtonProps } from '@mui/material/Button';
+import type { IconButtonProps } from '@mui/material/IconButton';
 import type { TextFieldProps } from '@mui/material/TextField';
 import { webPreset } from '../generated/web/preset';
 import '../generated/web/augmentation';
@@ -9,7 +10,7 @@ export type DesignSystemMode = NamedMode | 'system';
 export type WebDesignTokens = typeof webPreset.modes[NamedMode]['tokenValues'];
 
 type SlotRules = {
-  readonly defaultProps: Readonly<Record<string, string>>;
+  readonly defaultProps: Readonly<Record<string, string | boolean>>;
   readonly rules: readonly CSSObject[];
 };
 
@@ -22,7 +23,7 @@ interface ModeData {
   readonly breakpoints: NonNullable<ThemeOptions['breakpoints']>;
   readonly transitions: NonNullable<ThemeOptions['transitions']>;
   readonly zIndex: NonNullable<ThemeOptions['zIndex']>;
-  readonly components: { readonly MuiButton?: SlotRules; readonly MuiTextField?: SlotRules };
+  readonly components: { readonly MuiButton?: SlotRules; readonly MuiIconButton?: SlotRules; readonly MuiTextField?: SlotRules };
   readonly tokenValues: WebDesignTokens;
 }
 
@@ -70,13 +71,20 @@ function options(data: ModeData, dark?: ModeData): ThemeOptions {
     if (Number.isInteger(level) && level >= 1 && level < shadows.length) shadows[level] = value;
   }
   const system = dark !== undefined;
-  const { MuiButton: button, MuiTextField: textField } = data.components;
+  const { MuiButton: button, MuiIconButton: iconButton, MuiTextField: textField } = data.components;
   const components: NonNullable<ThemeOptions['components']> = {};
   if (button || dark?.components.MuiButton) {
     const rules = ruleStyles(button, dark?.components.MuiButton, system);
     components.MuiButton = {
       // The adapter only emits valid values from its MUI prop mapping.
-      defaultProps: button?.defaultProps as Pick<ButtonProps, 'variant' | 'size' | 'color'> | undefined,
+      defaultProps: button?.defaultProps as Pick<ButtonProps, 'variant' | 'size' | 'color' | 'disableElevation'> | undefined,
+      styleOverrides: { root: () => rules },
+    };
+  }
+  if (iconButton || dark?.components.MuiIconButton) {
+    const rules = ruleStyles(iconButton, dark?.components.MuiIconButton, system);
+    components.MuiIconButton = {
+      defaultProps: iconButton?.defaultProps as Pick<IconButtonProps, 'size' | 'color'> | undefined,
       styleOverrides: { root: () => rules },
     };
   }

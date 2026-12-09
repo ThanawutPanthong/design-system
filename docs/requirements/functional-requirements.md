@@ -11,4 +11,4 @@
 | Phase 8 | Deliver independent playgrounds, shared semantic scenarios, separate visual baselines, real consumer tests, limitations and public API documentation. |
 | Phase 9 | Distribute one immutable tarball with isolated exports and declarations. Demonstrate design-only upgrade and rollback with unchanged app component source. Document release approvals and authentication. |
 
-The SDK begins at Universal JSON and ends at independent consumers of the packed npm artifact. `packages/figma-tokens` produces that JSON from Figma variables. Figma plugins, Figma component extraction, automatic synchronization, servers, databases, authentication, portals, billing and runtime remote configuration are outside scope.
+The SDK begins at Universal JSON and ends at independent consumers of the packed npm artifact. `packages/figma-tokens` produces that JSON from Figma variables and styles, and reads Figma components only to check recipes ([ADR 0014](../architecture/decisions/0014-figma-component-check.md)). Figma plugins, automatic synchronization, servers, databases, authentication, portals, billing and runtime remote configuration are outside scope.
