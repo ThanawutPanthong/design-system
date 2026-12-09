@@ -192,8 +192,8 @@ for (const [name, tree] of Object.entries(files)) {
 console.log(`Wrote ${Object.keys(files).length} files to dtcg/`);
 
 const snapshot = {};
-for (const [name, { id, recipe }] of Object.entries(JSON.parse(await readFile(COMPONENTS, "utf8")))) {
-  if (!recipe) continue;
+// Every listed set, so the showcase page also lists the Figma components the SDK lacks.
+for (const [name, { id }] of Object.entries(JSON.parse(await readFile(COMPONENTS, "utf8")))) {
   const response = JSON.parse(await readFile(new URL(`../figma/components/${name}.json`, import.meta.url), "utf8"));
   snapshot[name] = { id, variants: reduceComponentSet(response, id, meta) };
 }

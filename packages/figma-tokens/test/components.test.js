@@ -38,7 +38,7 @@ const label = {
   style: { fontSize: 16, fontWeight: 500, lineHeightPx: 22, letterSpacing: 0, lineHeightUnit: "PIXELS" },
 };
 const variant = {
-  type: "COMPONENT", name: "style=filled, state=hovered",
+  id: "1:2", type: "COMPONENT", name: "style=filled, state=hovered",
   absoluteBoundingBox: { width: 142, height: 44 }, minHeight: 44, cornerRadius: 10,
   paddingLeft: 16, paddingRight: 16, paddingTop: 10, paddingBottom: 10, itemSpacing: 6,
   fills: [solid(0, 0.392, 1, 1, "surface"), solid(0, 0.282, 0.718, 0.06, "overlay"), solid(1, 0, 0, 1, undefined, { visible: false })],
@@ -49,6 +49,7 @@ const variant = {
 test("reduces each variant to the values a recipe can match", () => {
   const [reduced] = reduceComponentSet(response([variant]), "1:1", meta);
   assert.deepEqual(reduced, {
+    id: "1:2",
     props: { style: "filled", state: "hovered" },
     height: 44,
     minHeight: 44,

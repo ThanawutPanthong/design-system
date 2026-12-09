@@ -1,11 +1,15 @@
-// Pull the variables, styles and SDK-related components of the Design-System file into figma/.
+// Pull the variables, styles, listed components and their variant images of the Design-System file into figma/.
 // Run: FIGMA_TOKEN=<token> pnpm fetch:figma
 // Token scopes: file_variables:read, file_content:read, library_content:read.
 
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const FILE_KEY = "HbX8NJjFtlulHkEbhGz1km";
-const API = `https://api.figma.com/v1/files/${FILE_KEY}`;
+const API = "https://api.figma.com/v1";
+// /nodes and /images allow 20 requests a minute, so those requests are spaced out.
+const SLOW = /^\/(files\/[^/]+\/nodes|images\/)/;
+const SLOW_GAP_MS = 3200;
+let lastSlow = 0;
 const OUT = new URL("../figma/", import.meta.url);
 
 const token = process.env.FIGMA_TOKEN;
@@ -18,6 +22,10 @@ function fail(message) {
 
 // Returns the raw body, because a whole component set can be too big to parse and stringify again.
 async function get(path) {
+  if (SLOW.test(path)) {
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, lastSlow + SLOW_GAP_MS - Date.now())));
+    lastSlow = Date.now();
+  }
   const res = await fetch(API + path, { headers: { "X-Figma-Token": token } });
   if (res.status === 429) fail(`Figma rate limit on ${path}. Wait ${res.headers.get("retry-after") ?? "a minute"} seconds and run again.`);
   if (!res.ok) fail(`Figma API ${res.status} on ${path}: ${await res.text()}`);
@@ -25,27 +33,47 @@ async function get(path) {
 }
 
 // Everything is fetched before figma/ is replaced, so a failed run keeps the previous files.
-const files = { "variables.json": await get("/variables/local") };
+const FILE = `/files/${FILE_KEY}`;
+const files = { "variables.json": await get(`${FILE}/variables/local`) };
 
 // /styles lists published styles only. Their values come from the style nodes. Without them, pnpm tokens still builds
 // typography from the variables and leaves the elevations in the base config.
-const styles = JSON.parse(await get("/styles")).meta.styles.filter((s) => s.style_type === "TEXT" || s.style_type === "EFFECT");
+const styles = JSON.parse(await get(`${FILE}/styles`)).meta.styles.filter((s) => s.style_type === "TEXT" || s.style_type === "EFFECT");
 if (styles.length > 0) {
   const ids = encodeURIComponent(styles.map((s) => s.node_id).join(","));
-  const { nodes } = JSON.parse(await get(`/nodes?ids=${ids}`));
+  const { nodes } = JSON.parse(await get(`${FILE}/nodes?ids=${ids}`));
   files["styles.json"] = JSON.stringify({ styles, nodes });
 } else {
   console.warn("WARN The Design-System library is not published, so Figma returned no text or effect styles. Skipping them.");
 }
 
-// One request per component set: the Button sets are large, and /nodes allows 20 requests a minute.
+// One request per component set, because the Button sets are large.
 const components = JSON.parse(await readFile(new URL("../figma-components.json", import.meta.url), "utf8"));
-for (const [name, { id, recipe }] of Object.entries(components)) {
-  if (recipe) files[`components/${name}.json`] = await get(`/nodes?ids=${encodeURIComponent(id)}`);
+const variantIds = [];
+for (const [name, { id }] of Object.entries(components)) {
+  const body = await get(`${FILE}/nodes?ids=${encodeURIComponent(id)}`);
+  files[`components/${name}.json`] = body;
+  variantIds.push(...JSON.parse(body).nodes[id].document.children.map((variant) => variant.id));
 }
 
+// A PNG of every variant for the showcase page. Figma returns short-lived download links.
+const IMAGE_BATCH = 100;
+let missingImages = 0;
+for (let start = 0; start < variantIds.length; start += IMAGE_BATCH) {
+  const ids = variantIds.slice(start, start + IMAGE_BATCH);
+  const { images } = JSON.parse(await get(`/images/${FILE_KEY}?format=png&scale=2&ids=${encodeURIComponent(ids.join(","))}`));
+  await Promise.all(ids.map(async (id) => {
+    if (!images[id]) { missingImages++; return; }
+    const res = await fetch(images[id]);
+    if (!res.ok) fail(`Downloading the image of ${id} failed with ${res.status}`);
+    files[`images/${id.replace(":", "-")}.png`] = Buffer.from(await res.arrayBuffer());
+  }));
+}
+if (missingImages > 0) console.warn(`WARN Figma could not render ${missingImages} variant images.`);
+
 await rm(OUT, { recursive: true, force: true });
-await mkdir(new URL("components/", OUT), { recursive: true });
+for (const folder of ["components/", "images/"]) await mkdir(new URL(folder, OUT), { recursive: true });
 for (const [name, body] of Object.entries(files)) await writeFile(new URL(name, OUT), body);
 const sets = Object.keys(files).filter((name) => name.startsWith("components/")).length;
-console.log(`Saved the variables, ${styles.length} styles and ${sets} component sets. Next: pnpm tokens && pnpm build`);
+const pictures = Object.keys(files).filter((name) => name.startsWith("images/")).length;
+console.log(`Saved the variables, ${styles.length} styles, ${sets} component sets and ${pictures} images. Next: pnpm tokens && pnpm build`);

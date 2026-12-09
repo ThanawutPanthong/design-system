@@ -143,20 +143,20 @@ test("a number that may not be a length is rejected by name", (t) => {
   }
 });
 
-test("component sets with a recipe are written to the snapshot", (t) => {
-  const set = { nodes: { "4:4": { document: { type: "COMPONENT_SET", children: [
-    { type: "COMPONENT", name: "size=md", absoluteBoundingBox: { height: 44 }, children: [] },
-  ] } } } };
+test("every listed component set is written to the snapshot", (t) => {
+  const set = (id) => ({ nodes: { [id]: { document: { type: "COMPONENT_SET", children: [
+    { id: `${id}0`, type: "COMPONENT", name: "size=md", absoluteBoundingBox: { height: 44 }, children: [] },
+  ] } } } });
   const components = { MainButton: { id: "4:4", recipe: "button" }, StatusBadge: { id: "5:5" } };
-  const result = convert(t, styleMeta, undefined, components, { MainButton: set });
+  const result = convert(t, styleMeta, undefined, components, { MainButton: set("4:4"), StatusBadge: set("5:5") });
   assert.equal(result.status, 0, result.stderr);
   const snapshot = result.read("snapshot/components.json");
-  assert.deepEqual(Object.keys(snapshot), ["MainButton"]);
-  assert.deepEqual(snapshot.MainButton.variants.map((variant) => variant.props), [{ size: "md" }]);
+  assert.deepEqual(Object.keys(snapshot), ["MainButton", "StatusBadge"]);
+  assert.deepEqual(snapshot.MainButton.variants.map((variant) => [variant.id, variant.props]), [["4:40", { size: "md" }]]);
 });
 
 test("a listed component set that was not fetched is reported by name", (t) => {
-  const { status, stderr } = convert(t, styleMeta, undefined, { MainButton: { id: "4:4", recipe: "button" } });
+  const { status, stderr } = convert(t, styleMeta, undefined, { MainButton: { id: "4:4" } });
   assert.equal(status, 1);
   assert.match(stderr, /MainButton/);
 });

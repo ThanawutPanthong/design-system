@@ -53,6 +53,7 @@ function reduceVariant(meta, styles, node) {
   const text = find(node, isText);
   const icon = find(node, isIconShape);
   return {
+    id: node.id,
     props: variantProps(node.name),
     height: node.absoluteBoundingBox.height,
     ...(node.minHeight !== undefined && { minHeight: node.minHeight }),
