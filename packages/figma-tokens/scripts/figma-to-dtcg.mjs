@@ -99,20 +99,23 @@ for (const c of Object.values(collections)) {
 
 // Text styles aren't published, but every one is bound to _typeScale + _fontTheme variables,
 // so typography tokens are built from those variables directly.
+// A size with fontWeightEmphasize has a second text style in Figma, e.g. "Label/Medium (M)".
 const typography = {};
+const WEIGHT_SUFFIX = { fontWeight: "", fontWeightEmphasize: "Emphasize" };
 for (const v of Object.values(variables)) {
-  if (v.remote || collectionName(v) !== "_typeScale" || !v.name.endsWith("/fontSize")) continue;
-  const [group, style] = v.name.split("/");
+  if (v.remote || collectionName(v) !== "_typeScale") continue;
+  const [group, style, property] = v.name.split("/");
+  if (!Object.hasOwn(WEIGHT_SUFFIX, property)) continue;
   const base = `{_typeScale.${group}.${style}`;
   // onCard reuses style names from other groups (titleSmall, labelLarge), so it keeps its group as a prefix.
-  const name = group === "onCard" ? `onCard${style[0].toUpperCase()}${style.slice(1)}` : style;
+  const name = (group === "onCard" ? `onCard${style[0].toUpperCase()}${style.slice(1)}` : style) + WEIGHT_SUFFIX[property];
   if (typography[name]) throw new Error(`Two text styles are named ${name}`);
   typography[name] = {
     $type: "typography",
     $value: {
       fontFamily: `{_fontTheme.fontFamily.${group}}`,
       fontSize: `${base}.fontSize}`,
-      fontWeight: `${base}.fontWeight}`,
+      fontWeight: `${base}.${property}}`,
       lineHeight: `${base}.lineHeight}`,
       letterSpacing: `${base}.letterSpacing}`,
     },

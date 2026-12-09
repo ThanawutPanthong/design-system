@@ -201,6 +201,12 @@ Both Vite entries use the pinned MUI inventory in arcade library, player pass an
 - **Verification tooling:** The verifier releases browser contexts, preview processes and its temporary workspace on failure. Its source map audit retains only the SDK entry content used for comparison. Native device startup and memory profiling remain open.
 - **Checks:** Workspace lint, type checks, config validation, unit and boundary tests, production Web tests, Native component and Metro audits, and packed consumer baseline, upgrade and rollback all passed. Chromium held the same DOM and listener counts across 60 tab and drawer cycles after warmup. In a separate snapshot run, V8 code accounted for about 95% of the net heap growth across 60 cycles. This check covers the exercised Web flow.
 
+### BBL emphasized text styles
+
+A check of the Figma file against `configs/design-system.bbl.json` found every variable value in sync and 12 of the 43 text styles missing. The converter now builds the "(M)" styles of Label, Hyperlink and Caption as `semantic.typography.<style>Emphasize`, and the BBL button label uses `labelMediumEmphasize` (weight 500). The other 31 styles keep their values. Verified with `pnpm validate:config`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:integration`, the `@ds/tokens` tests, and the computed button style in Chromium. Native devices are unverified.
+
+Still different from Figma: the `elevation01` to `elevation05` effect styles, the Hyperlink underline, the Button sizes and the negative, inverse and link variants, and a Badge recipe.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.

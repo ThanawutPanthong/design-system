@@ -35,10 +35,16 @@ test("dark CSS only applies under data-theme=dark", () => {
 });
 
 test("text styles from different groups keep their own size", () => {
-  assert.equal(Object.keys(light.typography).length, 31);
+  assert.equal(Object.keys(light.typography).length, 43);
   assert.equal(light.typography.titleSmall.fontSize, "16px");
   assert.equal(light.typography.onCardTitleSmall.fontSize, "8px");
   assert.equal(light.typography.labelLarge.fontSize, "18px");
   assert.equal(light.typography.onCardLabelLarge.fontSize, "6px");
   assert.equal(light.typography.onCardTitleLarge.fontSize, "12px");
+});
+
+test("an emphasized text style only changes the weight", () => {
+  const { labelMedium, labelMediumEmphasize } = light.typography;
+  assert.equal(labelMedium.fontWeight, 400);
+  assert.deepEqual(labelMediumEmphasize, { ...labelMedium, fontWeight: 500 });
 });

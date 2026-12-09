@@ -137,7 +137,7 @@
         },
         "button": {
           "$type": "typography",
-          "$value": "{semantic.typography.labelMedium}"
+          "$value": "{semantic.typography.labelMediumEmphasize}"
         },
         "h6": {
           "$type": "typography",

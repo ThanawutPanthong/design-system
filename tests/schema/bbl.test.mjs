@@ -16,6 +16,12 @@ test('the BBL config is valid and maps SDK names to Figma tokens', () => {
   assert.equal(JSON.stringify(config).includes('bblPrimative'), false);
 });
 
+test('the BBL button label uses the emphasized weight from Figma', () => {
+  const { typography } = read('design-system.bbl.json').tokens.semantic;
+  assert.equal(typography.button.$value, '{semantic.typography.labelMediumEmphasize}');
+  assert.equal(typography.labelMediumEmphasize?.$value.fontWeight, 500);
+});
+
 test('renaming a mapped Figma token fails validation', () => {
   const config = read('design-system.bbl.json');
   const action = config.tokens.semantic.semanticColor.surface.action;
