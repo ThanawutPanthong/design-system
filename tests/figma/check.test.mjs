@@ -110,3 +110,50 @@ test('the BBL MainButton matches Figma apart from the focus ring and disabled co
     && !item.variants.every((name) => name.endsWith(' disable')));
   assert.deepEqual(open.map(({ property, figma, sdk, variants, where }) => `${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
 });
+
+// Layered recipes use the stable reference config, so later BBL design changes do not break them.
+const reference = createDesignSystemEngine(JSON.parse(readFileSync(new URL('../../configs/design-system.json', import.meta.url), 'utf8'))).engine;
+const tokenPx = (path) => reference.resolveToken(path).value.value;
+const iconMapping = (recipe) => ({
+  IconButton: {
+    id: '3:3', recipe, platforms: ['android'],
+    props: {
+      style: { filled: { variants: { appearance: 'solid' } } },
+      size: { md: { variants: { size: 'medium' } } },
+      state: { enable: {}, hovered: { states: { hover: true } } },
+    },
+  },
+});
+// Equal to the Native IconButton, which applies the iconButton root over the button root.
+const nativeIcon = {
+  props: { style: 'filled', size: 'md', state: 'enable' },
+  height: 48, minHeight: 48, radius: tokenPx('component.button.radius'),
+  padding: [tokenPx('primitive.spacing.small'), 0, tokenPx('primitive.spacing.small'), 0], gap: tokenPx('primitive.spacing.small'),
+  opacity: 1, fills: [{ token: 'semantic.color.action' }], strokes: [], effects: [], icon: { fills: [{ token: 'semantic.color.text' }] },
+};
+const checkIcon = (variants, recipe = ['button', 'iconButton']) =>
+  checkComponents({ IconButton: { id: '3:3', variants } }, iconMapping(recipe), reference);
+
+test('layers recipes like the Native IconButton and skips the variants and states a recipe lacks', () => {
+  const hovered = { ...nativeIcon, props: { ...nativeIcon.props, state: 'hovered' } };
+  const report = checkIcon([nativeIcon, hovered]);
+  assert.equal(report.checked, 2);
+  // Only the enabled variant equals the reference. The hovered one just has to resolve.
+  assert.deepEqual(report.findings.filter((finding) => finding.variants.includes('enable')), []);
+  const buttonOnly = differences(checkIcon([nativeIcon], 'button')).map((item) => item.property);
+  assert.ok(buttonOnly.includes('paddingInline'), buttonOnly.join());
+});
+
+test('compares only the listed platforms and the icon color where the recipe has an icon slot', () => {
+  const black = { ...nativeIcon, icon: { fills: [{ color: '#000000' }] } };
+  // The reference iOS button has a shadow, so a missing shadow difference shows iOS was left out.
+  const found = differences(checkIcon([black]));
+  assert.deepEqual([...new Set(found.map((item) => `${item.property} ${item.figma}`))], ['icon.color #000000']);
+  assert.deepEqual(found.flatMap((item) => item.where).sort(), ['android/dark', 'android/light', 'android/studioLight']);
+  const everywhere = { IconButton: { ...iconMapping(['button', 'iconButton']).IconButton, platforms: undefined } };
+  const shadows = differences(checkComponents({ IconButton: { id: '3:3', variants: [nativeIcon] } }, everywhere, reference))
+    .filter((item) => item.property === 'shadow');
+  assert.ok(shadows.length > 0 && shadows.every((item) => item.where.every((where) => where.startsWith('ios/'))));
+  const withIcon = { ...solidMedium, icon: { fills: [{ color: '#000000' }] } };
+  assert.equal(differences(check([withIcon])).some((item) => item.property === 'icon.color'), false);
+});

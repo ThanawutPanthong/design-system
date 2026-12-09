@@ -25,13 +25,19 @@ export interface FigmaVariant {
   readonly strokeAlign?: string;
   readonly effects: readonly FigmaEffect[];
   readonly label?: FigmaLabel;
+  readonly icon?: { readonly fills: readonly FigmaPaint[] };
 }
 export type Snapshot = Readonly<Record<string, { readonly id: string; readonly variants: readonly FigmaVariant[] }>>;
 
 type Selection = { readonly variants?: Readonly<Record<string, string>>; readonly states?: Readonly<Record<string, boolean>> };
+const platforms = ['web', 'ios', 'android'] as const;
+type Platform = typeof platforms[number];
 export type ComponentMapping = Readonly<Record<string, {
   readonly id: string;
-  readonly recipe?: string;
+  // Several recipes are layered in order, like the Native IconButton applies its recipe over the Button recipe.
+  readonly recipe?: string | readonly string[];
+  // The platforms where the SDK styles this component. All three when omitted.
+  readonly platforms?: readonly Platform[];
   readonly props?: Readonly<Record<string, Readonly<Record<string, Selection>>>>;
 }>>;
 
@@ -41,7 +47,6 @@ export interface Finding {
 }
 export interface Report {
   readonly checked: number;
-  readonly targets: number;
   readonly findings: readonly Finding[];
   readonly missing: readonly { component: string; prop: string; value: string; count: number }[];
   readonly noRecipe: readonly string[];
@@ -50,7 +55,6 @@ export interface Report {
 
 type Rgba = readonly [number, number, number, number];
 type Slot = Readonly<Partial<Record<string, ResolvedStyleDeclaration>>>;
-const platforms = ['web', 'ios', 'android'] as const;
 const transparent: Rgba = [0, 0, 0, 0];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -117,7 +121,9 @@ const same = (left: string | Rgba, right: string | Rgba) => typeof left === 'str
 const show = (value: string | number | Rgba) => typeof value === 'object' ? formatColor(value) : String(value);
 
 // Each comparison returns [property, Figma value, SDK value].
-function compare(variant: FigmaVariant, root: Slot, label: Slot, tokens: TokenDictionary): [string, string | number | Rgba, string | number | Rgba][] {
+function compare(variant: FigmaVariant, slots: Readonly<Record<string, Slot>>, tokens: TokenDictionary): [string, string | number | Rgba, string | number | Rgba][] {
+  const root = slots.root ?? {};
+  const label = slots.label ?? {};
   const [top, right, bottom, left] = variant.padding;
   const figmaBorder = variant.strokes.length > 0 ? variant.strokeWeight ?? 0 : 0;
   const strokeOutside = variant.strokeAlign === 'OUTSIDE' ? figmaBorder : variant.strokeAlign === 'CENTER' ? figmaBorder / 2 : 0;
@@ -156,7 +162,31 @@ function compare(variant: FigmaVariant, root: Slot, label: Slot, tokens: TokenDi
       ['label.color', fadeIfColor(paints(variant.label.fills, tokens), variant.opacity), fade(sdkColor(label.color?.value) ?? transparent, sdkOpacity)],
     );
   }
+  // Only a recipe with an icon slot styles the icon. Button icons keep the color the app gives them.
+  if (variant.icon && slots.icon) {
+    rows.push(['icon.color', fadeIfColor(paints(variant.icon.fills, tokens), variant.opacity), fade(sdkColor(slots.icon.color?.value) ?? transparent, sdkOpacity)]);
+  }
   return rows;
+}
+
+const pick = <T>(values: Readonly<Record<string, T>>, keys: readonly string[]) =>
+  Object.fromEntries(Object.entries(values).filter(([key]) => keys.includes(key)));
+
+// Resolve each recipe with the variants and states it declares, then let later recipes replace earlier properties.
+function resolveLayers(engine: DesignSystemEngine, recipes: readonly string[], options: {
+  platform: Platform; mode: string; variants: Record<string, string>; states: Record<string, boolean>;
+}): Record<string, Slot> {
+  const merged: Record<string, Slot> = {};
+  for (const recipe of recipes) {
+    const definition = engine.configuration.components[recipe];
+    const { slots } = engine.resolveComponent(recipe, {
+      platform: options.platform, mode: options.mode,
+      variants: pick(options.variants, Object.keys(definition?.variants ?? {})),
+      states: pick(options.states, engine.prepareComponent(recipe).states),
+    });
+    for (const [slot, properties] of Object.entries(slots)) merged[slot] = { ...merged[slot], ...properties };
+  }
+  return merged;
 }
 
 function fadeIfColor(value: string | Rgba, opacity: number): string | Rgba {
@@ -165,17 +195,22 @@ function fadeIfColor(value: string | Rgba, opacity: number): string | Rgba {
 
 export function checkComponents(snapshot: Snapshot, mapping: ComponentMapping, engine: DesignSystemEngine): Report {
   const modes = Object.keys(engine.configuration.themes.modes);
-  const targets = platforms.length * modes.length;
   const themes = new Map<string, TokenDictionary>();
-  const findings = new Map<string, { component: string; property: string; figma: string; sdk: string; variants: Set<string>; where: Set<string> }>();
+  const findings = new Map<string, {
+    component: string; property: string; figma: string; sdk: string; variants: Set<string>; where: Set<string>; targets: number;
+  }>();
   const missing = new Map<string, { component: string; prop: string; value: string; count: number }>();
   const noRecipe: string[] = [];
   const notMapped: string[] = [];
   let checked = 0;
 
-  for (const [component, { recipe, props }] of Object.entries(mapping)) {
+  for (const [component, { recipe, props, platforms: only }] of Object.entries(mapping)) {
     if (!recipe) { noRecipe.push(component); continue; }
-    if (!Object.hasOwn(engine.configuration.components, recipe)) throw new Error(`${component} maps to recipe ${recipe}, which the config lacks`);
+    const recipes = typeof recipe === 'string' ? [recipe] : recipe;
+    for (const name of recipes) {
+      if (!Object.hasOwn(engine.configuration.components, name)) throw new Error(`${component} maps to recipe ${name}, which the config lacks`);
+    }
+    const compared = only ?? platforms;
     if (!props) { notMapped.push(component); continue; }
     const set = snapshot[component];
     if (!set) throw new Error(`${component} is missing from the snapshot. Run pnpm fetch:figma and pnpm tokens.`);
@@ -201,16 +236,18 @@ export function checkComponents(snapshot: Snapshot, mapping: ComponentMapping, e
       checked++;
       const name = Object.entries(variant.props).filter(([prop]) => Object.keys(props[prop] ?? {}).length > 1).map(([, value]) => value).join(' ');
 
-      for (const platform of platforms) {
+      for (const platform of compared) {
         for (const mode of modes) {
           const themeKey = `${platform}/${mode}`;
           const tokens = themes.get(themeKey) ?? engine.resolveTheme({ platform, mode }).tokens;
           themes.set(themeKey, tokens);
-          const { slots } = engine.resolveComponent(recipe, { platform, mode, variants, states });
-          for (const [property, figma, sdk] of compare(variant, slots.root ?? {}, slots.label ?? {}, tokens)) {
+          const slots = resolveLayers(engine, recipes, { platform, mode, variants, states });
+          for (const [property, figma, sdk] of compare(variant, slots, tokens)) {
             if (same(typeof figma === 'number' ? String(figma) : figma, typeof sdk === 'number' ? String(sdk) : sdk)) continue;
             const key = [component, property, show(figma), show(sdk)].join('|');
-            const entry = findings.get(key) ?? { component, property, figma: show(figma), sdk: show(sdk), variants: new Set(), where: new Set() };
+            const entry = findings.get(key) ?? {
+              component, property, figma: show(figma), sdk: show(sdk), variants: new Set(), where: new Set(), targets: compared.length * modes.length,
+            };
             entry.variants.add(name);
             entry.where.add(themeKey);
             findings.set(key, entry);
@@ -222,9 +259,8 @@ export function checkComponents(snapshot: Snapshot, mapping: ComponentMapping, e
 
   return {
     checked,
-    targets,
     // Sorted so an unchanged design gives the same report.
-    findings: [...findings.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)).map(([, entry]) => ({
+    findings: [...findings.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)).map(([, { targets, ...entry }]) => ({
       ...entry,
       variants: [...entry.variants],
       where: entry.where.size === targets ? ['all'] : [...entry.where],
@@ -242,7 +278,7 @@ export function formatReport(report: Report): string {
   const lines = [
     '# Figma component check',
     '',
-    `Compared ${report.checked} Figma variants with the BBL recipes on web, iOS and Android in each theme mode.`,
+    `Compared ${report.checked} Figma variants with the BBL recipes in each theme mode, on web, iOS and Android unless a component lists fewer.`,
     'Adapter behavior is not visible here, for example the uppercase label and default shadows of MUI Button.',
     '',
     `## Differences (${report.findings.length})`,
@@ -317,6 +353,7 @@ function readVariant(value: unknown, path: string): FigmaVariant {
       return { type: str(e.type, `${at}.type`), color: str(e.color, `${at}.color`), x: num(e.x, `${at}.x`), y: num(e.y, `${at}.y`),
         blur: num(e.blur, `${at}.blur`), spread: num(e.spread, `${at}.spread`) };
     }),
+    icon: v.icon === undefined ? undefined : { fills: readPaints(record(v.icon, `${path}.icon`).fills, `${path}.icon.fills`) },
     label: label && {
       fontSize: num(label.fontSize, `${path}.label.fontSize`),
       fontWeight: num(label.fontWeight, `${path}.label.fontWeight`),
@@ -348,6 +385,12 @@ export function readMapping(value: unknown): ComponentMapping {
     const props = entry.props === undefined ? undefined : Object.fromEntries(Object.entries(record(entry.props, `${name}.props`)).map(([prop, options]) =>
       [prop, Object.fromEntries(Object.entries(record(options, `${name}.props.${prop}`)).map(([option, selection]) =>
         [option, readSelection(selection, `${name}.props.${prop}.${option}`)]))]));
-    return [name, { id: str(entry.id, `${name}.id`), recipe: optional(entry.recipe, (recipe) => str(recipe, `${name}.recipe`)), props }];
+    const recipe = Array.isArray(entry.recipe) ? entry.recipe.map((item, index) => str(item, `${name}.recipe.${index}`))
+      : optional(entry.recipe, (item) => str(item, `${name}.recipe`));
+    const only = optional(entry.platforms, (list) => array(list, `${name}.platforms`).map((item, index) => {
+      const platform = platforms.find((known) => known === item);
+      return platform ?? fail(`${name}.platforms.${index}`, 'web, ios or android');
+    }));
+    return [name, { id: str(entry.id, `${name}.id`), recipe, platforms: only, props }];
   }));
 }
