@@ -15,7 +15,7 @@ import { chromium } from 'playwright';
 const workspace = fileURLToPath(new URL('../', import.meta.url));
 const { values } = parseArgs({ options: { 'out-dir': { type: 'string' } } });
 const env = { ...process.env, CI: 'true', NEXT_TELEMETRY_DISABLED: '1', EXPO_NO_TELEMETRY: '1' };
-const sdk = '@company/design-system';
+const sdk = '@thanawutpanthong/design-system';
 const { version } = JSON.parse(await readFile(join(workspace, 'distribution/package.json'), 'utf8'));
 const [major, minor] = version.split('.').map(Number);
 const base = { version, channels: [27, 66, 166], radius: 8, height: 44 };
@@ -23,7 +23,7 @@ const upgrade = { version: `${major}.${minor + 1}.0`, channels: [84, 46, 163], r
 const shell = promisify(execFile);
 const nextMap = '.next/static/**/*.map';
 const platformPeers = ['react', 'react-dom', 'react-native', '@mui/material', '@emotion/react', '@emotion/styled'];
-const artifact = (version, directory = out) => join(directory, `company-design-system-${version}.tgz`);
+const artifact = (version, directory = out) => join(directory, `thanawutpanthong-design-system-${version}.tgz`);
 const sdkRoot = (cwd) => join(cwd, 'node_modules', sdk);
 const rgb = ({ channels }) => `rgb(${channels.join(', ')})`;
 const sha = (contents) => createHash('sha256').update(contents).digest('hex');
@@ -201,7 +201,7 @@ async function webBehavior(project, design) {
 }
 
 const bin = (cwd, name) => join(cwd, 'node_modules/.bin', name);
-const sdkEntry = (name) => new RegExp(`@company/design-system/dist/${name}/index\\.js`);
+const sdkEntry = (name) => new RegExp(`@thanawutpanthong/design-system/dist/${name}/index\\.js`);
 const webForbidden = /node_modules\/(?:react-native(?:\/|$)|expo(?:\/|$))|packages\/(?:native|native-adapter|compiler|core)\//;
 const nativeForbidden = /node_modules\/(?:@mui\/|@emotion\/|react-dom\/|react-native-web\/)|packages\/(?:web|mui-adapter|compiler|core)\//;
 
