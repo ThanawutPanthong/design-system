@@ -1,9 +1,9 @@
 // figma/variables.json + figma/styles.json (Figma REST responses) -> dtcg/*.json (DTCG token files, one per collection + mode,
-// plus typography from text styles and elevation from effect styles).
+// typography from the type scale variables, and elevation from effect styles).
 // figma/components/*.json -> snapshot/components.json, the Figma side of `pnpm check:figma`.
 // The dtcg/ and snapshot/ files are committed, so a Figma change shows up as a reviewable diff.
 
-import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { access, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { formatSnapshot, reduceComponentSet } from "./components.mjs";
 
 const INPUT = new URL("../figma/variables.json", import.meta.url);
@@ -13,7 +13,9 @@ const COMPONENTS = new URL("../figma-components.json", import.meta.url);
 const SNAPSHOT = new URL("../snapshot/components.json", import.meta.url);
 
 const { meta } = JSON.parse(await readFile(INPUT, "utf8"));
-const { styles, nodes } = JSON.parse(await readFile(STYLES, "utf8"));
+// The REST API lists styles only after the library is published, so fetch:figma may have saved none.
+const hasStyles = await access(STYLES).then(() => true, () => false);
+const { styles, nodes } = hasStyles ? JSON.parse(await readFile(STYLES, "utf8")) : { styles: [], nodes: {} };
 const collections = meta.variableCollections;
 const variables = meta.variables;
 
@@ -123,23 +125,15 @@ function boundRef(style, field) {
   return "{" + tokenPath(target).join(".") + "}";
 }
 
-function typographyToken(name, node) {
-  const s = node.style;
-  if (s.lineHeightUnit !== "PIXELS") throw new Error(`Text style ${name} needs a line height in pixels, not ${s.lineHeightUnit}`);
+// The token comes from the variables. The style can still carry what a token cannot, or a value it does not bind.
+function checkTextStyle(name, node) {
+  const style = node.style;
   for (const [field, plain] of [["textDecoration", "NONE"], ["textCase", "ORIGINAL"]]) {
-    if (s[field] && s[field] !== plain) warnings.push(`Text style ${name} has ${field} ${s[field]}, which a typography token cannot carry`);
+    if (style[field] && style[field] !== plain) warnings.push(`Text style ${name} has ${field} ${style[field]}, which a typography token cannot carry`);
   }
-  const bound = (field) => boundRef({ ...node, name }, field);
-  return {
-    $type: "typography",
-    $value: {
-      fontFamily: bound("fontFamily") ?? [s.fontFamily, "sans-serif"],
-      fontSize: bound("fontSize") ?? `${s.fontSize}px`,
-      fontWeight: bound("fontStyle") ?? s.fontWeight,
-      lineHeight: bound("lineHeight") ?? `${s.lineHeightPx}px`,
-      letterSpacing: bound("letterSpacing") ?? `${s.letterSpacing}px`,
-    },
-  };
+  for (const field of ["fontFamily", "fontSize", "fontStyle", "lineHeight", "letterSpacing"]) {
+    if (!boundRef({ ...node, name }, field)) warnings.push(`Text style ${name} does not bind ${field} to a variable, so its token may differ`);
+  }
 }
 
 function shadowLayer(name, effect) {
@@ -149,15 +143,38 @@ function shadowLayer(name, effect) {
   return effect.type === "INNER_SHADOW" ? { ...layer, inset: true } : layer;
 }
 
+// Every text style is bound to _typeScale + _fontTheme variables, so typography tokens are built from those variables.
+// A size with fontWeightEmphasize has a second text style in Figma, e.g. "Label/Medium (M)".
 const typography = {};
+const WEIGHT_SUFFIX = { fontWeight: "", fontWeightEmphasize: "Emphasize" };
+for (const v of Object.values(variables)) {
+  if (v.remote || collectionName(v) !== "_typeScale") continue;
+  const [group, style, property] = v.name.split("/");
+  if (!Object.hasOwn(WEIGHT_SUFFIX, property)) continue;
+  const base = `{_typeScale.${group}.${style}`;
+  // onCard reuses style names from other groups (titleSmall, labelLarge), so it keeps its group as a prefix.
+  const name = (group === "onCard" ? `onCard${style[0].toUpperCase()}${style.slice(1)}` : style) + WEIGHT_SUFFIX[property];
+  if (typography[name]) throw new Error(`Two text styles are named ${name}`);
+  typography[name] = {
+    $type: "typography",
+    $value: {
+      fontFamily: `{_fontTheme.fontFamily.${group}}`,
+      fontSize: `${base}.fontSize}`,
+      fontWeight: `${base}.${property}}`,
+      lineHeight: `${base}.lineHeight}`,
+      letterSpacing: `${base}.letterSpacing}`,
+    },
+  };
+}
+
 const elevation = {};
+if (!hasStyles) warnings.push("figma/styles.json is missing because the library is not published. The elevations stay in the base config.");
 for (const { node_id, name, style_type } of styles) {
   const node = nodes[node_id]?.document;
   if (!node) throw new Error(`Figma returned no node for style ${name}`);
   if (style_type === "TEXT") {
-    const token = textStyleName(name);
-    if (typography[token]) throw new Error(`Two text styles are named ${token}`);
-    typography[token] = typographyToken(name, node);
+    if (!typography[textStyleName(name)]) throw new Error(`Text style ${name} has no type scale variables to build its token`);
+    checkTextStyle(name, node);
   } else {
     const level = name.match(/^elevation\/elevation0*([1-9][0-9]*)$/)?.[1];
     if (!level) throw new Error(`Effect style ${name} is not an elevation level`);
@@ -165,7 +182,7 @@ for (const { node_id, name, style_type } of styles) {
   }
 }
 files["typography.json"] = { typography };
-files["elevation.json"] = { elevation };
+if (hasStyles) files["elevation.json"] = { elevation };
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });

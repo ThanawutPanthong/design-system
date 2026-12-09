@@ -27,12 +27,16 @@ async function get(path) {
 // Everything is fetched before figma/ is replaced, so a failed run keeps the previous files.
 const files = { "variables.json": await get("/variables/local") };
 
-// /styles lists published styles only. Their values come from the style nodes.
+// /styles lists published styles only. Their values come from the style nodes. Without them, pnpm tokens still builds
+// typography from the variables and leaves the elevations in the base config.
 const styles = JSON.parse(await get("/styles")).meta.styles.filter((s) => s.style_type === "TEXT" || s.style_type === "EFFECT");
-if (styles.length === 0) fail("No published text or effect styles. Publish the Design-System library in Figma first.");
-const ids = encodeURIComponent(styles.map((s) => s.node_id).join(","));
-const { nodes } = JSON.parse(await get(`/nodes?ids=${ids}`));
-files["styles.json"] = JSON.stringify({ styles, nodes });
+if (styles.length > 0) {
+  const ids = encodeURIComponent(styles.map((s) => s.node_id).join(","));
+  const { nodes } = JSON.parse(await get(`/nodes?ids=${ids}`));
+  files["styles.json"] = JSON.stringify({ styles, nodes });
+} else {
+  console.warn("WARN The Design-System library is not published, so Figma returned no text or effect styles. Skipping them.");
+}
 
 // One request per component set: the Button sets are large, and /nodes allows 20 requests a minute.
 const components = JSON.parse(await readFile(new URL("../figma-components.json", import.meta.url), "utf8"));
@@ -43,4 +47,5 @@ for (const [name, { id, recipe }] of Object.entries(components)) {
 await rm(OUT, { recursive: true, force: true });
 await mkdir(new URL("components/", OUT), { recursive: true });
 for (const [name, body] of Object.entries(files)) await writeFile(new URL(name, OUT), body);
-console.log(`Saved ${styles.length} styles and ${Object.keys(files).length - 2} component sets. Next: pnpm tokens && pnpm build`);
+const sets = Object.keys(files).filter((name) => name.startsWith("components/")).length;
+console.log(`Saved the variables, ${styles.length} styles and ${sets} component sets. Next: pnpm tokens && pnpm build`);

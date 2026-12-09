@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 const SCRIPTS = fileURLToPath(new URL("../scripts/", import.meta.url));
 
 // The script reads and writes next to itself, so it runs from a copy with the given Figma responses.
-function convert(t, meta, styles = { styles: [], nodes: {} }, components = {}, componentResponses = {}) {
+// Without styles there is no figma/styles.json, as after a fetch while the library is unpublished.
+function convert(t, meta, styles, components = {}, componentResponses = {}) {
   const dir = mkdtempSync(join(tmpdir(), "figma-to-dtcg-"));
   t.after(() => rmSync(dir, { recursive: true }));
   mkdirSync(join(dir, "scripts"));
@@ -19,9 +20,9 @@ function convert(t, meta, styles = { styles: [], nodes: {} }, components = {}, c
   mkdirSync(join(dir, "figma/components"));
   for (const [name, body] of Object.entries(componentResponses)) writeFileSync(join(dir, `figma/components/${name}.json`), JSON.stringify(body));
   writeFileSync(join(dir, "figma/variables.json"), JSON.stringify({ meta }));
-  writeFileSync(join(dir, "figma/styles.json"), JSON.stringify(styles));
+  if (styles) writeFileSync(join(dir, "figma/styles.json"), JSON.stringify(styles));
   const { status, stderr } = spawnSync(process.execPath, [join(dir, "scripts/figma-to-dtcg.mjs")], { encoding: "utf8" });
-  return { status, stderr, read: (name) => JSON.parse(readFileSync(join(dir, name.includes("/") ? name : `dtcg/${name}`), "utf8")) };
+  return { status, stderr, exists: (name) => existsSync(join(dir, name)), read: (name) => JSON.parse(readFileSync(join(dir, name.includes("/") ? name : `dtcg/${name}`), "utf8")) };
 }
 
 function convertNumber(t, scopes) {
@@ -48,7 +49,6 @@ const styleMeta = {
     variable("line", "type", "label/labelMedium/lineHeight", "FLOAT", ["LINE_HEIGHT"], 22),
     variable("spacing", "type", "label/labelMedium/letterSpacing", "FLOAT", ["LETTER_SPACING"], 0),
     variable("weight", "type", "label/labelMedium/fontWeightEmphasize", "STRING", ["FONT_STYLE"], "Medium"),
-    // A size without a text style must not become a typography token.
     variable("smallSize", "type", "label/labelSmall/fontSize", "FLOAT", ["FONT_SIZE"], 14),
     variable("smallWeight", "type", "label/labelSmall/fontWeight", "STRING", ["FONT_STYLE"], "Regular"),
     variable("family", "font", "fontFamily/label", "STRING", ["FONT_FAMILY"], "BBL Sans"),
@@ -66,11 +66,11 @@ const labelMediumBold = ["1:1", "Label/Medium (M)", "TEXT", textNode(
   { fontFamily: alias("family"), fontSize: alias("size"), fontStyle: alias("weight"), lineHeight: alias("line"), letterSpacing: alias("spacing") },
 )];
 
-test("a text style becomes a typography token bound to its variables", (t) => {
-  const result = convert(t, styleMeta, styles(labelMediumBold));
+test("typography comes from the type scale variables, so it needs no styles", (t) => {
+  const result = convert(t, styleMeta);
   assert.equal(result.status, 0, result.stderr);
   const { typography } = result.read("typography.json");
-  assert.deepEqual(Object.keys(typography), ["labelMediumEmphasize"]);
+  assert.deepEqual(Object.keys(typography), ["labelMediumEmphasize", "labelSmall"]);
   assert.deepEqual(typography.labelMediumEmphasize, {
     $type: "typography",
     $value: {
@@ -83,16 +83,27 @@ test("a text style becomes a typography token bound to its variables", (t) => {
   });
 });
 
-test("an unbound text style keeps its own values and reports what typography cannot carry", (t) => {
-  const link = ["1:2", "Hyperlink/Extra Large", "TEXT", textNode(
-    { fontFamily: "BBL Sans", fontWeight: 400, fontSize: 18, letterSpacing: 0.5, lineHeightPx: 24, textDecoration: "UNDERLINE" },
-  )];
-  const result = convert(t, styleMeta, styles(link));
+test("without published styles it warns and leaves the elevations to the base config", (t) => {
+  const result = convert(t, styleMeta);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.read("typography.json").typography.hyperlinkExtraLarge.$value, {
-    fontFamily: ["BBL Sans", "sans-serif"], fontSize: "18px", fontWeight: 400, lineHeight: "24px", letterSpacing: "0.5px",
-  });
-  assert.match(result.stderr, /Hyperlink\/Extra Large.*UNDERLINE/);
+  assert.equal(result.exists("dtcg/elevation.json"), false);
+  assert.match(result.stderr, /styles\.json/);
+});
+
+test("a text style without a typography token is rejected by name", (t) => {
+  const { status, stderr } = convert(t, styleMeta, styles(["1:4", "Title/Huge", "TEXT", labelMediumBold[3]]));
+  assert.equal(status, 1);
+  assert.match(stderr, /Title\/Huge/);
+});
+
+test("a text style reports what the typography token cannot carry or does not bind", (t) => {
+  const node = structuredClone(labelMediumBold[3]);
+  node.document.style.textDecoration = "UNDERLINE";
+  delete node.document.boundVariables.fontSize;
+  const result = convert(t, styleMeta, styles(["1:1", "Label/Medium (M)", "TEXT", node]));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /Label\/Medium \(M\).*UNDERLINE/);
+  assert.match(result.stderr, /Label\/Medium \(M\).*fontSize/);
 });
 
 test("an effect style becomes an elevation shadow bound to its color variable", (t) => {

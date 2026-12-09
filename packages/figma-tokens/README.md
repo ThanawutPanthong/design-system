@@ -7,7 +7,7 @@ Design tokens ที่ดึงมาจากไฟล์ Figma **Design-Syste
 
 ## อัปเดต token จาก Figma
 
-ต้องใช้ token ที่มี scope `file_variables:read`, `file_content:read` และ `library_content:read` และไฟล์ Design-System ต้อง publish เป็น library แล้ว (ไม่งั้น API ไม่ส่ง text style กับ effect style มา)
+ต้องใช้ token ที่มี scope `file_variables:read`, `file_content:read` และ `library_content:read` ถ้าไฟล์ Design-System ยังไม่ publish เป็น library API จะไม่ส่ง text style กับ effect style มา script จะเตือนแล้วข้ามไป typography ยังสร้างจาก variables ได้ตามปกติ ส่วนเงายังใช้ค่าที่เขียนไว้ใน `configs/design-system.bbl.base.json`
 
 รันในโฟลเดอร์นี้:
 
@@ -48,7 +48,7 @@ light.semanticColor.surface.action.actionPrimary; // "#0064ff"
 | Path | คืออะไร |
 |---|---|
 | `scripts/fetch-figma.mjs` | ดึง variables, text/effect style และ component จาก Figma API |
-| `scripts/figma-to-dtcg.mjs` | แปลงเป็นไฟล์ DTCG แยกตาม collection และ mode, typography จาก text style, elevation จาก effect style |
+| `scripts/figma-to-dtcg.mjs` | แปลงเป็นไฟล์ DTCG แยกตาม collection และ mode, typography จาก variables ของ `_typeScale`, elevation จาก effect style (เมื่อ publish แล้ว) |
 | `scripts/components.mjs` | ย่อ component แต่ละ variant ให้เหลือค่าที่เทียบกับรีซิพีได้ |
 | `figma-components.json` | รายชื่อ component ของ Figma และการจับคู่กับรีซิพีของ SDK |
 | `scripts/build.mjs` | Style Dictionary สร้างไฟล์ใน `dist/` |
