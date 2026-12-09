@@ -21,12 +21,16 @@ function fail(message) {
 }
 
 // Returns the raw body, because a whole component set can be too big to parse and stringify again.
-async function get(path) {
+async function request(path, options = {}) {
   if (SLOW.test(path)) {
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, lastSlow + SLOW_GAP_MS - Date.now())));
     lastSlow = Date.now();
   }
-  const res = await fetch(API + path, { headers: { "X-Figma-Token": token } });
+  return fetch(API + path, { headers: { "X-Figma-Token": token }, ...options });
+}
+
+async function get(path) {
+  const res = await request(path);
   if (res.status === 429) fail(`Figma rate limit on ${path}. Wait ${res.headers.get("retry-after") ?? "a minute"} seconds and run again.`);
   if (!res.ok) fail(`Figma API ${res.status} on ${path}: ${await res.text()}`);
   return res.text();
@@ -54,22 +58,31 @@ for (const [name, { id }] of Object.entries(components)) {
   const body = await get(`${FILE}/nodes?ids=${encodeURIComponent(id)}`);
   files[`components/${name}.json`] = body;
   variantIds.push(...JSON.parse(body).nodes[id].document.children.map((variant) => variant.id));
+  console.log(`Fetched ${name}`);
 }
 
-// A PNG of every variant for the showcase page. Figma returns short-lived download links.
-const IMAGE_BATCH = 100;
+// A PNG of every variant for the showcase page. Large variants can make Figma's render time out, so images come in
+// small batches, and a failed batch is skipped with a warning: the images are only for viewing.
+const IMAGE_BATCH = 20;
 let missingImages = 0;
 for (let start = 0; start < variantIds.length; start += IMAGE_BATCH) {
   const ids = variantIds.slice(start, start + IMAGE_BATCH);
-  const { images } = JSON.parse(await get(`/images/${FILE_KEY}?format=png&scale=2&ids=${encodeURIComponent(ids.join(","))}`));
+  const res = await request(`/images/${FILE_KEY}?format=png&scale=2&ids=${encodeURIComponent(ids.join(","))}`, { signal: AbortSignal.timeout(90_000) })
+    .catch((error) => ({ ok: false, status: error.name, text: async () => error.message }));
+  if (!res.ok) {
+    console.warn(`WARN Figma did not render images ${start + 1}-${start + ids.length} (${res.status}): ${(await res.text()).slice(0, 200)}`);
+    missingImages += ids.length;
+    continue;
+  }
+  const { images } = await res.json();
   await Promise.all(ids.map(async (id) => {
-    if (!images[id]) { missingImages++; return; }
-    const res = await fetch(images[id]);
-    if (!res.ok) fail(`Downloading the image of ${id} failed with ${res.status}`);
-    files[`images/${id.replace(":", "-")}.png`] = Buffer.from(await res.arrayBuffer());
+    const image = images[id] && await fetch(images[id], { signal: AbortSignal.timeout(60_000) }).catch(() => undefined);
+    if (!image?.ok) { missingImages++; return; }
+    files[`images/${id.replace(":", "-")}.png`] = Buffer.from(await image.arrayBuffer());
   }));
+  console.log(`Images ${start + ids.length}/${variantIds.length}`);
 }
-if (missingImages > 0) console.warn(`WARN Figma could not render ${missingImages} variant images.`);
+if (missingImages > 0) console.warn(`WARN ${missingImages} variant images are missing. Run again later to fill them in.`);
 
 await rm(OUT, { recursive: true, force: true });
 for (const folder of ["components/", "images/"]) await mkdir(new URL(folder, OUT), { recursive: true });
