@@ -1,0 +1,29 @@
+{
+  "name": "figma-showcase",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "tags": [
+      "layer:app-figma"
+    ]
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@design-system/web": "workspace:*",
+    "@ds/tokens": "workspace:*",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/material": "^9.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "@types/react-dom": "~19.2.0",
+    "vite": "~7.3.0"
+  }
+}

@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 // Shows the BBL design next to the Figma Design-System file: every token, and every Figma component variant
 // beside the SDK rendering. Run with pnpm dev:figma, which compiles the BBL configuration first.
+// It is a separate app so the Web playground stays a plain consumer of the published package.
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -14,7 +15,7 @@ import snapshot from '@ds/tokens/snapshot/components.json';
 import mapping from '@ds/tokens/figma-components.json';
 import { useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { buildSections, buttonProps, tokenCss, typographyCss, type Cell, type Section } from './figma-showcase';
+import { buildSections, buttonProps, tokenCss, typographyCss, type Cell, type Section } from './showcase';
 
 // Saved by pnpm fetch:figma and not committed, so the page says when they are missing.
 const imageFiles = import.meta.glob<string>('./node_modules/@ds/tokens/figma/images/*.png', { eager: true, query: '?url', import: 'default' });

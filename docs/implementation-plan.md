@@ -242,7 +242,7 @@ The Native IconButton passes its appearance and intent to the `iconButton` recip
 
 ### Figma showcase page
 
-`pnpm dev:figma` opens `/figma.html` in the Web playground with the BBL configuration. It lists every token, and every variant of the 15 Figma component sets beside what the SDK renders on Web. Cells the SDK cannot render say why: a missing variant, no SDK component, no Web styling yet, or no mapping. `pnpm fetch:figma` now saves every listed set and a PNG of each of the 1,181 variants (not committed). The Web playground may import `@ds/tokens` for this page. The lint rule still keeps the SDK free of Figma.
+`pnpm dev:figma` opens the `apps/figma-showcase` app with the BBL configuration. It lists every token, and every variant of the 15 Figma component sets beside what the SDK renders on Web. Cells the SDK cannot render say why: a missing variant, no SDK component, no Web styling yet, or no mapping. `pnpm fetch:figma` now saves every listed set and a PNG of each of the 1,181 variants (not committed). The showcase is its own app with a `layer:app-figma` tag that may import `@ds/tokens`, so the Web playground stays a plain consumer for `pnpm package:verify`, and the SDK stays free of Figma.
 
 Chromium showed all 1,181 Figma images and 90 SDK buttons. The Figma images are always Light mode, hover and press cells need a pointer, and MUI still uppercases the SDK labels. Successive fetches returned the semantic colors in different orders without changing a value, so the token files may show reordering diffs.
 

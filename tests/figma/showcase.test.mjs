@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildSections, buttonProps, tokenCss, typographyCss } from '../../apps/playground-web/figma-showcase.ts';
+import { buildSections, buttonProps, tokenCss, typographyCss } from '../../apps/figma-showcase/showcase.ts';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../packages/figma-tokens/${path}`, import.meta.url), 'utf8'));
 const snapshot = read('snapshot/components.json');

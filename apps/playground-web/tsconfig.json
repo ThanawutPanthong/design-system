@@ -2,17 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "resolveJsonModule": true
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": [
-    "main.tsx",
-    "retro.tsx",
-    "figma.tsx",
-    "figma-showcase.ts"
-  ]
+  "include": ["main.tsx", "retro.tsx"]
 }

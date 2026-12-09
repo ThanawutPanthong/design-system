@@ -23,7 +23,7 @@ pnpm test
 
 ## หน้าเทียบกับ Figma
 
-รัน `pnpm dev:figma` ที่ root ของ repo จะ compile config BBL แล้วเปิด `/figma.html` ใน playground ของ Web หน้านี้แสดง token ทั้งหมด และทุก variant ของ component ใน `figma-components.json` โดยวางรูปจาก Figma คู่กับสิ่งที่ SDK วาดบน Web ช่องที่ SDK ยังไม่มีจะบอกเหตุผล
+รัน `pnpm dev:figma` ที่ root ของ repo จะ compile config BBL แล้วเปิดแอป `apps/figma-showcase` หน้านี้แสดง token ทั้งหมด และทุก variant ของ component ใน `figma-components.json` โดยวางรูปจาก Figma คู่กับสิ่งที่ SDK วาดบน Web ช่องที่ SDK ยังไม่มีจะบอกเหตุผล
 
 - รูปจาก Figma อยู่ใน `figma/images/` (ไม่ commit) ต้องรัน `pnpm fetch:figma` ก่อน
 - รูปเป็นโหมด Light เสมอ เพราะ Figma API วาดตามโหมดตั้งต้นของไฟล์

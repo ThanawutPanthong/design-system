@@ -20,7 +20,6 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         retro: fileURLToPath(new URL('./retro.html', import.meta.url)),
-        figma: fileURLToPath(new URL('./figma.html', import.meta.url)),
       },
     },
   },
