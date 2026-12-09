@@ -1292,6 +1292,43 @@
         }
       ]
     },
+    "styleRule_textDecoration": {
+      "anyOf": [
+        {
+          "enum": [
+            "none",
+            "underline"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "none",
+                "underline"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "fallback": {
+              "enum": [
+                "none",
+                "underline"
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
     "styleRule_overflow": {
       "anyOf": [
         {
@@ -2000,6 +2037,9 @@
         "textAlign": {
           "$ref": "#/$defs/styleRule_textAlign"
         },
+        "textDecoration": {
+          "$ref": "#/$defs/styleRule_textDecoration"
+        },
         "overflow": {
           "$ref": "#/$defs/styleRule_overflow"
         }
@@ -2148,6 +2188,9 @@
         },
         "textAlign": {
           "$ref": "#/$defs/style_universal/properties/textAlign"
+        },
+        "textDecoration": {
+          "$ref": "#/$defs/style_universal/properties/textDecoration"
         },
         "overflow": {
           "$ref": "#/$defs/style_universal/properties/overflow"
@@ -2408,6 +2451,9 @@
         "textAlign": {
           "$ref": "#/$defs/style_universal/properties/textAlign"
         },
+        "textDecoration": {
+          "$ref": "#/$defs/style_universal/properties/textDecoration"
+        },
         "overflow": {
           "$ref": "#/$defs/style_universal/properties/overflow"
         },
@@ -2560,6 +2606,9 @@
         "textAlign": {
           "$ref": "#/$defs/style_universal/properties/textAlign"
         },
+        "textDecoration": {
+          "$ref": "#/$defs/style_universal/properties/textDecoration"
+        },
         "overflow": {
           "$ref": "#/$defs/style_universal/properties/overflow"
         }
@@ -2708,6 +2757,9 @@
         },
         "textAlign": {
           "$ref": "#/$defs/style_universal/properties/textAlign"
+        },
+        "textDecoration": {
+          "$ref": "#/$defs/style_universal/properties/textDecoration"
         },
         "overflow": {
           "$ref": "#/$defs/style_universal/properties/overflow"

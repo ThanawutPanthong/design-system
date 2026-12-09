@@ -7,7 +7,8 @@
       "style": {
         "filled": { "variants": { "appearance": "solid" } },
         "outlined": { "variants": { "appearance": "outline" } },
-        "ghost": { "variants": { "appearance": "ghost" } }
+        "ghost": { "variants": { "appearance": "ghost" } },
+        "linkText": { "variants": { "appearance": "link" } }
       },
       "size": { "xs": { "variants": { "size": "xsmall" } }, "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
       "state": {

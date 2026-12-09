@@ -121,3 +121,13 @@ test('the inverse intents style custom MUI colors, which the augmentation adds o
   assert.match(augmentation(bbl), /interface IconButtonPropsColorOverrides \{\n    "neutralInverse": true;\n    "primaryInverse": true;\n  \}/);
   assert.doesNotMatch(augmentation(compileDesignSystem(source, target)), /Inverse/);
 });
+
+test('the link appearance styles MUI variant="link" with an underlined label', () => {
+  const bbl = compileDesignSystem(readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8'), target);
+  const rules = preset(bbl).modes.light.components.MuiButton.rules;
+  const link = rules.flatMap((rule) => Object.entries(rule)).filter(([selector]) => selector.includes(':where(.MuiButton-link)'));
+  assert.ok(link.some(([, style]) => style.textDecoration === 'underline'), JSON.stringify(link));
+  const augmentation = bbl.files.find(({ path }) => path === 'web/augmentation.ts').content;
+  assert.match(augmentation, /interface ButtonPropsVariantOverrides \{\n    "link": true;\n  \}/);
+  assert.doesNotMatch(compileDesignSystem(source, target).files.find(({ path }) => path === 'web/augmentation.ts').content, /"link"/);
+});

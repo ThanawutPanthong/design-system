@@ -93,7 +93,7 @@ const muiColor = (intent = 'primary') => (intent === 'neutral' ? 'inherit' : int
 export function buttonProps(selection: Selection): MuiProps {
   const { appearance = 'solid', intent } = selection.variants ?? {};
   return withSizeAndStates({
-    variant: { solid: 'contained', outline: 'outlined', ghost: 'text' }[appearance] ?? 'contained',
+    variant: { solid: 'contained', outline: 'outlined', ghost: 'text', link: 'link' }[appearance] ?? 'contained',
     color: muiColor(intent),
   }, selection);
 }

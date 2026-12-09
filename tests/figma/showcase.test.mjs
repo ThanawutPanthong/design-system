@@ -28,7 +28,9 @@ test('marks every cell with what the SDK can show on Web', () => {
   const inverse = cells('MainButton').find((cell) => cell.label === 'secondary ghost md isInverse' && cell.state === 'enable');
   assert.deepEqual(inverse.sdk.variants, { intent: 'neutralInverse', appearance: 'ghost', size: 'medium' });
   const link = cells('MainButton').find((cell) => cell.label === 'primary linkText md');
-  assert.deepEqual([link.sdk, link.reason], [undefined, 'style=linkText is not in the SDK']);
+  assert.deepEqual(link.sdk.variants, { intent: 'primary', appearance: 'link', size: 'medium' });
+  const inline = cells('IconButton').find((cell) => cell.label === 'primary inLine md');
+  assert.deepEqual([inline.sdk, inline.reason], [undefined, 'style=inLine is not in the SDK']);
   const icon = cells('IconButton').find((cell) => cell.label === 'primary outlined sm' && cell.state === 'enable');
   assert.deepEqual(icon.sdk, { variants: { intent: 'primary', appearance: 'outline', size: 'small' }, states: {} });
   assert.equal(cells('StatusBadge').length, snapshot.StatusBadge.variants.length);
@@ -48,6 +50,7 @@ test('turns a recipe selection into MUI Button props, and says when a state need
     { props: { variant: 'text', color: 'primary' }, hint: 'Hover to see' });
   assert.deepEqual(buttonProps({ states: { pressed: true } }), { props: { variant: 'contained', color: 'primary' }, hint: 'Press to see' });
   assert.deepEqual(buttonProps({ variants: { intent: 'negative' } }), { props: { variant: 'contained', color: 'error' } });
+  assert.deepEqual(buttonProps({ variants: { appearance: 'link' } }), { props: { variant: 'link', color: 'primary' } });
   assert.deepEqual(buttonProps({ variants: { intent: 'neutralInverse' } }), { props: { variant: 'contained', color: 'neutralInverse' } });
 });
 

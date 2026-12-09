@@ -8,7 +8,7 @@ import { useDesignRecipe } from './theme';
 const MIN_TOUCH_SIZE = 44;
 
 export interface ButtonProps extends ComponentPropsWithRef<typeof Pressable> {
-  appearance?: 'solid' | 'outline' | 'ghost';
+  appearance?: 'solid' | 'outline' | 'ghost' | 'link';
   size?: 'xsmall' | 'small' | 'medium' | 'large';
   intent?: 'primary' | 'neutral' | 'negative' | 'primaryInverse' | 'neutralInverse';
   loading?: boolean;

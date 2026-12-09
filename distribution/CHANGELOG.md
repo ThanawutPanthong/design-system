@@ -8,6 +8,8 @@
 - Web: the `iconButton` recipe now styles MUI IconButton. Set `data-appearance="solid"` or `"outline"` for those styles; without it an IconButton is a ghost button.
 - Native: a Button shorter than 44 keeps its height and gets a `hitSlop` that brings its touch area to 44. A `hitSlop` prop replaces it.
 - Native: IconButton passes its appearance and intent to the `iconButton` recipe. Recipes that declare only size are unaffected.
+- Universal JSON: style rules accept `textDecoration` with `none` or `underline`. Web writes CSS `text-decoration`; Native writes `textDecorationLine` on text slots. Existing configurations stay valid.
+- Button: a recipe can style a `link` appearance. Web maps it to the custom MUI variant `variant="link"`, which the generated augmentation adds only when the recipe styles it; Native accepts `appearance="link"`. The BBL design uses the Figma linkText style: no padding, the Hyperlink text styles and an underline.
 - Button and IconButton: a recipe can style `primaryInverse` and `neutralInverse` intents for buttons on dark surfaces. Web maps them to the custom MUI colors `color="primaryInverse"` and `"neutralInverse"`, which the generated augmentation adds only when the recipe styles them. The BBL design uses the Figma inverse colors.
 - Button and IconButton: a recipe can style an `xsmall` size. Web maps it to MUI `size="xsmall"`, and the generated augmentation adds that value only when the recipe styles it. The BBL design uses the Figma xs size (28).
 - Native: a Button narrower than 44, such as an xsmall IconButton, also gets a sideways `hitSlop` that brings its touch area to 44.

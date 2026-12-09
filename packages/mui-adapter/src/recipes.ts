@@ -15,7 +15,7 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
   button: {
     key: 'MuiButton',
     variants: {
-      appearance: { solid: '.MuiButton-contained', outline: '.MuiButton-outlined', ghost: '.MuiButton-text' },
+      appearance: { solid: '.MuiButton-contained', outline: '.MuiButton-outlined', ghost: '.MuiButton-text', link: '.MuiButton-link' },
       size: { xsmall: '.MuiButton-sizeXsmall', small: '.MuiButton-sizeSmall', medium: '.MuiButton-sizeMedium', large: '.MuiButton-sizeLarge' },
       intent: {
         primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit', negative: '.MuiButton-colorError',
@@ -84,7 +84,7 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
   },
 };
 
-const textOnly = new Set(['color', 'typography', 'fontFamily', 'fontWeight', 'fontSize', 'letterSpacing', 'lineHeight', 'textAlign']);
+const textOnly = new Set(['color', 'typography', 'fontFamily', 'fontWeight', 'fontSize', 'letterSpacing', 'lineHeight', 'textAlign', 'textDecoration']);
 const intentColors = new Set(['color', 'backgroundColor', 'borderColor']);
 
 function mappingFor(name: string): RecipeMapping | undefined {
@@ -143,7 +143,7 @@ type MuiOverrides = Partial<Record<RecipeMapping['key'], { defaultProps: Record<
 
 const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
   MuiButton: {
-    appearance: { solid: 'contained', outline: 'outlined', ghost: 'text' },
+    appearance: { solid: 'contained', outline: 'outlined', ghost: 'text', link: 'link' },
     size: { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large' },
     intent: { primary: 'primary', neutral: 'inherit', negative: 'error', primaryInverse: 'primaryInverse', neutralInverse: 'neutralInverse' },
   },
@@ -165,21 +165,22 @@ function ownColors(mapping: RecipeMapping, recipe: PreparedComponent): string {
   return `:where(${selectors.join(',')})`;
 }
 
-// Sizes and colors a recipe styles that MUI's own types lack, such as size="xsmall" or color="primaryInverse",
-// for the type augmentation.
-export type CustomProps = Record<'MuiButton' | 'MuiIconButton', { size: string[]; color: string[] }>;
+// Sizes, colors and variants a recipe styles that MUI's own types lack, such as size="xsmall",
+// color="primaryInverse" or variant="link", for the type augmentation.
+export type CustomProps = Record<'MuiButton' | 'MuiIconButton', { size: string[]; color: string[]; variant: string[] }>;
 const stockProps = {
   size: ['small', 'medium', 'large'],
   color: ['inherit', 'default', 'primary', 'secondary', 'success', 'error', 'info', 'warning'],
+  variant: ['text', 'outlined', 'contained'],
 };
 
 export function customProps(recipes: Readonly<Record<string, PreparedComponent>>): CustomProps {
-  const result: CustomProps = { MuiButton: { size: [], color: [] }, MuiIconButton: { size: [], color: [] } };
+  const result: CustomProps = { MuiButton: { size: [], color: [], variant: [] }, MuiIconButton: { size: [], color: [], variant: [] } };
   for (const recipe of Object.values(recipes)) {
     const key = mappingFor(recipe.name)?.key;
     if (key !== 'MuiButton' && key !== 'MuiIconButton') continue;
     for (const { when } of recipe.layers) {
-      for (const [dimension, prop] of [['size', 'size'], ['intent', 'color']] as const) {
+      for (const [dimension, prop] of [['size', 'size'], ['intent', 'color'], ['appearance', 'variant']] as const) {
         const option = when.variants?.[dimension];
         const value = option && lookup(defaultProps[key]?.[dimension], option);
         if (value && !stockProps[prop].includes(value)) result[key][prop].push(value);

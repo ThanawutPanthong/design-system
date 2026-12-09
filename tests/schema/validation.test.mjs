@@ -73,6 +73,7 @@ test('rejects unknown properties, missing required fields and malformed typed va
     (input) => { input.components.button.states.unregistered = {}; },
     (input) => { input.platformOverrides.web.components.button.root.elevation = 2; },
     (input) => { input.components.button.base.root.cursor = 'pointer'; },
+    (input) => { input.components.button.base.label.textDecoration = 'blink'; },
   ];
   for (const mutate of cases) {
     const input = config();
@@ -135,4 +136,11 @@ test('reports escaped JSON pointers and rejects non-JSON in-memory values', () =
   assert.equal(validateDesignSystem(input).diagnostics[0].code, 'INVALID_JSON_DATA');
   const deep = '['.repeat(100) + '0' + ']'.repeat(100);
   assert.equal(parseDesignSystem(`{"test":${deep},"test":null}`).ok, false);
+});
+
+test('accepts textDecoration none or underline on any platform', () => {
+  const input = config();
+  input.components.button.base.label.textDecoration = 'underline';
+  input.platformOverrides.android.components = { button: { label: { textDecoration: { value: 'none', required: false } } } };
+  assert.deepEqual(validateDesignSystem(input).diagnostics ?? [], []);
 });

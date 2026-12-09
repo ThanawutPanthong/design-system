@@ -14,7 +14,7 @@ function writeAugmentation(breakpoints: Iterable<string>, typography: Iterable<s
   const names = [...typography].filter((name) => !muiTypography.has(name)).sort();
   const sizes = [...breakpoints].filter((name) => !muiBreakpoints.has(name)).sort();
   const property = (name: string, type: string) => `    ${JSON.stringify(name)}${type};`;
-  const overrides = (key: keyof CustomProps, prop: 'size' | 'color', name: string) => [
+  const overrides = (key: keyof CustomProps, prop: keyof CustomProps[keyof CustomProps], name: string) => [
     `  interface ${name} {`,
     ...[...new Set(custom.flatMap((props) => props[key][prop]))].sort().map((value) => property(value, ': true')),
     '  }',
@@ -44,6 +44,7 @@ function writeAugmentation(breakpoints: Iterable<string>, typography: Iterable<s
     "declare module '@mui/material/Button' {",
     ...overrides('MuiButton', 'size', 'ButtonPropsSizeOverrides'),
     ...overrides('MuiButton', 'color', 'ButtonPropsColorOverrides'),
+    ...overrides('MuiButton', 'variant', 'ButtonPropsVariantOverrides'),
     '}',
     "declare module '@mui/material/IconButton' {",
     ...overrides('MuiIconButton', 'size', 'IconButtonPropsSizeOverrides'),

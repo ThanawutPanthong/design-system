@@ -7509,6 +7509,23 @@
             "indicator": {
               "color": "{semantic.semanticColor.content.action.actionPrimary}"
             }
+          },
+          "link": {
+            "root": {
+              "backgroundColor": "{semantic.color.clear}",
+              "minHeight": "{semantic.spacing.general.space6}",
+              "paddingInline": "{semantic.spacing.general.space0}",
+              "paddingBlock": "{semantic.spacing.general.space0}",
+              "gap": "{semantic.spacing.general.space0_5}"
+            },
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionPrimary}",
+              "typography": "{semantic.typography.hyperlinkMediumEmphasize}",
+              "textDecoration": "underline"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionPrimary}"
+            }
           }
         },
         "size": {
@@ -8320,6 +8337,170 @@
           "styles": {
             "root": {
               "backgroundColor": "{semantic.color.negativePressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link",
+              "size": "xsmall"
+            }
+          },
+          "styles": {
+            "root": {
+              "minHeight": "{semantic.spacing.general.space5}",
+              "paddingInline": "{semantic.spacing.general.space0}",
+              "paddingBlock": "{semantic.spacing.general.space0}"
+            },
+            "label": {
+              "typography": "{semantic.typography.hyperlinkSmallEmphasize}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link",
+              "size": "small"
+            }
+          },
+          "styles": {
+            "root": {
+              "minHeight": "{semantic.spacing.general.space5}",
+              "paddingBlock": "{semantic.spacing.general.space0}"
+            },
+            "label": {
+              "typography": "{semantic.typography.hyperlinkSmallEmphasize}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link",
+              "size": "large"
+            }
+          },
+          "styles": {
+            "root": {
+              "minHeight": "{semantic.spacing.general.space6}",
+              "paddingBlock": "{semantic.spacing.general.space0}"
+            },
+            "label": {
+              "typography": "{semantic.typography.hyperlinkLargeEmphasize}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link",
+              "intent": "neutral"
+            }
+          },
+          "styles": {
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionSecondary}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link",
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionPrimaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link",
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionSecondaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionSecondaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link",
+              "intent": "negative"
+            }
+          },
+          "styles": {
+            "label": {
+              "color": "{semantic.semanticColor.content.negative.negativePrimary}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.negative.negativePrimary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.clear}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.clear}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "link"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.clear}"
             }
           }
         }

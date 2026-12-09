@@ -229,3 +229,10 @@ test('projects interactive slots and reports unsupported native Switch geometry'
   assert.ok(compiled.diagnostics.some(({ code, component, property }) =>
     code === 'UNSUPPORTED_PROPERTY' && component === 'switch' && property === 'width'));
 });
+
+test('lowers textDecoration to the Native textDecorationLine of a text slot', () => {
+  const input = JSON.parse(reference);
+  input.components.button.base.label.textDecoration = 'underline';
+  const ios = selectNativeTheme(preset(compileDesignSystem(JSON.stringify(input), options), 'ios'), 'light');
+  assert.equal(getNativeSlot(resolveNativeRecipe(ios.recipes.button, {}), 'label', 'text').style.textDecorationLine, 'underline');
+});
