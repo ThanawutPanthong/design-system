@@ -43,12 +43,14 @@ test('turns a recipe selection into MUI Button props, and says when a state need
   assert.deepEqual(buttonProps({ variants: { appearance: 'ghost' }, states: { hover: true } }),
     { props: { variant: 'text', color: 'primary' }, hint: 'Hover to see' });
   assert.deepEqual(buttonProps({ states: { pressed: true } }), { props: { variant: 'contained', color: 'primary' }, hint: 'Press to see' });
+  assert.deepEqual(buttonProps({ variants: { intent: 'negative' } }), { props: { variant: 'contained', color: 'error' } });
 });
 
 test('turns a recipe selection into MUI IconButton props, with data-appearance for solid and outline', () => {
   assert.deepEqual(iconButtonProps({ variants: { appearance: 'solid', intent: 'neutral', size: 'large' }, states: { disabled: true } }),
     { props: { 'data-appearance': 'solid', color: 'inherit', size: 'large', disabled: true } });
   assert.deepEqual(iconButtonProps({ variants: { appearance: 'ghost' }, states: { pressed: true } }), { props: { color: 'primary' }, hint: 'Press to see' });
+  assert.deepEqual(iconButtonProps({ variants: { intent: 'negative' } }), { props: { color: 'error' } });
 });
 
 test('turns token values into CSS', () => {

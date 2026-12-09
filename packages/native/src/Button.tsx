@@ -10,7 +10,7 @@ const MIN_TOUCH_HEIGHT = 44;
 export interface ButtonProps extends ComponentPropsWithRef<typeof Pressable> {
   appearance?: 'solid' | 'outline' | 'ghost';
   size?: 'small' | 'medium' | 'large';
-  intent?: 'primary' | 'neutral';
+  intent?: 'primary' | 'neutral' | 'negative';
   loading?: boolean;
   leadingIcon?: NativeAccessory;
   trailingIcon?: NativeAccessory;

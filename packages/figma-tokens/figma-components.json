@@ -18,7 +18,7 @@
         "disable": { "states": { "disabled": true } }
       },
       "isInverse": { "false": {} },
-      "isNegative": { "false": {} }
+      "isNegative": { "false": {}, "true": { "variants": { "intent": "negative" } } }
     }
   },
   "IconButton": {
@@ -40,7 +40,7 @@
         "disable": { "states": { "disabled": true } }
       },
       "isInverse": { "false": {} },
-      "isNegative": { "false": {} }
+      "isNegative": { "false": {}, "true": { "variants": { "intent": "negative" } } }
     }
   },
   "CircleIconButton": { "id": "6171:28651" },

@@ -94,6 +94,16 @@ test('the report lists every section', () => {
   }
 });
 
+test('names a variant with a true boolean prop by the prop and leaves a false one out', () => {
+  const withNegative = {
+    MainButton: { ...mapping.MainButton, props: { ...mapping.MainButton.props, isNegative: { false: {}, true: {} } } },
+  };
+  const black = { ...solidMedium, label: { ...solidMedium.label, fills: [{ color: '#000000' }] } };
+  const names = (isNegative) => check([{ ...black, props: { ...black.props, isNegative } }], withNegative).findings[0].variants;
+  assert.deepEqual(names('true'), ['enable isNegative']);
+  assert.deepEqual(names('false'), ['enable']);
+});
+
 test('rejects a snapshot or mapping with the wrong shape by path', () => {
   assert.equal(readSnapshot({ MainButton: { id: '1:1', variants: [solidMedium] } }).MainButton.variants.length, 1);
   assert.throws(() => readSnapshot({ MainButton: { id: '1:1', variants: [{ ...solidMedium, padding: [1, 2] }] } }), /MainButton.variants.0.padding/);
@@ -107,9 +117,10 @@ test('the BBL MainButton and IconButton match Figma apart from the focus ring an
   const report = checkComponents(readSnapshot(read('snapshot/components.json')), readMapping(read('figma-components.json')), engine);
   // Kept on purpose until the designer decides: a visible keyboard focus ring, and opacity for disabled buttons.
   const open = report.findings.filter((item) => ['MainButton', 'IconButton'].includes(item.component) && item.property !== 'focusRing'
-    && !item.variants.every((name) => name.endsWith(' disable')));
+    && !item.variants.every((name) => name.split(' ').includes('disable')));
   assert.deepEqual(open.map(({ component, property, figma, sdk, variants, where }) =>
     `${component} ${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
+  assert.deepEqual(report.missing.filter(({ prop }) => prop === 'isNegative'), []);
 });
 
 // Layered recipes use the stable reference config, so later BBL design changes do not break them.

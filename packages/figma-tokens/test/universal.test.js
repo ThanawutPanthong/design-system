@@ -5,12 +5,13 @@ import { blend, mergeConfig, toToken, toUniversal } from "../scripts/universal.m
 // Every tree needs the button colors and the state overlays that are blended into them.
 const tree = (extra) => ({
   semanticColor: {
-    surface: { action: { actionPrimary: "#0064ff", actionSecondary: "#e3e3e5" } },
+    surface: { action: { actionPrimary: "#0064ff", actionSecondary: "#e3e3e5" }, negative: { negativePrimary: "#e21056" } },
     overlaySurface: {
       action: {
         actionPrimaryHovered: "#0048b70f", actionPrimaryPressed: "#0048b71a", actionPrimaryFocused: "#0048b70f",
         actionSecondaryHovered: "#a9a9aa1f", actionSecondaryPressed: "#a9a9aa29", actionSecondaryFocused: "#a9a9aa1f",
       },
+      negative: { negativePrimaryHovered: "#a30c420f", negativePrimaryPressed: "#a30c421f", negativePrimaryFocused: "#a30c420f" },
     },
   },
   ...extra,
@@ -70,8 +71,9 @@ test("blends every state overlay into the filled button color it covers", () => 
   const { tokens } = toUniversal(tree({}), tree({}));
   const hex = (name) => "#" + tokens.semantic.color[name].$value.components.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
   assert.deepEqual(
-    ["actionHovered", "actionPressed", "actionFocused", "secondaryHovered", "secondaryPressed", "secondaryFocused"].map(hex),
-    ["#0062fb", "#0061f8", "#0062fb", "#dcdcde", "#dadadc", "#dcdcde"],
+    ["actionHovered", "actionPressed", "actionFocused", "secondaryHovered", "secondaryPressed", "secondaryFocused",
+      "negativeHovered", "negativePressed", "negativeFocused"].map(hex),
+    ["#0062fb", "#0061f8", "#0062fb", "#dcdcde", "#dadadc", "#dcdcde", "#de1055", "#da1054", "#de1055"],
   );
 });
 

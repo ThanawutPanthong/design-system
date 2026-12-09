@@ -7,8 +7,6 @@ type RecipeMapping = {
   variants: Readonly<Record<string, Readonly<Record<string, string>>>>;
   states: Readonly<Record<string, string>>;
   slots: Readonly<Record<string, string>>;
-  // Colors from rules without an intent apply only to these MUI colors, so other color props keep MUI's palette.
-  ownColors?: string;
 };
 
 const input = (selector: string) => `:has(> .MuiInputBase-root${selector})`;
@@ -19,7 +17,7 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
     variants: {
       appearance: { solid: '.MuiButton-contained', outline: '.MuiButton-outlined', ghost: '.MuiButton-text' },
       size: { small: '.MuiButton-sizeSmall', medium: '.MuiButton-sizeMedium', large: '.MuiButton-sizeLarge' },
-      intent: { primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit' },
+      intent: { primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit', negative: '.MuiButton-colorError' },
     },
     states: {
       hover: ':hover:not(.Mui-disabled)',
@@ -29,7 +27,6 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
       disabled: '.Mui-disabled',
       loading: '.MuiButton-loading',
     },
-    ownColors: ':where(.MuiButton-colorPrimary,.MuiButton-colorInherit)',
     slots: {
       root: '', label: '', leadingIcon: ' > :where(.MuiButton-startIcon)',
       // MUI wraps the loading indicator in a display: contents span.
@@ -46,7 +43,7 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
         ghost: ':not([data-appearance="solid"],[data-appearance="outline"])',
       },
       size: { small: '.MuiIconButton-sizeSmall', medium: '.MuiIconButton-sizeMedium', large: '.MuiIconButton-sizeLarge' },
-      intent: { primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit' },
+      intent: { primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit', negative: '.MuiIconButton-colorError' },
     },
     states: {
       hover: ':hover:not(.Mui-disabled)',
@@ -56,7 +53,6 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
       disabled: '.Mui-disabled',
       loading: '.MuiIconButton-loading',
     },
-    ownColors: ':where(.MuiIconButton-colorPrimary,.MuiIconButton-colorInherit)',
     // The icon inherits the root text color.
     slots: { root: '', icon: '' },
   },
@@ -143,15 +139,25 @@ const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Rec
   MuiButton: {
     appearance: { solid: 'contained', outline: 'outlined', ghost: 'text' },
     size: { small: 'small', medium: 'medium', large: 'large' },
-    intent: { primary: 'primary', neutral: 'inherit' },
+    intent: { primary: 'primary', neutral: 'inherit', negative: 'error' },
   },
   // Appearance has no IconButton prop. It comes from data-appearance.
   MuiIconButton: {
     size: { small: 'small', medium: 'medium', large: 'large' },
-    intent: { primary: 'primary', neutral: 'inherit' },
+    intent: { primary: 'primary', neutral: 'inherit', negative: 'error' },
   },
   MuiTextField: { appearance: { outline: 'outlined', plain: 'standard' } },
 };
+
+// Colors from rules without an intent apply only to the MUI colors the recipe owns, so other color props
+// keep MUI's palette. color="error" joins only when the recipe styles the negative intent.
+function ownColors(mapping: RecipeMapping, recipe: PreparedComponent): string {
+  const intents = mapping.variants.intent;
+  if (!intents) return '';
+  const owned = new Set(['primary', 'neutral', ...recipe.layers.flatMap(({ when }) => when.variants?.intent ?? [])]);
+  const selectors = [...owned].flatMap((intent) => lookup(intents, intent) ?? []);
+  return `:where(${selectors.join(',')})`;
+}
 
 export function componentStyles(recipes: Readonly<Record<string, PreparedComponent>>): MuiOverrides {
   const overrides: MuiOverrides = {};
@@ -167,6 +173,7 @@ export function componentStyles(recipes: Readonly<Record<string, PreparedCompone
     }
     // The recipe owns the Button shadow. MUI's own elevation stays available through the prop.
     if (mapping.key === 'MuiButton') defaults.disableElevation = true;
+    const owned = ownColors(mapping, recipe);
     const ordered: Css[] = [];
     for (const { when, styles } of recipe.layers) {
       const selectors = variantSelectors(mapping, when);
@@ -190,7 +197,7 @@ export function componentStyles(recipes: Readonly<Record<string, PreparedCompone
         for (const property of ['typography', ...properties.filter((name) => name !== 'typography')]) {
           const rule = declarations[property];
           if (rule === undefined) continue;
-          const intentGuard = mapping.ownColors && intentColors.has(property) && !when.variants?.intent ? mapping.ownColors : '';
+          const intentGuard = intentColors.has(property) && !when.variants?.intent ? owned : '';
           const selector = `&${predicate}${intentGuard}${slotSelector ?? ''}`;
           const css = propertyCss(property, rule);
           const previous = scoped[selector];

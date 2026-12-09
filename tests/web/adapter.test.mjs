@@ -80,3 +80,16 @@ test('IconButton maps to MuiIconButton, and data-appearance picks a style becaus
   assert.ok(selectors.some((selector) => selector.includes(':where([data-appearance="outline"])')));
   assert.ok(selectors.some((selector) => selector.includes(':where(.MuiIconButton-sizeSmall)')));
 });
+
+test('the negative intent styles MUI color="error", and base colors reach it', () => {
+  const bbl = readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8');
+  const { light } = preset(compileDesignSystem(bbl, target)).modes;
+  for (const [key, prefix] of [['MuiButton', 'MuiButton'], ['MuiIconButton', 'MuiIconButton']]) {
+    const selectors = light.components[key].rules.flatMap((rule) => Object.keys(rule));
+    assert.ok(selectors.some((selector) => selector.includes(`:where(.${prefix}-colorError)`)), `${key}\n${selectors.join('\n')}`);
+    assert.ok(selectors.some((selector) => selector.includes(`.${prefix}-colorPrimary,.${prefix}-colorInherit,.${prefix}-colorError`)), key);
+  }
+  // A recipe without a negative intent leaves color="error" on MUI's palette.
+  const reference = preset(compileDesignSystem(source, target)).modes.light.components.MuiButton;
+  assert.ok(reference.rules.flatMap((rule) => Object.keys(rule)).every((selector) => !selector.includes('colorError')));
+});

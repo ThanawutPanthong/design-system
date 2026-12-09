@@ -85,11 +85,13 @@ function withSizeAndStates(props: Record<string, string | boolean>, { variants =
   return hint ? { props, hint } : { props };
 }
 
+const muiColor = (intent: string | undefined) => (intent === 'neutral' ? 'inherit' : intent === 'negative' ? 'error' : 'primary');
+
 export function buttonProps(selection: Selection): MuiProps {
   const { appearance = 'solid', intent } = selection.variants ?? {};
   return withSizeAndStates({
     variant: { solid: 'contained', outline: 'outlined', ghost: 'text' }[appearance] ?? 'contained',
-    color: intent === 'neutral' ? 'inherit' : 'primary',
+    color: muiColor(intent),
   }, selection);
 }
 
@@ -98,7 +100,7 @@ export function iconButtonProps(selection: Selection): MuiProps {
   const { appearance, intent } = selection.variants ?? {};
   return withSizeAndStates({
     ...((appearance === 'solid' || appearance === 'outline') && { 'data-appearance': appearance }),
-    color: intent === 'neutral' ? 'inherit' : 'primary',
+    color: muiColor(intent),
   }, selection);
 }
 

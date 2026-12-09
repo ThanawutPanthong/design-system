@@ -8,6 +8,7 @@
 - Web: the `iconButton` recipe now styles MUI IconButton. Set `data-appearance="solid"` or `"outline"` for those styles; without it an IconButton is a ghost button.
 - Native: a Button shorter than 44 keeps its height and gets a `hitSlop` that brings its touch area to 44. A `hitSlop` prop replaces it.
 - Native: IconButton passes its appearance and intent to the `iconButton` recipe. Recipes that declare only size are unaffected.
+- Button and IconButton: a recipe can style a `negative` intent for destructive actions. Web maps it to MUI `color="error"`; Native accepts `intent="negative"`. The BBL design uses the Figma negative colors.
 
 ## 1.4.0
 

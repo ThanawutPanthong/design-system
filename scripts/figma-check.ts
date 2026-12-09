@@ -234,7 +234,9 @@ export function checkComponents(snapshot: Snapshot, mapping: ComponentMapping, e
       }
       if (skipped) continue;
       checked++;
-      const name = Object.entries(variant.props).filter(([prop]) => Object.keys(props[prop] ?? {}).length > 1).map(([, value]) => value).join(' ');
+      // A true boolean prop shows its name and a false one is left out, as in the showcase.
+      const name = Object.entries(variant.props).filter(([prop]) => Object.keys(props[prop] ?? {}).length > 1)
+        .map(([prop, value]) => (value === 'true' ? prop : value === 'false' ? '' : value)).filter(Boolean).join(' ');
 
       for (const platform of compared) {
         for (const mode of modes) {

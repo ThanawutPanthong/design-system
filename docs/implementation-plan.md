@@ -252,6 +252,12 @@ Token-based MUI text styles set `textTransform: none`, so Button labels show as 
 
 The adapter maps the `iconButton` recipe to MuiIconButton. MUI IconButton has no variant prop, so the owner chose `data-appearance="solid"` or `"outline"`, with ghost as the default. The BBL `iconButton` recipe now carries the colors, border, radius and states for Web. Its `platformOverrides.native` resets them to `null`, because the Native IconButton draws the Button recipe underneath and passes only pressed, disabled and loading to the `iconButton` recipe. `pnpm check:figma` now compares IconButton on Web too. Chromium measured the Figma sizes, radius, colors, hover colors and borders. The reference playground's MUI IconButtons now follow the reference `iconButton` recipe.
 
+### Negative Button and IconButton
+
+On 2026-12-09 the owner approved the names for the missing Figma button variants: `intent="negative"` (isNegative), `intent="primaryInverse"` and `"neutralInverse"` (isInverse), `size="xsmall"` (xs), `appearance="link"` (Button linkText) and `appearance="inline"` (IconButton inLine). Small buttons keep the Figma look and get a larger invisible touch area: 44 on Native, 24 on Web. Link needs a `textDecoration` style property, which an ADR records when it lands.
+
+The negative intent is done. The BBL `button` and `iconButton` recipes use the Figma negative colors, and the converter blends three more filled state colors (`semantic.color.negativeHovered`, `Pressed`, `Focused`). Web maps it to MUI `color="error"`. Rules without an intent now reach `color="error"` only when the recipe styles the negative intent, so the reference configuration leaves it on MUI's palette. `pnpm check:figma` maps isNegative and names a variant with a true boolean prop by the prop (`primary filled md hovered isNegative`). It compares 270 variants; only the focus ring and disabled colors differ. Chromium measured the light colors of every appearance at rest, hover and press on Button and IconButton, and they matched Figma. Native devices are unverified. Next: xsmall, inverse, link, inline.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.
