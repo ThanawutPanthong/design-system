@@ -2786,6 +2786,63 @@
               }
             }
           },
+          "negative": {
+            "negativePrimary": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8863,
+                  0.0627,
+                  0.3373
+                ]
+              }
+            },
+            "onNegativePrimary": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "negativeSecondary": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9961,
+                  0.8627,
+                  0.8431
+                ]
+              }
+            },
+            "negativePrimaryInverse": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9373,
+                  0.2353,
+                  0.4039
+                ]
+              }
+            },
+            "negativeSecondaryInverse": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.4784,
+                  0.0118,
+                  0.2039
+                ]
+              }
+            }
+          },
           "disable": {
             "onDisablePrimary": {
               "$type": "color",
@@ -2963,63 +3020,6 @@
                   0.9569,
                   0.5294,
                   0.5608
-                ]
-              }
-            }
-          },
-          "negative": {
-            "negativePrimary": {
-              "$type": "color",
-              "$value": {
-                "colorSpace": "srgb",
-                "components": [
-                  0.8863,
-                  0.0627,
-                  0.3373
-                ]
-              }
-            },
-            "onNegativePrimary": {
-              "$type": "color",
-              "$value": {
-                "colorSpace": "srgb",
-                "components": [
-                  1,
-                  1,
-                  1
-                ]
-              }
-            },
-            "negativeSecondary": {
-              "$type": "color",
-              "$value": {
-                "colorSpace": "srgb",
-                "components": [
-                  0.9961,
-                  0.8627,
-                  0.8431
-                ]
-              }
-            },
-            "negativePrimaryInverse": {
-              "$type": "color",
-              "$value": {
-                "colorSpace": "srgb",
-                "components": [
-                  0.9373,
-                  0.2353,
-                  0.4039
-                ]
-              }
-            },
-            "negativeSecondaryInverse": {
-              "$type": "color",
-              "$value": {
-                "colorSpace": "srgb",
-                "components": [
-                  0.4784,
-                  0.0118,
-                  0.2039
                 ]
               }
             }
@@ -5686,6 +5686,46 @@
               ]
             }
           },
+          "semantic.semanticColor.content.negative.negativePrimary": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9373,
+                0.2353,
+                0.4039
+              ]
+            }
+          },
+          "semantic.semanticColor.content.negative.negativeSecondary": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4784,
+                0.0118,
+                0.2039
+              ]
+            }
+          },
+          "semantic.semanticColor.content.negative.negativePrimaryInverse": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8863,
+                0.0627,
+                0.3373
+              ]
+            }
+          },
+          "semantic.semanticColor.content.negative.negativeSecondaryInverse": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9961,
+                0.8627,
+                0.8431
+              ]
+            }
+          },
           "semantic.semanticColor.content.disable.onDisablePrimary": {
             "$value": {
               "colorSpace": "srgb",
@@ -5849,46 +5889,6 @@
                 0.3373
               ],
               "alpha": 0.4
-            }
-          },
-          "semantic.semanticColor.content.negative.negativePrimary": {
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.9373,
-                0.2353,
-                0.4039
-              ]
-            }
-          },
-          "semantic.semanticColor.content.negative.negativeSecondary": {
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.4784,
-                0.0118,
-                0.2039
-              ]
-            }
-          },
-          "semantic.semanticColor.content.negative.negativePrimaryInverse": {
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.8863,
-                0.0627,
-                0.3373
-              ]
-            }
-          },
-          "semantic.semanticColor.content.negative.negativeSecondaryInverse": {
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.9961,
-                0.8627,
-                0.8431
-              ]
             }
           },
           "semantic.semanticColor.content.display.displayPrimary": {

@@ -28,6 +28,8 @@ jobs:
       - run: pnpm tokens:build
       - run: git diff --exit-code configs/design-system.bbl.json
       - run: pnpm validate:config
+      # Report only (ADR 0014): lists where the BBL recipes differ from the committed Figma snapshot.
+      - run: pnpm check:figma
       - run: pnpm compile:design-system
       - run: pnpm test
       - run: pnpm test:integration

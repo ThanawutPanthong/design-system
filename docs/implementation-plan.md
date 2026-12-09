@@ -226,7 +226,7 @@ Still different from Figma:
 
 On 2026-12-09 the owner's token reached the API, and `/styles` returned no styles because the library is unpublished. A committed style list could not replace it: the Plugin API exposes only style keys, and 20 of the 48 styles have no node that uses them. The owner chose to continue without the designer, so the fetch skips the styles and the elevations stay in the base config. Publishing the library later moves the elevations and the Hyperlink underline check to Figma.
 
-Next: run `pnpm fetch:figma`, regenerate the tokens and snapshot, commit the snapshot, review the first report, and add `pnpm check:figma` to CI as a report. Only MainButton has a variant mapping so far.
+The first fetch on 2026-12-09 saved 8 component sets and left every config value unchanged (Figma only reordered the negative colors). The first report compared 90 MainButton variants and listed 41 differences: state overlays on ghost buttons, outline and ghost colors, disabled colors, the neutral pressed color turning blue, a 1px extra padding on small and medium outline buttons, the focus ring, and the iOS shadow. The xs size, linkText, inverse and negative variants are missing. CI runs `pnpm check:figma` as a report. Only MainButton has a variant mapping so far.
 
 ## Phase gates
 
