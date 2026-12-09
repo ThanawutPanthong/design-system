@@ -5,6 +5,7 @@
 - Web: Button and other token-based text no longer turn uppercase, because a typography token has no letter case.
 - Web: Button no longer adds MUI's elevation shadow by default. Pass `disableElevation={false}` to restore it.
 - Web: the recipe color of the Button loading indicator now applies. It previously kept MUI's disabled color.
+- Web: the `iconButton` recipe now styles MUI IconButton. Set `data-appearance="solid"` or `"outline"` for those styles; without it an IconButton is a ghost button.
 - Native: a Button shorter than 44 keeps its height and gets a `hitSlop` that brings its touch area to 44. A `hitSlop` prop replaces it.
 - Native: IconButton passes its appearance and intent to the `iconButton` recipe. Recipes that declare only size are unaffected.
 

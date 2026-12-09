@@ -69,3 +69,14 @@ test('the loading indicator rule reaches the indicator inside MUI\'s loading wra
   const selectors = light.components.MuiButton.rules.flatMap((rule) => Object.keys(rule));
   assert.ok(selectors.some((selector) => selector.endsWith(' > :where(.MuiButton-loadingWrapper) > :where(.MuiButton-loadingIndicator)')), selectors.join('\n'));
 });
+
+test('IconButton maps to MuiIconButton, and data-appearance picks a style because MUI IconButton has no variant', () => {
+  const bbl = readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8');
+  const { light } = preset(compileDesignSystem(bbl, target)).modes;
+  const icon = light.components.MuiIconButton;
+  assert.deepEqual(icon.defaultProps, { color: 'primary', size: 'medium' });
+  const selectors = icon.rules.flatMap((rule) => Object.keys(rule));
+  assert.ok(selectors.some((selector) => selector.includes(':where([data-appearance="solid"])')), selectors.join('\n'));
+  assert.ok(selectors.some((selector) => selector.includes(':where([data-appearance="outline"])')));
+  assert.ok(selectors.some((selector) => selector.includes(':where(.MuiIconButton-sizeSmall)')));
+});

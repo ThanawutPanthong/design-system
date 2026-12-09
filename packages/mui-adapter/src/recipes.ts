@@ -3,10 +3,12 @@ import type { PreparedComponent, RuleCondition } from '@design-system/core';
 import { propertyCss, type Css } from './css.ts';
 
 type RecipeMapping = {
-  key: 'MuiButton' | 'MuiTextField';
+  key: 'MuiButton' | 'MuiIconButton' | 'MuiTextField';
   variants: Readonly<Record<string, Readonly<Record<string, string>>>>;
   states: Readonly<Record<string, string>>;
   slots: Readonly<Record<string, string>>;
+  // Colors from rules without an intent apply only to these MUI colors, so other color props keep MUI's palette.
+  ownColors?: string;
 };
 
 const input = (selector: string) => `:has(> .MuiInputBase-root${selector})`;
@@ -27,11 +29,36 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
       disabled: '.Mui-disabled',
       loading: '.MuiButton-loading',
     },
+    ownColors: ':where(.MuiButton-colorPrimary,.MuiButton-colorInherit)',
     slots: {
       root: '', label: '', leadingIcon: ' > :where(.MuiButton-startIcon)',
       // MUI wraps the loading indicator in a display: contents span.
       trailingIcon: ' > :where(.MuiButton-endIcon)', indicator: ' > :where(.MuiButton-loadingWrapper) > :where(.MuiButton-loadingIndicator)',
     },
+  },
+  // MUI IconButton has no variant prop, so data-appearance picks solid or outline, and no attribute means ghost.
+  iconButton: {
+    key: 'MuiIconButton',
+    variants: {
+      appearance: {
+        solid: '[data-appearance="solid"]',
+        outline: '[data-appearance="outline"]',
+        ghost: ':not([data-appearance="solid"],[data-appearance="outline"])',
+      },
+      size: { small: '.MuiIconButton-sizeSmall', medium: '.MuiIconButton-sizeMedium', large: '.MuiIconButton-sizeLarge' },
+      intent: { primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit' },
+    },
+    states: {
+      hover: ':hover:not(.Mui-disabled)',
+      pressed: ':active:not(.Mui-disabled)',
+      focusVisible: '.Mui-focusVisible',
+      focused: ':focus',
+      disabled: '.Mui-disabled',
+      loading: '.MuiIconButton-loading',
+    },
+    ownColors: ':where(.MuiIconButton-colorPrimary,.MuiIconButton-colorInherit)',
+    // The icon inherits the root text color.
+    slots: { root: '', icon: '' },
   },
   textInput: {
     key: 'MuiTextField',
@@ -118,6 +145,11 @@ const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Rec
     size: { small: 'small', medium: 'medium', large: 'large' },
     intent: { primary: 'primary', neutral: 'inherit' },
   },
+  // Appearance has no IconButton prop. It comes from data-appearance.
+  MuiIconButton: {
+    size: { small: 'small', medium: 'medium', large: 'large' },
+    intent: { primary: 'primary', neutral: 'inherit' },
+  },
   MuiTextField: { appearance: { outline: 'outlined', plain: 'standard' } },
 };
 
@@ -158,8 +190,7 @@ export function componentStyles(recipes: Readonly<Record<string, PreparedCompone
         for (const property of ['typography', ...properties.filter((name) => name !== 'typography')]) {
           const rule = declarations[property];
           if (rule === undefined) continue;
-          const useOwnColors = mapping.key === 'MuiButton' && intentColors.has(property) && !when.variants?.intent;
-          const intentGuard = useOwnColors ? ':where(.MuiButton-colorPrimary,.MuiButton-colorInherit)' : '';
+          const intentGuard = mapping.ownColors && intentColors.has(property) && !when.variants?.intent ? mapping.ownColors : '';
           const selector = `&${predicate}${intentGuard}${slotSelector ?? ''}`;
           const css = propertyCss(property, rule);
           const previous = scoped[selector];
