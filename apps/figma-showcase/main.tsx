@@ -5,6 +5,7 @@
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import CssBaseline from '@mui/material/CssBaseline';
 import Stack from '@mui/material/Stack';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -15,16 +16,19 @@ import snapshot from '@ds/tokens/snapshot/components.json';
 import mapping from '@ds/tokens/figma-components.json';
 import { useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { buildSections, buttonProps, tokenCss, typographyCss, type Cell, type Section } from './showcase';
+import { buildSections, buttonProps, iconButtonProps, tokenCss, typographyCss, type Cell, type Section } from './showcase';
 
 // Saved by pnpm fetch:figma and not committed, so the page says when they are missing.
 const imageFiles = import.meta.glob<string>('./node_modules/@ds/tokens/figma/images/*.png', { eager: true, query: '?url', import: 'default' });
 const images = new Map(Object.entries(imageFiles).map(([path, url]) => [path.split('/').pop()?.replace('.png', '').replace('-', ':') ?? '', url]));
 const sections = buildSections(snapshot, mapping);
 
-function Icon() {
-  return <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>;
+function Icon({ size = 16 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>;
 }
+
+// The icon sizes of the Figma IconButton.
+const ICON_SIZE: Readonly<Record<string, number>> = { small: 16, medium: 20, large: 24 };
 
 function FigmaImage({ id }: { id: string }) {
   const url = images.get(id);
@@ -35,17 +39,19 @@ function FigmaImage({ id }: { id: string }) {
 }
 
 function SdkCell({ cell, recipe }: { cell: Cell; recipe?: string }) {
-  if (!cell.sdk || recipe !== 'button') {
+  if (!cell.sdk || (recipe !== 'button' && recipe !== 'iconButton')) {
     return <Typography variant="caption" sx={{ color: 'text.secondary', border: 1, borderStyle: 'dashed', borderColor: 'divider', p: 1 }}>
       {cell.reason ?? 'No Web rendering yet'}
     </Typography>;
   }
-  const { props, hint } = buttonProps(cell.sdk);
   const icon = cell.icon ? <Icon /> : undefined;
+  const { props, hint } = recipe === 'button' ? buttonProps(cell.sdk) : iconButtonProps(cell.sdk);
   return (
     <Stack spacing={0.5} sx={{ alignItems: 'flex-start' }}>
       {/* Figma's MainButton says "Button". */}
-      <Button {...props} startIcon={icon} endIcon={icon}>Button</Button>
+      {recipe === 'button'
+        ? <Button {...props} startIcon={icon} endIcon={icon}>Button</Button>
+        : <IconButton {...props} aria-label="Icon button"><Icon size={ICON_SIZE[cell.sdk.variants?.size ?? 'medium']} /></IconButton>}
       {hint && <Typography variant="caption" color="text.secondary">{hint}</Typography>}
     </Stack>
   );

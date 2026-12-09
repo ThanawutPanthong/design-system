@@ -65,7 +65,8 @@ export function buildSections(snapshot: Readonly<Record<string, SnapshotSet>>, m
     const order = (cell: Cell) => columns.indexOf(cell.state);
     return {
       name,
-      recipe: typeof entry.recipe === 'string' ? entry.recipe : entry.recipe?.[0],
+      // Layered recipes end with the component's own recipe, e.g. button then iconButton.
+      recipe: typeof entry.recipe === 'string' ? entry.recipe : entry.recipe?.at(-1),
       columns,
       rows: [...rows].map(([label, cells]) => ({ label, cells: cells.sort((a, b) => order(a) - order(b)) })),
     };
@@ -74,16 +75,31 @@ export function buildSections(snapshot: Readonly<Record<string, SnapshotSet>>, m
 
 // MUI Button props for a button recipe selection. Hover and press cannot be forced in a browser,
 // so those cells render a live button with a hint. MUI marks keyboard focus with Mui-focusVisible.
-export function buttonProps({ variants = {}, states = {} }: Selection): { props: Record<string, string | boolean>; hint?: string } {
-  const props: Record<string, string | boolean> = {
-    variant: { solid: 'contained', outline: 'outlined', ghost: 'text' }[variants.appearance ?? 'solid'] ?? 'contained',
-    color: variants.intent === 'neutral' ? 'inherit' : 'primary',
-  };
+type MuiProps = { props: Record<string, string | boolean>; hint?: string };
+
+function withSizeAndStates(props: Record<string, string | boolean>, { variants = {}, states = {} }: Selection): MuiProps {
   if (variants.size) props.size = variants.size;
   if (states.disabled) props.disabled = true;
   if (states.focusVisible) props.className = 'Mui-focusVisible';
   const hint = states.hover ? 'Hover to see' : states.pressed ? 'Press to see' : undefined;
   return hint ? { props, hint } : { props };
+}
+
+export function buttonProps(selection: Selection): MuiProps {
+  const { appearance = 'solid', intent } = selection.variants ?? {};
+  return withSizeAndStates({
+    variant: { solid: 'contained', outline: 'outlined', ghost: 'text' }[appearance] ?? 'contained',
+    color: intent === 'neutral' ? 'inherit' : 'primary',
+  }, selection);
+}
+
+// MUI IconButton has no variant prop. The SDK reads data-appearance, and no attribute means ghost.
+export function iconButtonProps(selection: Selection): MuiProps {
+  const { appearance, intent } = selection.variants ?? {};
+  return withSizeAndStates({
+    ...((appearance === 'solid' || appearance === 'outline') && { 'data-appearance': appearance }),
+    color: intent === 'neutral' ? 'inherit' : 'primary',
+  }, selection);
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

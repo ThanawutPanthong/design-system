@@ -7988,7 +7988,11 @@
           "minWidth": "{semantic.actionSpace.width.medium}",
           "paddingInline": "{semantic.spacing.general.space3}",
           "paddingBlock": "{semantic.spacing.general.space3}",
-          "gap": "{semantic.spacing.general.space0}"
+          "gap": "{semantic.spacing.general.space0}",
+          "borderRadius": "{component.button.radius}",
+          "backgroundColor": "{semantic.color.clear}",
+          "alignItems": "center",
+          "justifyContent": "center"
         },
         "icon": {
           "color": "{semantic.semanticColor.content.action.actionPrimary}"
@@ -8007,11 +8011,23 @@
       "variants": {
         "appearance": {
           "solid": {
+            "root": {
+              "backgroundColor": "{semantic.color.action}"
+            },
             "icon": {
               "color": "{semantic.color.inverse}"
             }
           },
-          "outline": {},
+          "outline": {
+            "root": {
+              "borderColor": "{semantic.semanticColor.border.action.actionPrimary}",
+              "borderWidth": {
+                "value": 1,
+                "unit": "px"
+              },
+              "borderStyle": "{primitive.stroke}"
+            }
+          },
           "ghost": {}
         },
         "size": {
@@ -8020,7 +8036,8 @@
               "minHeight": "{semantic.actionSpace.height.small}",
               "minWidth": "{semantic.actionSpace.width.small}",
               "paddingInline": "{semantic.spacing.general.space2}",
-              "paddingBlock": "{semantic.spacing.general.space2}"
+              "paddingBlock": "{semantic.spacing.general.space2}",
+              "borderRadius": "{semantic.radius.radius2}"
             }
           },
           "medium": {},
@@ -8029,7 +8046,8 @@
               "minHeight": "{semantic.actionSpace.height.large}",
               "minWidth": "{semantic.actionSpace.width.large}",
               "paddingInline": "{semantic.spacing.general.space4}",
-              "paddingBlock": "{semantic.spacing.general.space4}"
+              "paddingBlock": "{semantic.spacing.general.space4}",
+              "borderRadius": "{semantic.radius.radius3}"
             }
           }
         },
@@ -8061,6 +8079,32 @@
           "styles": {
             "icon": {
               "color": "{semantic.semanticColor.content.action.onActionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutral"
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.surface.action.actionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "intent": "neutral"
+            }
+          },
+          "styles": {
+            "root": {
+              "borderColor": "{semantic.semanticColor.border.action.actionSecondary}"
             }
           }
         },
@@ -8123,22 +8167,213 @@
               }
             }
           }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutral"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "primary"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutral"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutral"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "primary"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutral"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutral"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryPressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "primary"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionPressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutral"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryPressed}"
+            }
+          }
         }
       ],
       "states": {
-        "pressed": {},
+        "hover": {
+          "root": {
+            "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryHovered}"
+          }
+        },
+        "pressed": {
+          "root": {
+            "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryPressed}"
+          }
+        },
+        "focusVisible": {
+          "root": {
+            "outlineColor": {
+              "value": "{semantic.color.focus}",
+              "fallback": "{semantic.color.border}"
+            },
+            "outlineWidth": {
+              "value": 2,
+              "unit": "px"
+            },
+            "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryFocused}"
+          }
+        },
+        "loading": {},
         "disabled": {
+          "root": {
+            "opacity": "{primitive.opacity.disabled}"
+          },
           "icon": {
             "color": "{semantic.color.border}"
           }
-        },
-        "loading": {}
+        }
       },
       "stateOrder": [
+        "hover",
         "pressed",
+        "focusVisible",
         "loading",
         "disabled"
-      ]
+      ],
+      "platformOverrides": {
+        "native": {
+          "root": {
+            "borderRadius": null,
+            "backgroundColor": null,
+            "borderColor": null,
+            "borderWidth": null,
+            "outlineColor": null,
+            "outlineWidth": null,
+            "opacity": null,
+            "borderStyle": null
+          }
+        }
+      }
     },
     "switch": {
       "description": "Color slots for the track and grip of a native switch.",

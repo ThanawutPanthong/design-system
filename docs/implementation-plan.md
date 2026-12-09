@@ -246,6 +246,12 @@ The Native IconButton passes its appearance and intent to the `iconButton` recip
 
 Chromium showed all 1,181 Figma images and 90 SDK buttons. The Figma images are always Light mode, hover and press cells need a pointer, and MUI still uppercases the SDK labels. Successive fetches returned the semantic colors in different orders without changing a value, so the token files may show reordering diffs.
 
+### Web Button text, shadow, spinner and IconButton
+
+Token-based MUI text styles set `textTransform: none`, so Button labels show as written. MuiButton sets `disableElevation` by default because the recipe owns the shadow. The loading indicator rule now reaches the indicator inside MUI's loading wrapper. These apply to every configuration, including the reference.
+
+The adapter maps the `iconButton` recipe to MuiIconButton. MUI IconButton has no variant prop, so the owner chose `data-appearance="solid"` or `"outline"`, with ghost as the default. The BBL `iconButton` recipe now carries the colors, border, radius and states for Web. Its `platformOverrides.native` resets them to `null`, because the Native IconButton draws the Button recipe underneath and passes only pressed, disabled and loading to the `iconButton` recipe. `pnpm check:figma` now compares IconButton on Web too. Chromium measured the Figma sizes, radius, colors, hover colors and borders. The reference playground's MUI IconButtons now follow the reference `iconButton` recipe.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.

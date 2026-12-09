@@ -24,7 +24,6 @@
   "IconButton": {
     "id": "4069:9685",
     "recipe": ["button", "iconButton"],
-    "platforms": ["ios", "android"],
     "props": {
       "hierarchy": { "primary": { "variants": { "intent": "primary" } }, "secondary": { "variants": { "intent": "neutral" } } },
       "style": {

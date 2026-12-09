@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildSections, buttonProps, tokenCss, typographyCss } from '../../apps/figma-showcase/showcase.ts';
+import { buildSections, buttonProps, iconButtonProps, tokenCss, typographyCss } from '../../apps/figma-showcase/showcase.ts';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../packages/figma-tokens/${path}`, import.meta.url), 'utf8'));
 const snapshot = read('snapshot/components.json');
@@ -15,6 +15,8 @@ test('lays out each Figma component set like Figma, one row per variant and one 
   assert.equal(button.rows.length, snapshot.MainButton.variants.length / 5);
   assert.ok(button.rows.every((row) => row.cells.length === 5));
   assert.deepEqual(sections.map((item) => item.name), Object.keys(mapping));
+  // A layered mapping renders the component of its last recipe.
+  assert.deepEqual([section('MainButton').recipe, section('IconButton').recipe], ['button', 'iconButton']);
 });
 
 test('marks every cell with what the SDK can show on Web', () => {
@@ -23,7 +25,8 @@ test('marks every cell with what the SDK can show on Web', () => {
   assert.deepEqual(primary.sdk, { variants: { intent: 'primary', appearance: 'solid', size: 'medium' }, states: { pressed: true } });
   const extraSmall = cells('MainButton').find((cell) => cell.label === 'primary filled xs');
   assert.deepEqual([extraSmall.sdk, extraSmall.reason], [undefined, 'size=xs is not in the SDK']);
-  assert.ok(cells('IconButton').every((cell) => cell.reason === 'The SDK does not style it on Web yet'));
+  const icon = cells('IconButton').find((cell) => cell.label === 'primary outlined sm' && cell.state === 'enable');
+  assert.deepEqual(icon.sdk, { variants: { intent: 'primary', appearance: 'outline', size: 'small' }, states: {} });
   assert.equal(cells('StatusBadge').length, snapshot.StatusBadge.variants.length);
   assert.ok(cells('StatusBadge').every((cell) => cell.reason === 'No SDK component'));
   assert.ok(cells('Checkbox').every((cell) => cell.reason === 'Not mapped to Figma yet'));
@@ -40,6 +43,12 @@ test('turns a recipe selection into MUI Button props, and says when a state need
   assert.deepEqual(buttonProps({ variants: { appearance: 'ghost' }, states: { hover: true } }),
     { props: { variant: 'text', color: 'primary' }, hint: 'Hover to see' });
   assert.deepEqual(buttonProps({ states: { pressed: true } }), { props: { variant: 'contained', color: 'primary' }, hint: 'Press to see' });
+});
+
+test('turns a recipe selection into MUI IconButton props, with data-appearance for solid and outline', () => {
+  assert.deepEqual(iconButtonProps({ variants: { appearance: 'solid', intent: 'neutral', size: 'large' }, states: { disabled: true } }),
+    { props: { 'data-appearance': 'solid', color: 'inherit', size: 'large', disabled: true } });
+  assert.deepEqual(iconButtonProps({ variants: { appearance: 'ghost' }, states: { pressed: true } }), { props: { color: 'primary' }, hint: 'Press to see' });
 });
 
 test('turns token values into CSS', () => {
