@@ -9,7 +9,7 @@ export type DesignSystemMode = NamedMode | 'system';
 export type WebDesignTokens = typeof webPreset.modes[NamedMode]['tokenValues'];
 
 type SlotRules = {
-  readonly defaultProps: Readonly<Record<string, string>>;
+  readonly defaultProps: Readonly<Record<string, string | boolean>>;
   readonly rules: readonly CSSObject[];
 };
 
@@ -76,7 +76,7 @@ function options(data: ModeData, dark?: ModeData): ThemeOptions {
     const rules = ruleStyles(button, dark?.components.MuiButton, system);
     components.MuiButton = {
       // The adapter only emits valid values from its MUI prop mapping.
-      defaultProps: button?.defaultProps as Pick<ButtonProps, 'variant' | 'size' | 'color'> | undefined,
+      defaultProps: button?.defaultProps as Pick<ButtonProps, 'variant' | 'size' | 'color' | 'disableElevation'> | undefined,
       styleOverrides: { root: () => rules },
     };
   }

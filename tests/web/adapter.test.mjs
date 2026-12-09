@@ -25,6 +25,8 @@ test('MUI lowering resolves Web token values and emits typed augmentation', () =
   assert.equal(modes.light.shape.borderRadius, 8);
   assert.equal(modes.light.breakpoints.values.tablet, 640);
   assert.equal(modes.light.typography.eyebrow.fontSize, '14px');
+  // A typography token has no letter case, so MUI's uppercase button and overline text does not apply.
+  assert.equal(modes.light.typography.eyebrow.textTransform, 'none');
   assert.equal(modes.light.transitions.duration.standard, 150);
   assert.match(modes.light.shadows['1'], /2px 4px/);
   const augmentation = first.files.find(({ path }) => path === 'web/augmentation.ts').content;
@@ -35,7 +37,8 @@ test('MUI lowering resolves Web token values and emits typed augmentation', () =
 
 test('recipe rules keep default MUI props, zero-specificity predicates and ordered CSS', () => {
   const { light } = preset(compileDesignSystem(source, target)).modes;
-  assert.deepEqual(light.components.MuiButton.defaultProps, { color: 'primary', size: 'medium', variant: 'contained' });
+  // The recipe owns the Button shadow, so MUI's own elevation is off unless an app turns it back on.
+  assert.deepEqual(light.components.MuiButton.defaultProps, { color: 'primary', size: 'medium', variant: 'contained', disableElevation: true });
   assert.deepEqual(light.components.MuiTextField.defaultProps, { variant: 'outlined' });
   const button = light.components.MuiButton.rules;
   assert.ok(button.some((rule) => rule['@media (min-width: 640px)']?.['&']?.paddingInline === '24px'));
@@ -59,4 +62,10 @@ test('MUI reports unsupported recipe requirements and system global differences'
   assert.equal(differs.ok, true);
   assert.ok(differs.diagnostics.some(({ code }) => code === 'MUI_SYSTEM_GLOBAL_VALUES'));
   assert.equal(preset(differs).modes.dark.shape.borderRadius, 12);
+});
+
+test('the loading indicator rule reaches the indicator inside MUI\'s loading wrapper', () => {
+  const { light } = preset(compileDesignSystem(source, target)).modes;
+  const selectors = light.components.MuiButton.rules.flatMap((rule) => Object.keys(rule));
+  assert.ok(selectors.some((selector) => selector.endsWith(' > :where(.MuiButton-loadingWrapper) > :where(.MuiButton-loadingIndicator)')), selectors.join('\n'));
 });

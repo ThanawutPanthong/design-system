@@ -67,6 +67,8 @@ test('direct MUI components use generated recipes, tokens, states and consumer o
     const selector = 'button.MuiButton-contained.MuiButton-colorPrimary';
     await css(page, selector, 'background-color', 'rgb(27, 66, 166)');
     await css(page, selector, 'min-height', '44px');
+    await css(page, selector, 'text-transform', 'none');
+    await css(page, selector, 'box-shadow', 'none');
     await css(page, selector, 'padding-inline-start', '24px');
     const atNarrow = { width: 450, height: 800 };
     await page.setViewportSize(atNarrow);
@@ -94,6 +96,8 @@ test('direct MUI components use generated recipes, tokens, states and consumer o
     assert.notEqual(await sample.evaluate((button) => getComputedStyle(button).backgroundColor), 'rgb(27, 66, 166)');
     await sample.click();
     await page.getByRole('button', { name: 'Confirm contact' }).click();
+    // The reference recipe colors the loading indicator with semantic.color.inverse.
+    await css(page, '.MuiButton-loadingIndicator', 'color', 'rgb(255, 255, 255)');
     assert.ok(await page.getByRole('button', { name: 'Saving', exact: true }).isDisabled());
     await page.getByText('Club notices will go to player@example.org.').waitFor();
     assert.match(await page.getByLabel('Theme token access').textContent(), /16px.*tokens available/);

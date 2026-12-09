@@ -29,7 +29,8 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
     },
     slots: {
       root: '', label: '', leadingIcon: ' > :where(.MuiButton-startIcon)',
-      trailingIcon: ' > :where(.MuiButton-endIcon)', indicator: ' > :where(.MuiButton-loadingIndicator)',
+      // MUI wraps the loading indicator in a display: contents span.
+      trailingIcon: ' > :where(.MuiButton-endIcon)', indicator: ' > :where(.MuiButton-loadingWrapper) > :where(.MuiButton-loadingIndicator)',
     },
   },
   textInput: {
@@ -109,7 +110,7 @@ export function recipeCapability(request: CapabilityRequest): CapabilitySupport 
   }
 }
 
-type MuiOverrides = Partial<Record<RecipeMapping['key'], { defaultProps: Record<string, string>; rules: Css[] }>>;
+type MuiOverrides = Partial<Record<RecipeMapping['key'], { defaultProps: Record<string, string | boolean>; rules: Css[] }>>;
 
 const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
   MuiButton: {
@@ -125,13 +126,15 @@ export function componentStyles(recipes: Readonly<Record<string, PreparedCompone
   for (const recipe of Object.values(recipes)) {
     const mapping = mappingFor(recipe.name);
     if (!mapping) continue;
-    const defaults: Record<string, string> = {};
+    const defaults: Record<string, string | boolean> = {};
     for (const [dimension, option] of Object.entries(recipe.defaults)) {
       const prop = dimension === 'appearance' ? 'variant' : dimension === 'intent' ? 'color' : dimension;
       const defaultMapping = defaultProps[mapping.key]?.[dimension];
       const value = lookup(defaultMapping, option);
       if (value) defaults[prop] = value;
     }
+    // The recipe owns the Button shadow. MUI's own elevation stays available through the prop.
+    if (mapping.key === 'MuiButton') defaults.disableElevation = true;
     const ordered: Css[] = [];
     for (const { when, styles } of recipe.layers) {
       const selectors = variantSelectors(mapping, when);
