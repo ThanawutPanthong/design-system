@@ -19,3 +19,6 @@ coverage/
 # Raw Figma API responses (re-fetch with a token)
 packages/figma-tokens/figma/
 .scratch/design-system/experiments/figma-api/out/
+
+# Vite dependency cache
+.vite/
