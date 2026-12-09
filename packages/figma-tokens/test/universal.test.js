@@ -30,6 +30,28 @@ test("converts colors, dimensions and typography", () => {
   );
 });
 
+test("converts shadow layers from the resolved token files", () => {
+  const layer = { color: "#17171a0d", offsetX: "0px", offsetY: "8px", blur: "14px", spread: "0px" };
+  assert.deepEqual(toToken([layer, { ...layer, inset: true }], "elevation.4"), {
+    $type: "shadow",
+    $value: [0, 1].map((index) => ({
+      color: { colorSpace: "srgb", components: [0.0902, 0.0902, 0.102], alpha: 0.051 },
+      offsetX: { value: 0, unit: "px" },
+      offsetY: { value: 8, unit: "px" },
+      blur: { value: 14, unit: "px" },
+      spread: { value: 0, unit: "px" },
+      ...(index === 1 && { inset: true }),
+    })),
+  });
+});
+
+test("keeps a shadow as one token and puts its dark color in the overrides", () => {
+  const layer = (color) => [{ color, offsetX: "0px", offsetY: "0px", blur: "2px", spread: "0px" }];
+  const { tokens, darkOverrides } = toUniversal(tree({ elevation: { 1: layer("#17171a0d") } }), tree({ elevation: { 1: layer("#17171a4d") } }));
+  assert.equal(tokens.semantic.elevation["1"].$type, "shadow");
+  assert.deepEqual(darkOverrides["semantic.elevation.1"].$value[0].color.alpha, 0.302);
+});
+
 test("rejects values it cannot convert", () => {
   assert.throws(() => toToken("auto", "spacing.general.fill"), /spacing\.general\.fill/);
 });

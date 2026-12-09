@@ -22,7 +22,7 @@ for (const [theme, { mode, selector }] of Object.entries(THEMES)) {
       css: {
         // CSS `font` shorthand can't carry letter-spacing, so typography is split into one variable per property.
         expand: { include: ["typography"] },
-        transforms: ["name/kebab", "fontFamily/css"],
+        transforms: ["name/kebab", "fontFamily/css", "shadow/css/shorthand"],
         buildPath: "dist/css/",
         files: [{ destination: `${theme}.css`, format: "css/variables", filter: isPublic, options: { selector } }],
       },

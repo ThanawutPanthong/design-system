@@ -8,6 +8,9 @@ const PRESSED_OVERLAY = "semanticColor.overlaySurface.action.actionPrimaryPresse
 const round = (n) => Number(n.toFixed(4));
 const channels = (hex) => hex.slice(1).match(/../g).map((part) => parseInt(part, 16));
 const isTypography = (value) => typeof value === "object" && "fontSize" in value;
+// Shadow tokens are written as a list of layers, the only token value that is an array.
+const isShadow = (value) => Array.isArray(value);
+const isComposite = (value) => isTypography(value) || isShadow(value);
 const isToken = (node) => Object.hasOwn(node, "$value");
 
 function toDimension(value, path) {
@@ -15,7 +18,18 @@ function toDimension(value, path) {
   return { value: parseFloat(value), unit: "px" };
 }
 
+function shadowLayer(layer, path) {
+  const color = toToken(layer.color, `${path}.color`);
+  if (color.$type !== "color") throw new Error(`Cannot convert ${path}.color: ${JSON.stringify(layer.color)}`);
+  return {
+    color: color.$value,
+    ...Object.fromEntries(["offsetX", "offsetY", "blur", "spread"].map((field) => [field, toDimension(layer[field], `${path}.${field}`)])),
+    ...(layer.inset && { inset: true }),
+  };
+}
+
 export function toToken(value, path) {
+  if (isShadow(value)) return { $type: "shadow", $value: value.map((layer, index) => shadowLayer(layer, `${path}.${index}`)) };
   if (isTypography(value)) {
     const fontSize = toDimension(value.fontSize, `${path}.fontSize`);
     const lineHeight = toDimension(value.lineHeight, `${path}.lineHeight`);
@@ -47,7 +61,7 @@ export function blend(base, overlay) {
 function flatten(tree, path = []) {
   return Object.entries(tree).flatMap(([key, value]) => {
     const next = [...path, key];
-    return typeof value === "object" && !isTypography(value) ? flatten(value, next) : [[next.join("."), value]];
+    return typeof value === "object" && !isComposite(value) ? flatten(value, next) : [[next.join("."), value]];
   });
 }
 

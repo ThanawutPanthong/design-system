@@ -1,12 +1,15 @@
-// figma/variables.json (Figma Variables API response) -> dtcg/*.json (DTCG token files, one per collection + mode).
+// figma/variables.json + figma/styles.json (Figma REST responses) -> dtcg/*.json (DTCG token files, one per collection + mode,
+// plus typography from text styles and elevation from effect styles).
 // The dtcg/ files are committed, so a Figma change shows up as a reviewable diff.
 
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 
 const INPUT = new URL("../figma/variables.json", import.meta.url);
+const STYLES = new URL("../figma/styles.json", import.meta.url);
 const OUT = new URL("../dtcg/", import.meta.url);
 
 const { meta } = JSON.parse(await readFile(INPUT, "utf8"));
+const { styles, nodes } = JSON.parse(await readFile(STYLES, "utf8"));
 const collections = meta.variableCollections;
 const variables = meta.variables;
 
@@ -97,31 +100,68 @@ for (const c of Object.values(collections)) {
   }
 }
 
-// Text styles aren't published, but every one is bound to _typeScale + _fontTheme variables,
-// so typography tokens are built from those variables directly.
-// A size with fontWeightEmphasize has a second text style in Figma, e.g. "Label/Medium (M)".
-const typography = {};
-const WEIGHT_SUFFIX = { fontWeight: "", fontWeightEmphasize: "Emphasize" };
-for (const v of Object.values(variables)) {
-  if (v.remote || collectionName(v) !== "_typeScale") continue;
-  const [group, style, property] = v.name.split("/");
-  if (!Object.hasOwn(WEIGHT_SUFFIX, property)) continue;
-  const base = `{_typeScale.${group}.${style}`;
-  // onCard reuses style names from other groups (titleSmall, labelLarge), so it keeps its group as a prefix.
-  const name = (group === "onCard" ? `onCard${style[0].toUpperCase()}${style.slice(1)}` : style) + WEIGHT_SUFFIX[property];
-  if (typography[name]) throw new Error(`Two text styles are named ${name}`);
-  typography[name] = {
+// "Label/Medium (M)" -> labelMediumEmphasize, "OnCard/TitleLarge" -> onCardTitleLarge.
+function textStyleName(name) {
+  const match = name.match(/^([A-Za-z]+)\/([A-Za-z]+(?: [A-Za-z]+)*)( \(M\))?$/);
+  if (!match) throw new Error(`Text style ${name} does not follow the "Group/Name (M)" naming`);
+  const [, group, words, emphasize] = match;
+  const pascal = words.split(" ").map((word) => word[0].toUpperCase() + word.slice(1)).join("");
+  return group[0].toLowerCase() + group.slice(1) + pascal + (emphasize ? "Emphasize" : "");
+}
+
+// A bound text property refers to its variable. The REST API wraps text bindings in an array.
+function boundRef(style, field) {
+  const bound = style.boundVariables?.[field];
+  const alias = Array.isArray(bound) ? bound[0] : bound;
+  if (!alias) return undefined;
+  const target = variables[alias.id];
+  if (!target || target.remote) throw new Error(`${style.name} binds ${field} to a variable outside this file`);
+  return "{" + tokenPath(target).join(".") + "}";
+}
+
+function typographyToken(name, node) {
+  const s = node.style;
+  if (s.lineHeightUnit !== "PIXELS") throw new Error(`Text style ${name} needs a line height in pixels, not ${s.lineHeightUnit}`);
+  for (const [field, plain] of [["textDecoration", "NONE"], ["textCase", "ORIGINAL"]]) {
+    if (s[field] && s[field] !== plain) warnings.push(`Text style ${name} has ${field} ${s[field]}, which a typography token cannot carry`);
+  }
+  const bound = (field) => boundRef({ ...node, name }, field);
+  return {
     $type: "typography",
     $value: {
-      fontFamily: `{_fontTheme.fontFamily.${group}}`,
-      fontSize: `${base}.fontSize}`,
-      fontWeight: `${base}.${property}}`,
-      lineHeight: `${base}.lineHeight}`,
-      letterSpacing: `${base}.letterSpacing}`,
+      fontFamily: bound("fontFamily") ?? [s.fontFamily, "sans-serif"],
+      fontSize: bound("fontSize") ?? `${s.fontSize}px`,
+      fontWeight: bound("fontStyle") ?? s.fontWeight,
+      lineHeight: bound("lineHeight") ?? `${s.lineHeightPx}px`,
+      letterSpacing: bound("letterSpacing") ?? `${s.letterSpacing}px`,
     },
   };
 }
+
+function shadowLayer(name, effect) {
+  if (effect.type !== "DROP_SHADOW" && effect.type !== "INNER_SHADOW") throw new Error(`Effect style ${name} has a ${effect.type}, which is not a shadow`);
+  const color = boundRef({ ...effect, name }, "color") ?? toHex(effect.color);
+  const layer = { color, offsetX: `${effect.offset.x}px`, offsetY: `${effect.offset.y}px`, blur: `${effect.radius}px`, spread: `${effect.spread ?? 0}px` };
+  return effect.type === "INNER_SHADOW" ? { ...layer, inset: true } : layer;
+}
+
+const typography = {};
+const elevation = {};
+for (const { node_id, name, style_type } of styles) {
+  const node = nodes[node_id]?.document;
+  if (!node) throw new Error(`Figma returned no node for style ${name}`);
+  if (style_type === "TEXT") {
+    const token = textStyleName(name);
+    if (typography[token]) throw new Error(`Two text styles are named ${token}`);
+    typography[token] = typographyToken(name, node);
+  } else {
+    const level = name.match(/^elevation\/elevation0*([1-9][0-9]*)$/)?.[1];
+    if (!level) throw new Error(`Effect style ${name} is not an elevation level`);
+    elevation[level] = { $type: "shadow", $value: node.effects.filter((e) => e.visible !== false).map((e) => shadowLayer(name, e)) };
+  }
+}
 files["typography.json"] = { typography };
+files["elevation.json"] = { elevation };
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });

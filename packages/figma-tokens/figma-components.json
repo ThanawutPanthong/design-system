@@ -1,0 +1,38 @@
+{
+  "MainButton": {
+    "id": "4038:204",
+    "recipe": "button",
+    "props": {
+      "hierarchy": { "primary": { "variants": { "intent": "primary" } }, "secondary": { "variants": { "intent": "neutral" } } },
+      "style": {
+        "filled": { "variants": { "appearance": "solid" } },
+        "outlined": { "variants": { "appearance": "outline" } },
+        "ghost": { "variants": { "appearance": "ghost" } }
+      },
+      "size": { "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
+      "state": {
+        "enable": {},
+        "hovered": { "states": { "hover": true } },
+        "pressed": { "states": { "pressed": true } },
+        "focused": { "states": { "focusVisible": true } },
+        "disable": { "states": { "disabled": true } }
+      },
+      "isInverse": { "false": {} },
+      "isNegative": { "false": {} }
+    }
+  },
+  "IconButton": { "id": "4069:9685", "recipe": "iconButton" },
+  "CircleIconButton": { "id": "6171:28651" },
+  "HighlightButton": { "id": "4331:7697" },
+  "RemoveButton": { "id": "6644:54166" },
+  "TextInputField": { "id": "6339:77538", "recipe": "textInput" },
+  "ToggleSwitch": { "id": "6120:15157", "recipe": "switch" },
+  "Checkbox": { "id": "4521:93", "recipe": "checkbox" },
+  "Radio": { "id": "6036:6909", "recipe": "radio" },
+  "Search": { "id": "4507:9447", "recipe": "searchInput" },
+  "Divider": { "id": "6485:102259", "recipe": "divider" },
+  "StatusBadge": { "id": "4091:6259" },
+  "NonStatusBadge": { "id": "4200:7735" },
+  "StatusIconBadge": { "id": "4331:6006" },
+  "NonStatusIconBadge": { "id": "4355:7388" }
+}
