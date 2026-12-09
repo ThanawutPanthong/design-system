@@ -220,6 +220,12 @@ Still different from Figma:
 - Outline and ghost buttons use neutral colors, and the xs size and the negative, inverse and link variants are missing.
 - IconButton sizes, the Hyperlink underline and a Badge recipe.
 
+### Figma styles and component check
+
+**Implemented but unverified against the live file.** Following [ADR 0014](architecture/decisions/0014-figma-component-check.md), `pnpm fetch:figma` also saves the published text and effect styles and the component sets listed in `packages/figma-tokens/figma-components.json`. `pnpm tokens` builds typography from the text styles and `semantic.elevation.<n>` from the effect styles, and writes `packages/figma-tokens/snapshot/components.json`. `pnpm check:figma` compares that snapshot with the BBL recipes on web, iOS and Android in light and dark, and prints a report. Unit tests use fixtures shaped like the REST responses, including a real text style node from the ticket 10 probe.
+
+Blocked on the owner: the Design-System library must be published, because `/styles` lists published styles only, and `pnpm fetch:figma` must run with a token that has `file_variables:read`, `file_content:read` and `library_content:read`. After that run: regenerate the tokens and snapshot, remove the hand-written elevations from `configs/design-system.bbl.base.json`, confirm the typography values are unchanged, commit the snapshot, and add `pnpm check:figma` to CI as a report. Only MainButton has a variant mapping so far.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.

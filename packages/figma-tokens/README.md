@@ -7,17 +7,25 @@ Design tokens ที่ดึงมาจากไฟล์ Figma **Design-Syste
 
 ## อัปเดต token จาก Figma
 
+ต้องใช้ token ที่มี scope `file_variables:read`, `file_content:read` และ `library_content:read` และไฟล์ Design-System ต้อง publish เป็น library แล้ว (ไม่งั้น API ไม่ส่ง text style กับ effect style มา)
+
 รันในโฟลเดอร์นี้:
 
 ```bash
-read -rs FIGMA_TOKEN && export FIGMA_TOKEN   # paste token แล้วกด Enter (scope: Variables Read)
-pnpm fetch:figma   # Figma -> figma/variables.json (ไม่ commit)
-pnpm tokens        # figma/variables.json -> dtcg/*.json (commit ไฟล์พวกนี้ จะได้เห็น diff)
+read -rs FIGMA_TOKEN && export FIGMA_TOKEN   # paste token แล้วกด Enter
+pnpm fetch:figma   # Figma -> figma/ (variables, styles, component; ไม่ commit)
+pnpm tokens        # figma/ -> dtcg/*.json และ snapshot/components.json (commit ทั้งคู่ จะได้เห็น diff)
 pnpm build         # dtcg/ -> dist/ และ configs/design-system.bbl.json (commit ไฟล์ config ด้วย)
 pnpm test
 ```
 
 ถ้าแค่ build จาก `dtcg/` ที่มีอยู่แล้ว ไม่ต้องใช้ token: `pnpm build && pnpm test`
+
+## ตรวจ component กับ Figma
+
+รัน `pnpm check:figma` ที่ root ของ repo จะเทียบ `snapshot/components.json` กับรีซิพีใน config แล้วพิมพ์รายงานว่าตรงไหนไม่ตรง (ไม่ทำให้ CI fail) ดู [ADR 0014](../../docs/architecture/decisions/0014-figma-component-check.md)
+
+component ที่จะดึงและวิธีจับคู่ variant ของ Figma กับ SDK อยู่ใน `figma-components.json` ตัวที่มี `recipe` จะถูกดึงมาเทียบ ตัวที่ยังไม่มี `props` จะขึ้นในรายงานว่า "ยังไม่ได้จับคู่"
 
 ## วิธีใช้
 
@@ -39,8 +47,10 @@ light.semanticColor.surface.action.actionPrimary; // "#0064ff"
 
 | Path | คืออะไร |
 |---|---|
-| `scripts/fetch-figma.mjs` | ดึง variables จาก Figma API |
-| `scripts/figma-to-dtcg.mjs` | แปลงเป็นไฟล์ DTCG แยกตาม collection และ mode |
+| `scripts/fetch-figma.mjs` | ดึง variables, text/effect style และ component จาก Figma API |
+| `scripts/figma-to-dtcg.mjs` | แปลงเป็นไฟล์ DTCG แยกตาม collection และ mode, typography จาก text style, elevation จาก effect style |
+| `scripts/components.mjs` | ย่อ component แต่ละ variant ให้เหลือค่าที่เทียบกับรีซิพีได้ |
+| `figma-components.json` | รายชื่อ component ของ Figma และการจับคู่กับรีซิพีของ SDK |
 | `scripts/build.mjs` | Style Dictionary สร้างไฟล์ใน `dist/` |
 | `scripts/universal.mjs` | แปลงค่าใน `dist/json/` เป็นรูปแบบของ SDK |
 | `scripts/build-config.mjs` | รวมกับ `configs/design-system.bbl.base.json` แล้วเขียน `configs/design-system.bbl.json` |
