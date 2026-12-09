@@ -2,8 +2,11 @@
 
 import { isDeepStrictEqual } from "node:util";
 
-const ACTION = "semanticColor.surface.action.actionPrimary";
-const PRESSED_OVERLAY = "semanticColor.overlaySurface.action.actionPrimaryPressed";
+// Button state colors: [generated name, filled button color, Figma state overlay].
+const STATE_COLORS = ["Hovered", "Pressed", "Focused"].flatMap((state) => [
+  [`color.action${state}`, "semanticColor.surface.action.actionPrimary", `semanticColor.overlaySurface.action.actionPrimary${state}`],
+  [`color.secondary${state}`, "semanticColor.surface.action.actionSecondary", `semanticColor.overlaySurface.action.actionSecondary${state}`],
+]);
 
 const round = (n) => Number(n.toFixed(4));
 const channels = (hex) => hex.slice(1).match(/../g).map((part) => parseInt(part, 16));
@@ -67,13 +70,15 @@ function flatten(tree, path = []) {
 
 function readMode(tree) {
   const values = new Map(flatten(tree));
-  for (const path of [ACTION, PRESSED_OVERLAY]) {
-    if (!values.has(path)) throw new Error(`Missing ${path}, needed for the pressed button color`);
+  // Figma lays a see-through color over a filled button, but the SDK replaces the whole background,
+  // so using the overlay directly would make the button almost transparent.
+  for (const [name, base, overlay] of STATE_COLORS) {
+    for (const path of [base, overlay]) {
+      if (!values.has(path)) throw new Error(`Missing ${path}, needed for the button state color ${name}`);
+    }
+    if (values.get(base).length !== 7) throw new Error(`${base} must be opaque to build the button state color ${name}`);
+    values.set(name, blend(values.get(base), values.get(overlay)));
   }
-  if (values.get(ACTION).length !== 7) throw new Error(`${ACTION} must be opaque to build the pressed button color`);
-  // Figma lays a see-through color over the button, but the SDK replaces the whole background,
-  // so using the overlay directly would make a pressed button almost transparent.
-  values.set("color.actionPressed", blend(values.get(ACTION), values.get(PRESSED_OVERLAY)));
   return values;
 }
 

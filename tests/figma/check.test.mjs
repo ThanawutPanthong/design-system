@@ -32,19 +32,21 @@ const mapping = {
 const check = (variants, map = mapping) => checkComponents({ MainButton: { id: '1:1', variants } }, map, engine);
 const differences = (report) => report.findings.map(({ property, figma, sdk, where }) => ({ property, figma, sdk, where }));
 
-test('a variant equal to the recipe only differs where a platform adds its own style', () => {
+test('a variant equal to the recipe has no differences on any platform or mode', () => {
   const report = check([solidMedium]);
   assert.equal(report.checked, 1);
-  assert.deepEqual(differences(report), [
-    { property: 'shadow', figma: 'none', sdk: '0 0 4 0 #17171a0d', where: ['ios/light'] },
-    { property: 'shadow', figma: 'none', sdk: '0 0 4 0 #17171a4d', where: ['ios/dark'] },
-  ]);
+  assert.deepEqual(differences(report), []);
+});
+
+test('lists only the platforms and modes where a value differs', () => {
+  // A literal light color matches the light theme and differs in dark.
+  const literal = { ...solidMedium, fills: [{ color: '#0064ff' }] };
+  assert.deepEqual(differences(check([literal])), [{ property: 'background', figma: '#0064ff', sdk: '#357ef8', where: ['web/dark', 'ios/dark', 'android/dark'] }]);
 });
 
 test('reports a different value with both sides and the platforms and modes where it differs', () => {
   const black = { ...solidMedium, label: { ...solidMedium.label, fills: [{ color: '#000000' }], textDecoration: 'UNDERLINE' } };
-  const found = differences(check([black])).filter((item) => item.property !== 'shadow');
-  assert.deepEqual(found, [
+  assert.deepEqual(differences(check([black])), [
     { property: 'label.color', figma: '#000000', sdk: '#ffffff', where: ['all'] },
     { property: 'label.textDecoration', figma: 'UNDERLINE', sdk: 'NONE', where: ['all'] },
   ]);
@@ -56,9 +58,11 @@ test('blends the Figma state overlay before comparing the background', () => {
     props: { ...solidMedium.props, state: 'hovered' },
     fills: [...solidMedium.fills, token('overlaySurface.action.actionPrimaryHovered', '#0048b70f')],
   };
-  // #0064ff under #0048b7 at 15/255 opacity.
-  const light = differences(check([hovered])).find((item) => item.property === 'background' && item.where.includes('web/light'));
-  assert.deepEqual(light, { property: 'background', figma: '#0062fb', sdk: '#0064ff', where: ['web/light', 'ios/light', 'android/light'] });
+  assert.deepEqual(differences(check([hovered])), []);
+  // The pressed overlay is darker, so the blend differs from the hovered recipe color.
+  const pressedOverlay = { ...hovered, fills: [...solidMedium.fills, token('overlaySurface.action.actionPrimaryPressed', '#0048b71a')] };
+  const light = differences(check([pressedOverlay])).find((item) => item.where.includes('web/light'));
+  assert.deepEqual(light, { property: 'background', figma: '#0061f8', sdk: '#0062fb', where: ['web/light', 'ios/light', 'android/light'] });
 });
 
 test('counts Figma variants the mapping leaves out and rejects a prop it does not know', () => {
@@ -82,8 +86,9 @@ test('a mapped component missing from the snapshot asks for a new fetch', () => 
 
 test('the report lists every section', () => {
   const extraSmall = { ...solidMedium, props: { ...solidMedium.props, size: 'xs' } };
-  const text = formatReport(check([solidMedium, extraSmall], { ...mapping, StatusBadge: { id: '2:2' } }));
-  for (const expected of ['Compared 1 Figma variants', '| shadow | none | 0 0 4 0 #17171a0d | 1: enable | ios/light |',
+  const black = { ...solidMedium, label: { ...solidMedium.label, fills: [{ color: '#000000' }] } };
+  const text = formatReport(check([black, extraSmall], { ...mapping, StatusBadge: { id: '2:2' } }));
+  for (const expected of ['Compared 1 Figma variants', '| label.color | #000000 | #ffffff | 1: enable | all |',
     'MainButton: size=xs (1 variant)', 'StatusBadge']) {
     assert.ok(text.includes(expected), expected);
   }
@@ -95,4 +100,13 @@ test('rejects a snapshot or mapping with the wrong shape by path', () => {
   assert.throws(() => readSnapshot({ MainButton: { id: '1:1', variants: [{ ...solidMedium, fills: [{ token: 3 }] }] } }), /MainButton.variants.0.fills.0/);
   assert.equal(readMapping(mapping).MainButton.recipe, 'button');
   assert.throws(() => readMapping({ MainButton: { id: '1:1', props: { size: { md: { states: { hover: 'yes' } } } } } }), /MainButton.props.size.md/);
+});
+
+test('the BBL MainButton matches Figma apart from the focus ring and disabled colors', () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../../packages/figma-tokens/${path}`, import.meta.url), 'utf8'));
+  const report = checkComponents(readSnapshot(read('snapshot/components.json')), readMapping(read('figma-components.json')), engine);
+  // Kept on purpose until the designer decides: a visible keyboard focus ring, and opacity for disabled buttons.
+  const open = report.findings.filter((item) => item.component === 'MainButton' && item.property !== 'focusRing'
+    && !item.variants.every((name) => name.endsWith(' disable')));
+  assert.deepEqual(open.map(({ property, figma, sdk, variants, where }) => `${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
 });

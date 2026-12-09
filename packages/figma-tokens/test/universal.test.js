@@ -2,11 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { blend, mergeConfig, toToken, toUniversal } from "../scripts/universal.mjs";
 
-// Every tree needs the two colors that make up the pressed button color.
+// Every tree needs the button colors and the state overlays that are blended into them.
 const tree = (extra) => ({
   semanticColor: {
-    surface: { action: { actionPrimary: "#0064ff" } },
-    overlaySurface: { action: { actionPrimaryPressed: "#0048b71a" } },
+    surface: { action: { actionPrimary: "#0064ff", actionSecondary: "#e3e3e5" } },
+    overlaySurface: {
+      action: {
+        actionPrimaryHovered: "#0048b70f", actionPrimaryPressed: "#0048b71a", actionPrimaryFocused: "#0048b70f",
+        actionSecondaryHovered: "#a9a9aa1f", actionSecondaryPressed: "#a9a9aa29", actionSecondaryFocused: "#a9a9aa1f",
+      },
+    },
   },
   ...extra,
 });
@@ -61,6 +66,15 @@ test("blends the pressed overlay into an opaque color", () => {
   assert.equal(blend("#357ef8", "#0048b729"), "#2c75ee");
 });
 
+test("blends every state overlay into the filled button color it covers", () => {
+  const { tokens } = toUniversal(tree({}), tree({}));
+  const hex = (name) => "#" + tokens.semantic.color[name].$value.components.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
+  assert.deepEqual(
+    ["actionHovered", "actionPressed", "actionFocused", "secondaryHovered", "secondaryPressed", "secondaryFocused"].map(hex),
+    ["#0062fb", "#0061f8", "#0062fb", "#dcdcde", "#dadadc", "#dcdcde"],
+  );
+});
+
 test("an opaque pressed color replaces the button color", () => {
   assert.equal(blend("#0064ff", "#0048b7"), "#0048b7");
 });
@@ -87,10 +101,12 @@ test("rejects a token that exists in one mode only", () => {
   assert.throws(() => toUniversal(tree({}), tree({ radius: { a: "1px" } })), /radius\.a/);
 });
 
-test("names the missing token when the pressed color cannot be built", () => {
-  const broken = tree({});
-  delete broken.semanticColor.overlaySurface.action.actionPrimaryPressed;
-  assert.throws(() => toUniversal(broken, broken), /actionPrimaryPressed/);
+test("names the missing token when a state color cannot be built", () => {
+  for (const overlay of ["actionPrimaryPressed", "actionSecondaryFocused"]) {
+    const broken = tree({});
+    delete broken.semanticColor.overlaySurface.action[overlay];
+    assert.throws(() => toUniversal(broken, broken), new RegExp(overlay));
+  }
 });
 
 const number = { $type: "number", $value: 1 };

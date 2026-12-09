@@ -216,8 +216,8 @@ Chromium measurements of every size and appearance matched Figma, and all five s
 Still different from Figma:
 
 - MUI renders button labels in uppercase. The schema has no text transform property.
-- The solid button has a shadow on Web, iOS and Android. The Figma button has none.
-- Outline and ghost buttons use neutral colors, and the xs size and the negative, inverse and link variants are missing.
+- MUI gives the solid button its default shadow on Web. The Figma button has none.
+- The xs size and the negative, inverse and link variants are missing.
 - IconButton sizes, the Hyperlink underline and a Badge recipe.
 
 ### Figma styles and component check
@@ -227,6 +227,12 @@ Still different from Figma:
 On 2026-12-09 the owner's token reached the API, and `/styles` returned no styles because the library is unpublished. A committed style list could not replace it: the Plugin API exposes only style keys, and 20 of the 48 styles have no node that uses them. The owner chose to continue without the designer, so the fetch skips the styles and the elevations stay in the base config. Publishing the library later moves the elevations and the Hyperlink underline check to Figma.
 
 The first fetch on 2026-12-09 saved 8 component sets and left every config value unchanged (Figma only reordered the negative colors). The first report compared 90 MainButton variants and listed 41 differences: state overlays on ghost buttons, outline and ghost colors, disabled colors, the neutral pressed color turning blue, a 1px extra padding on small and medium outline buttons, the focus ring, and the iOS shadow. The xs size, linkText, inverse and negative variants are missing. CI runs `pnpm check:figma` as a report. Only MainButton has a variant mapping so far.
+
+### BBL button colors and states
+
+The BBL Button now follows the Figma colors for every mapped variant and state. Outline and ghost buttons use the action colors and show hover, focus and press with the Figma overlay colors. Filled buttons use the converter's blended state colors, now six instead of one, so the neutral pressed color no longer turns blue. Small and medium outline buttons subtract the border from their padding, and the iOS shadow and Android elevation are gone. The loading spinner follows the label color.
+
+`pnpm check:figma` now reports 16 differences, all on purpose until the designer decides: the keyboard focus ring and the disabled colors, which still use opacity. A test fails if any other MainButton difference appears. Chromium measurements of every appearance, both colors and four states matched Figma. MUI still adds its default shadow to the solid button and paints the loading spinner with its disabled color on Web. Both were already the case and need adapter changes. Native devices are unverified.
 
 ## Phase gates
 
