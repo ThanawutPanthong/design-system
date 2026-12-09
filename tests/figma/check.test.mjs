@@ -120,7 +120,7 @@ test('the BBL MainButton and IconButton match Figma apart from the focus ring an
     && !item.variants.every((name) => name.split(' ').includes('disable')));
   assert.deepEqual(open.map(({ component, property, figma, sdk, variants, where }) =>
     `${component} ${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
-  assert.deepEqual(report.missing.filter(({ prop }) => prop === 'isNegative'), []);
+  assert.deepEqual(report.missing.filter(({ prop }) => prop === 'isNegative' || prop === 'size'), []);
 });
 
 // Layered recipes use the stable reference config, so later BBL design changes do not break them.

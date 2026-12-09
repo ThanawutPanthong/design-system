@@ -9,7 +9,7 @@
         "outlined": { "variants": { "appearance": "outline" } },
         "ghost": { "variants": { "appearance": "ghost" } }
       },
-      "size": { "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
+      "size": { "xs": { "variants": { "size": "xsmall" } }, "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
       "state": {
         "enable": {},
         "hovered": { "states": { "hover": true } },
@@ -31,7 +31,7 @@
         "outlined": { "variants": { "appearance": "outline" } },
         "ghost": { "variants": { "appearance": "ghost" } }
       },
-      "size": { "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
+      "size": { "xs": { "variants": { "size": "xsmall" } }, "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
       "state": {
         "enable": {},
         "hovered": { "states": { "hover": true } },

@@ -28,7 +28,7 @@ function Icon({ size = 16 }: { size?: number }) {
 }
 
 // The icon sizes of the Figma IconButton.
-const ICON_SIZE: Readonly<Record<string, number>> = { small: 16, medium: 20, large: 24 };
+const ICON_SIZE: Readonly<Record<string, number>> = { xsmall: 16, small: 16, medium: 20, large: 24 };
 
 function FigmaImage({ id }: { id: string }) {
   const url = images.get(id);

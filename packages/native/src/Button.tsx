@@ -5,11 +5,11 @@ import { Accessory, type NativeAccessory } from './accessory';
 import { useDesignRecipe } from './theme';
 
 // Apple's minimum touch target. It is an accessibility floor, so designs cannot change it.
-const MIN_TOUCH_HEIGHT = 44;
+const MIN_TOUCH_SIZE = 44;
 
 export interface ButtonProps extends ComponentPropsWithRef<typeof Pressable> {
   appearance?: 'solid' | 'outline' | 'ghost';
-  size?: 'small' | 'medium' | 'large';
+  size?: 'xsmall' | 'small' | 'medium' | 'large';
   intent?: 'primary' | 'neutral' | 'negative';
   loading?: boolean;
   leadingIcon?: NativeAccessory;
@@ -41,14 +41,19 @@ export function Button({
     return [getNativeStyle(recipeFor(state), 'root', 'view'), typeof style === 'function' ? style(state) : style];
   }
 
-  const { minHeight } = StyleSheet.flatten(rootStyle({ pressed: false }));
-  const missing = typeof minHeight === 'number' ? (MIN_TOUCH_HEIGHT - minHeight) / 2 : 0;
+  const { minHeight, minWidth } = StyleSheet.flatten(rootStyle({ pressed: false }));
+  const missingY = typeof minHeight === 'number' ? (MIN_TOUCH_SIZE - minHeight) / 2 : 0;
+  const missingX = typeof minWidth === 'number' ? (MIN_TOUCH_SIZE - minWidth) / 2 : 0;
+  const grow = {
+    ...(missingY > 0 && { top: missingY, bottom: missingY }),
+    ...(missingX > 0 && { left: missingX, right: missingX }),
+  };
 
   return (
     <Pressable
       {...nativeProps}
       ref={ref}
-      hitSlop={hitSlop ?? (missing > 0 ? { top: missing, bottom: missing } : undefined)}
+      hitSlop={hitSlop ?? (Object.keys(grow).length ? grow : undefined)}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ ...accessibilityState, disabled: inactive, busy }}
       aria-disabled={inactive}

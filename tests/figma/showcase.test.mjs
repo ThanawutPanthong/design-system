@@ -24,7 +24,9 @@ test('marks every cell with what the SDK can show on Web', () => {
   const primary = cells('MainButton').find((cell) => cell.label === 'primary filled md' && cell.state === 'pressed');
   assert.deepEqual(primary.sdk, { variants: { intent: 'primary', appearance: 'solid', size: 'medium' }, states: { pressed: true } });
   const extraSmall = cells('MainButton').find((cell) => cell.label === 'primary filled xs');
-  assert.deepEqual([extraSmall.sdk, extraSmall.reason], [undefined, 'size=xs is not in the SDK']);
+  assert.deepEqual(extraSmall.sdk.variants, { intent: 'primary', appearance: 'solid', size: 'xsmall' });
+  const link = cells('MainButton').find((cell) => cell.label === 'primary linkText md');
+  assert.deepEqual([link.sdk, link.reason], [undefined, 'style=linkText is not in the SDK']);
   const icon = cells('IconButton').find((cell) => cell.label === 'primary outlined sm' && cell.state === 'enable');
   assert.deepEqual(icon.sdk, { variants: { intent: 'primary', appearance: 'outline', size: 'small' }, states: {} });
   assert.equal(cells('StatusBadge').length, snapshot.StatusBadge.variants.length);

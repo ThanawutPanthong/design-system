@@ -437,6 +437,17 @@
           }
         },
         "size": {
+          "xsmall": {
+            "root": {
+              "minHeight": "{semantic.spacing.general.space7}",
+              "borderRadius": "{semantic.radius.radius2}",
+              "paddingInline": "{semantic.spacing.general.space2}",
+              "paddingBlock": "{semantic.spacing.general.space1}"
+            },
+            "label": {
+              "typography": "{semantic.typography.labelSmallEmphasize}"
+            }
+          },
           "small": {
             "root": {
               "minHeight": "{semantic.actionSpace.height.small}",
@@ -609,6 +620,26 @@
             },
             "indicator": {
               "color": "{semantic.semanticColor.content.negative.negativePrimary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "size": "xsmall"
+            }
+          },
+          "styles": {
+            "root": {
+              "paddingInline": {
+                "value": 7,
+                "unit": "px"
+              },
+              "paddingBlock": {
+                "value": 3,
+                "unit": "px"
+              }
             }
           }
         },
@@ -1299,6 +1330,15 @@
           "ghost": {}
         },
         "size": {
+          "xsmall": {
+            "root": {
+              "minHeight": "{semantic.spacing.general.space7}",
+              "minWidth": "{semantic.spacing.general.space7}",
+              "paddingInline": "{semantic.spacing.general.space1_5}",
+              "paddingBlock": "{semantic.spacing.general.space1_5}",
+              "borderRadius": "{semantic.radius.radius2}"
+            }
+          },
           "small": {
             "root": {
               "minHeight": "{semantic.actionSpace.height.small}",
@@ -1425,6 +1465,26 @@
           "styles": {
             "root": {
               "borderColor": "{semantic.semanticColor.border.negative.negativePrimary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "size": "xsmall"
+            }
+          },
+          "styles": {
+            "root": {
+              "paddingInline": {
+                "value": 5,
+                "unit": "px"
+              },
+              "paddingBlock": {
+                "value": 5,
+                "unit": "px"
+              }
             }
           }
         },

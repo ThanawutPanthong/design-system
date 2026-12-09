@@ -16,7 +16,7 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
     key: 'MuiButton',
     variants: {
       appearance: { solid: '.MuiButton-contained', outline: '.MuiButton-outlined', ghost: '.MuiButton-text' },
-      size: { small: '.MuiButton-sizeSmall', medium: '.MuiButton-sizeMedium', large: '.MuiButton-sizeLarge' },
+      size: { xsmall: '.MuiButton-sizeXsmall', small: '.MuiButton-sizeSmall', medium: '.MuiButton-sizeMedium', large: '.MuiButton-sizeLarge' },
       intent: { primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit', negative: '.MuiButton-colorError' },
     },
     states: {
@@ -42,7 +42,7 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
         outline: '[data-appearance="outline"]',
         ghost: ':not([data-appearance="solid"],[data-appearance="outline"])',
       },
-      size: { small: '.MuiIconButton-sizeSmall', medium: '.MuiIconButton-sizeMedium', large: '.MuiIconButton-sizeLarge' },
+      size: { xsmall: '.MuiIconButton-sizeXsmall', small: '.MuiIconButton-sizeSmall', medium: '.MuiIconButton-sizeMedium', large: '.MuiIconButton-sizeLarge' },
       intent: { primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit', negative: '.MuiIconButton-colorError' },
     },
     states: {
@@ -138,12 +138,12 @@ type MuiOverrides = Partial<Record<RecipeMapping['key'], { defaultProps: Record<
 const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
   MuiButton: {
     appearance: { solid: 'contained', outline: 'outlined', ghost: 'text' },
-    size: { small: 'small', medium: 'medium', large: 'large' },
+    size: { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large' },
     intent: { primary: 'primary', neutral: 'inherit', negative: 'error' },
   },
   // Appearance has no IconButton prop. It comes from data-appearance.
   MuiIconButton: {
-    size: { small: 'small', medium: 'medium', large: 'large' },
+    size: { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large' },
     intent: { primary: 'primary', neutral: 'inherit', negative: 'error' },
   },
   MuiTextField: { appearance: { outline: 'outlined', plain: 'standard' } },
@@ -157,6 +157,20 @@ function ownColors(mapping: RecipeMapping, recipe: PreparedComponent): string {
   const owned = new Set(['primary', 'neutral', ...recipe.layers.flatMap(({ when }) => when.variants?.intent ?? [])]);
   const selectors = [...owned].flatMap((intent) => lookup(intents, intent) ?? []);
   return `:where(${selectors.join(',')})`;
+}
+
+// Sizes a recipe styles that MUI's size prop lacks, such as xsmall, for the type augmentation.
+export function customSizes(recipes: Readonly<Record<string, PreparedComponent>>): Record<'MuiButton' | 'MuiIconButton', string[]> {
+  const result: Record<'MuiButton' | 'MuiIconButton', string[]> = { MuiButton: [], MuiIconButton: [] };
+  for (const recipe of Object.values(recipes)) {
+    const key = mappingFor(recipe.name)?.key;
+    if (key !== 'MuiButton' && key !== 'MuiIconButton') continue;
+    for (const { when } of recipe.layers) {
+      const size = when.variants?.size && lookup(defaultProps[key]?.size, when.variants.size);
+      if (size && !['small', 'medium', 'large'].includes(size)) result[key].push(size);
+    }
+  }
+  return result;
 }
 
 export function componentStyles(recipes: Readonly<Record<string, PreparedComponent>>): MuiOverrides {

@@ -93,3 +93,16 @@ test('the negative intent styles MUI color="error", and base colors reach it', (
   const reference = preset(compileDesignSystem(source, target)).modes.light.components.MuiButton;
   assert.ok(reference.rules.flatMap((rule) => Object.keys(rule)).every((selector) => !selector.includes('colorError')));
 });
+
+test('the xsmall size styles MUI size="xsmall", and the augmentation adds it only when a recipe styles it', () => {
+  const bbl = compileDesignSystem(readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8'), target);
+  const { light } = preset(bbl).modes;
+  for (const key of ['MuiButton', 'MuiIconButton']) {
+    const selectors = light.components[key].rules.flatMap((rule) => Object.keys(rule));
+    assert.ok(selectors.some((selector) => selector.includes(`:where(.${key}-sizeXsmall)`)), key);
+  }
+  const augmentation = (result) => result.files.find(({ path }) => path === 'web/augmentation.ts').content;
+  assert.match(augmentation(bbl), /interface ButtonPropsSizeOverrides \{\n    "xsmall": true;\n  \}/);
+  assert.match(augmentation(bbl), /interface IconButtonPropsSizeOverrides \{\n    "xsmall": true;\n  \}/);
+  assert.doesNotMatch(augmentation(compileDesignSystem(source, target)), /xsmall/);
+});
