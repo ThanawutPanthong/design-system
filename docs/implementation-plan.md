@@ -288,3 +288,4 @@ The accepted recipe precedence, property dictionary and extension rules are docu
 - [0011 Optional Native foundation recipes](architecture/decisions/0011-optional-native-foundation-recipes.md) records slot categories and compatibility with older configuration snapshots.
 - [0012 Native interactive state and style ownership](architecture/decisions/0012-native-interactive-state.md) records selection, accessibility and native callback behavior.
 - [0013 Figma as the source of BBL design values](architecture/decisions/0013-figma-token-source.md) records the converter, the base configuration and the override limit.
+- [0014 Reading Figma components to check recipes](architecture/decisions/0014-figma-component-check.md) records the approved scope change, the committed component file and the report-only check.

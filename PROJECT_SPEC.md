@@ -208,7 +208,7 @@ Implement:
 Do not implement the following in this project phase:
 
 - Figma plugins.
-- Figma component extraction.
+- Generating component recipes from Figma components. Reading them to check recipes is in scope ([ADR 0014](docs/architecture/decisions/0014-figma-component-check.md)).
 - Automatic Figma synchronization.
 - Database.
 - Backend API.

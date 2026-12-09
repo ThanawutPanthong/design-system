@@ -4,7 +4,7 @@
 
 Build a production-quality, versioned npm SDK that delivers one organizational design system to independent React Web, Next.js, and React Native (iOS/Android, including Expo) applications. Optimize for correctness, accessibility, maintainability, and a stable developer experience—not the quantity of code produced.
 
-The project starts with Figma variables, converts them to a Universal Design System JSON document, and ends with a verified npm package. Figma variable extraction and conversion live only in `packages/figma-tokens`. Figma plugins, Figma component extraction, automatic synchronization, backend APIs, databases, management portals, and remote runtime configuration are explicitly out of scope.
+The project starts with Figma variables, converts them to a Universal Design System JSON document, and ends with a verified npm package. Figma variable and style extraction and conversion live only in `packages/figma-tokens`. Figma components are read only to check recipes, never to generate them ([ADR 0014](docs/architecture/decisions/0014-figma-component-check.md)). Figma plugins, automatic synchronization, backend APIs, databases, management portals, and remote runtime configuration are explicitly out of scope.
 
 ## 2. Read before changing code
 
