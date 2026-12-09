@@ -1098,64 +1098,149 @@
       ],
       "base": {
         "root": {
-          "minHeight": {
-            "value": 48,
-            "unit": "px"
-          },
-          "minWidth": {
-            "value": 48,
-            "unit": "px"
-          },
-          "paddingInline": {
-            "value": 0,
-            "unit": "px"
-          }
+          "minHeight": "{semantic.actionSpace.height.medium}",
+          "minWidth": "{semantic.actionSpace.width.medium}",
+          "paddingInline": "{semantic.spacing.general.space3}",
+          "paddingBlock": "{semantic.spacing.general.space3}",
+          "gap": "{semantic.spacing.general.space0}"
         },
         "icon": {
-          "color": "{semantic.color.text}"
+          "color": "{semantic.semanticColor.content.action.actionPrimary}"
         }
       },
       "defaults": {
-        "size": "medium"
+        "appearance": "ghost",
+        "size": "medium",
+        "intent": "primary"
       },
       "variantOrder": [
-        "size"
+        "appearance",
+        "size",
+        "intent"
       ],
       "variants": {
+        "appearance": {
+          "solid": {
+            "icon": {
+              "color": "{semantic.color.inverse}"
+            }
+          },
+          "outline": {},
+          "ghost": {}
+        },
         "size": {
           "small": {
             "root": {
-              "minHeight": {
-                "value": 44,
-                "unit": "px"
-              },
-              "minWidth": {
-                "value": 44,
-                "unit": "px"
-              }
+              "minHeight": "{semantic.actionSpace.height.small}",
+              "minWidth": "{semantic.actionSpace.width.small}",
+              "paddingInline": "{semantic.spacing.general.space2}",
+              "paddingBlock": "{semantic.spacing.general.space2}"
             }
           },
           "medium": {},
           "large": {
             "root": {
-              "minHeight": {
-                "value": 56,
+              "minHeight": "{semantic.actionSpace.height.large}",
+              "minWidth": "{semantic.actionSpace.width.large}",
+              "paddingInline": "{semantic.spacing.general.space4}",
+              "paddingBlock": "{semantic.spacing.general.space4}"
+            }
+          }
+        },
+        "intent": {
+          "primary": {},
+          "neutral": {}
+        }
+      },
+      "compoundVariants": [
+        {
+          "when": {
+            "variants": {
+              "intent": "neutral"
+            }
+          },
+          "styles": {
+            "icon": {
+              "color": "{semantic.semanticColor.content.action.actionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutral"
+            }
+          },
+          "styles": {
+            "icon": {
+              "color": "{semantic.semanticColor.content.action.onActionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "size": "small"
+            }
+          },
+          "styles": {
+            "root": {
+              "paddingInline": {
+                "value": 7,
                 "unit": "px"
               },
-              "minWidth": {
-                "value": 56,
+              "paddingBlock": {
+                "value": 7,
+                "unit": "px"
+              }
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "size": "medium"
+            }
+          },
+          "styles": {
+            "root": {
+              "paddingInline": {
+                "value": 11,
+                "unit": "px"
+              },
+              "paddingBlock": {
+                "value": 11,
+                "unit": "px"
+              }
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "size": "large"
+            }
+          },
+          "styles": {
+            "root": {
+              "paddingInline": {
+                "value": 15,
+                "unit": "px"
+              },
+              "paddingBlock": {
+                "value": 15,
                 "unit": "px"
               }
             }
           }
         }
-      },
+      ],
       "states": {
-        "pressed": {
-          "icon": {
-            "color": "{semantic.color.action}"
-          }
-        },
+        "pressed": {},
         "disabled": {
           "icon": {
             "color": "{semantic.color.border}"

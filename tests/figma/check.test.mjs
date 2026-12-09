@@ -102,13 +102,14 @@ test('rejects a snapshot or mapping with the wrong shape by path', () => {
   assert.throws(() => readMapping({ MainButton: { id: '1:1', props: { size: { md: { states: { hover: 'yes' } } } } } }), /MainButton.props.size.md/);
 });
 
-test('the BBL MainButton matches Figma apart from the focus ring and disabled colors', () => {
+test('the BBL MainButton and IconButton match Figma apart from the focus ring and disabled colors', () => {
   const read = (path) => JSON.parse(readFileSync(new URL(`../../packages/figma-tokens/${path}`, import.meta.url), 'utf8'));
   const report = checkComponents(readSnapshot(read('snapshot/components.json')), readMapping(read('figma-components.json')), engine);
   // Kept on purpose until the designer decides: a visible keyboard focus ring, and opacity for disabled buttons.
-  const open = report.findings.filter((item) => item.component === 'MainButton' && item.property !== 'focusRing'
+  const open = report.findings.filter((item) => ['MainButton', 'IconButton'].includes(item.component) && item.property !== 'focusRing'
     && !item.variants.every((name) => name.endsWith(' disable')));
-  assert.deepEqual(open.map(({ property, figma, sdk, variants, where }) => `${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
+  assert.deepEqual(open.map(({ component, property, figma, sdk, variants, where }) =>
+    `${component} ${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
 });
 
 // Layered recipes use the stable reference config, so later BBL design changes do not break them.

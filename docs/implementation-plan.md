@@ -232,7 +232,13 @@ The first fetch on 2026-12-09 saved 8 component sets and left every config value
 
 The BBL Button now follows the Figma colors for every mapped variant and state. Outline and ghost buttons use the action colors and show hover, focus and press with the Figma overlay colors. Filled buttons use the converter's blended state colors, now six instead of one, so the neutral pressed color no longer turns blue. Small and medium outline buttons subtract the border from their padding, and the iOS shadow and Android elevation are gone. The loading spinner follows the label color.
 
-`pnpm check:figma` now reports 16 differences, all on purpose until the designer decides: the keyboard focus ring and the disabled colors, which still use opacity. A test fails if any other MainButton difference appears. Chromium measurements of every appearance, both colors and four states matched Figma. MUI still adds its default shadow to the solid button and paints the loading spinner with its disabled color on Web. Both were already the case and need adapter changes. Native devices are unverified.
+`pnpm check:figma` reported 16 differences at that point, all on purpose until the designer decides: the keyboard focus ring and the disabled colors, which still use opacity. A test fails if any other MainButton difference appears. Chromium measurements of every appearance, both colors and four states matched Figma. MUI still adds its default shadow to the solid button and paints the loading spinner with its disabled color on Web. Both were already the case and need adapter changes. Native devices are unverified.
+
+### BBL IconButton
+
+`pnpm check:figma` now also compares the Figma IconButton with the Native IconButton, which layers the `iconButton` recipe over the `button` recipe. A mapping can list several recipes and the platforms to compare. Web is left out because the SDK does not style the MUI IconButton yet. The snapshot now records icon colors.
+
+The Native IconButton passes its appearance and intent to the `iconButton` recipe, and recipes that declare only size ignore them. The BBL recipe uses the Figma sizes (40, 44 and 56), padding, outline insets and icon colors per appearance and intent. As with Button, only the focus ring and the disabled colors still differ. The icon size (16, 20 or 24 in Figma) comes from the icon the app passes. The xs size, the inLine style and the inverse and negative variants are missing. Native devices are unverified.
 
 ## Phase gates
 
