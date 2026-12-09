@@ -28,11 +28,11 @@ Temporary project name:
 
 Universal Design System SDK
 
-Temporary npm package name:
+npm package name, approved on 2026-12-09:
 
-`@company/design-system`
+`@thanawutpanthong/design-system`
 
-The final package name, organization scope, and npm registry will be confirmed separately.
+It is published privately to GitHub Packages ([ADR 0016](docs/architecture/decisions/0016-github-packages-release.md)).
 
 ## 2.2 Project Objective
 
@@ -271,7 +271,7 @@ Normalized Design System
               npm Package Build
                       |
                       v
-          @company/design-system
+          @thanawutpanthong/design-system
                       |
           +-----------+-----------+
           |           |           |
@@ -1915,7 +1915,7 @@ Expose a provider and utilities equivalent to:
 import {
   DesignSystemProvider,
   useDesignTokens
-} from '@company/design-system/web';
+} from '@thanawutpanthong/design-system/web';
 
 import {
   Button,
@@ -2123,7 +2123,7 @@ import {
   DesignSystemProvider,
   useDesignTheme,
   useDesignTokens
-} from '@company/design-system/native';
+} from '@thanawutpanthong/design-system/native';
 ```
 
 The Native provider must support:
@@ -2411,7 +2411,7 @@ import {
   Text,
   TextInput,
   Button
-} from '@company/design-system/native';
+} from '@thanawutpanthong/design-system/native';
 
 export function LoginScreen() {
   return (
@@ -2779,19 +2779,19 @@ Produce a single distributable npm package that can be installed into multiple i
 
 ## 9.1 Package Distribution
 
-Temporary package name:
+Package name:
 
 ```text
-@company/design-system
+@thanawutpanthong/design-system
 ```
 
 Public package entry points:
 
 ```text
-@company/design-system/web
-@company/design-system/native
-@company/design-system/tokens
-@company/design-system/schema
+@thanawutpanthong/design-system/web
+@thanawutpanthong/design-system/native
+@thanawutpanthong/design-system/tokens
+@thanawutpanthong/design-system/schema
 ```
 
 Avoid exposing unnecessary internal implementation details.
@@ -2803,7 +2803,7 @@ Prefer explicit platform subpath exports rather than relying exclusively on auto
 Expected distribution structure:
 
 ```text
-@company/design-system/
+@thanawutpanthong/design-system/
   package.json
   README.md
   CHANGELOG.md
@@ -2838,7 +2838,7 @@ Provide explicit exports conceptually equivalent to:
 
 ```json
 {
-  "name": "@company/design-system",
+  "name": "@thanawutpanthong/design-system",
   "version": "1.0.0",
   "exports": {
     "./web": {
@@ -2927,13 +2927,13 @@ Allow dynamic theme selection and state resolution through precompiled data and 
 Web:
 
 ```bash
-npm install @company/design-system
+npm install @thanawutpanthong/design-system
 ```
 
 ```tsx
 import {
   DesignSystemProvider
-} from '@company/design-system/web';
+} from '@thanawutpanthong/design-system/web';
 
 import {
   Button
@@ -2943,14 +2943,14 @@ import {
 Native:
 
 ```bash
-npm install @company/design-system
+npm install @thanawutpanthong/design-system
 ```
 
 ```tsx
 import {
   DesignSystemProvider,
   Button
-} from '@company/design-system/native';
+} from '@thanawutpanthong/design-system/native';
 ```
 
 Document additional platform peer dependencies when required.
@@ -3053,7 +3053,7 @@ Package version: 1.1.0
 After generating and installing the new package version:
 
 ```bash
-npm install @company/design-system@1.1.0
+npm install @thanawutpanthong/design-system@1.1.0
 ```
 
 All compatible consuming projects must receive the new design values without modifying their application component source code.
@@ -3069,7 +3069,7 @@ Do not claim that an npm package version update automatically changes applicatio
 Document how consumers can return to a previous version:
 
 ```bash
-npm install @company/design-system@1.0.0
+npm install @thanawutpanthong/design-system@1.0.0
 ```
 
 Previous package versions must retain their original bundled configuration.
@@ -3448,7 +3448,7 @@ Universal Design System
 The organization publishes one npm package version.
 
 ```text
-@company/design-system@1.0.0
+@thanawutpanthong/design-system@1.0.0
 ```
 
 Web developers continue using Material UI normally.
@@ -3456,7 +3456,7 @@ Web developers continue using Material UI normally.
 ```tsx
 import {
   DesignSystemProvider
-} from '@company/design-system/web';
+} from '@thanawutpanthong/design-system/web';
 
 import {
   Button,
@@ -3476,7 +3476,7 @@ import {
   TextInput,
   Button,
   Pressable
-} from '@company/design-system/native';
+} from '@thanawutpanthong/design-system/native';
 ```
 
 Other consumers may access universal tokens directly.
@@ -3484,13 +3484,13 @@ Other consumers may access universal tokens directly.
 ```ts
 import {
   tokens
-} from '@company/design-system/tokens';
+} from '@thanawutpanthong/design-system/tokens';
 ```
 
 When the design system changes, publish a new package version.
 
 ```bash
-npm install @company/design-system@1.1.0
+npm install @thanawutpanthong/design-system@1.1.0
 ```
 
 Applications receive updated design values after rebuilding and deploying the new package version.

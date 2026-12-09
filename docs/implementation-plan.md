@@ -264,6 +264,10 @@ The inverse intents are done. `primaryInverse` and `neutralInverse` use the Figm
 
 The link appearance is done, with the new `textDecoration` style property ([ADR 0015](architecture/decisions/0015-figma-button-variants.md)). The JSON Schema, TypeScript types, MUI and Native adapters accept `none` or `underline`; Web writes CSS `text-decoration` and Native writes `textDecorationLine` on text slots. The BBL `button` recipe gives `appearance: link` no padding, a 2 gap, the Hyperlink text styles and an underline, 24 high for large and medium and 20 for small and xsmall, with the ghost label colors for each intent and no state background, as in Figma. Web maps it to the custom MUI variant `link`, which the augmentation adds only when a recipe styles it. `pnpm check:figma` now compares the label underline, and skips the radius of a variant that draws no fill, stroke or effect, because Figma gives secondary and negative links the size radius and other links none. It compares 675 variants with the same open differences. Chromium measured all three sizes and four intents at rest, hover and press, matched Figma and logged no console warnings, and TypeScript accepted `variant="link"` with the BBL augmentation. The Web touch area of the 20-high small link is still below 24. Native devices are unverified. Next: inline, then the Web touch area.
 
+### Publishing to GitHub Packages
+
+The owner approved the package name `@thanawutpanthong/design-system`, private GitHub Packages, a proprietary license and tag-based publishing ([ADR 0016](architecture/decisions/0016-github-packages-release.md)). The manifest is no longer private and points `publishConfig` at GitHub Packages, the version is `1.5.0-rc.1`, and the docs, specification and package verifier use the new name. `.github/workflows/release.yml` runs on a `v*` tag: it reuses the CI workflow, builds the archive from the BBL design, runs `scripts/check-release-archive.mjs`, and publishes with `GITHUB_TOKEN`, to the `next` tag for release candidates. Locally, the BBL archive built in the workspace and in a fresh worktree after `pnpm install --frozen-lockfile`, the archive check passed and rejected a wrong design and a wrong tag, and `npm publish --dry-run --tag next` targeted `https://npm.pkg.github.com`. The workflow has not run on GitHub yet, nothing is published, and iOS and Android devices are unverified, so the first release is a candidate.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.
@@ -299,7 +303,6 @@ Plan for `pnpm validate:config`, `pnpm compile:design-system`, `pnpm lint`, `pnp
 | Needed before | Question and recommendation |
 | --- | --- |
 | Coverage expansion | Which listed recipe mappings and Native tiers are mandatory for first release, and may advanced Native components use individually approved dependencies? Recommend shipping only verified coverage agreed with the owner, with core primitives as the default and dependency review per advanced control. Full initial coverage or custom implementations add release time and platform verification. |
-| Public package contract and release | Confirm the final scope/name, registry, visibility, license and release approver. The current artifacts retain the specification's temporary name and private, unlicensed metadata. |
 
 The accepted recipe precedence, property dictionary and extension rules are documented in the Universal JSON specifications. Precise unit conversion and platform capability policies require adapter-phase evidence. Proposed distribution details require packed-consumer evidence before commitment.
 
@@ -334,3 +337,4 @@ The accepted recipe precedence, property dictionary and extension rules are docu
 - [0013 Figma as the source of BBL design values](architecture/decisions/0013-figma-token-source.md) records the converter, the base configuration and the override limit.
 - [0014 Reading Figma components to check recipes](architecture/decisions/0014-figma-component-check.md) records the approved scope change, the committed component file and the report-only check.
 - [0015 Button variants from Figma and the textDecoration property](architecture/decisions/0015-figma-button-variants.md) records the approved negative, inverse, xsmall, link and inline names and the `textDecoration` keyword.
+- [0016 Publishing to GitHub Packages from a tag](architecture/decisions/0016-github-packages-release.md) records the approved package name, registry, license and release workflow.

@@ -1,6 +1,6 @@
 # Native foundation components
 
-Import these components from `@design-system/native` in the workspace or `@company/design-system/native` in a packed consumer. Use them inside `DesignSystemProvider` on iOS or Android. Each component renders a React Native primitive and accepts its native props and ref.
+Import these components from `@design-system/native` in the workspace or `@thanawutpanthong/design-system/native` in a packed consumer. Use them inside `DesignSystemProvider` on iOS or Android. Each component renders a React Native primitive and accepts its native props and ref.
 
 | Component | Design props and defaults | Styles and behavior |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Pass `style` for local overrides. The SDK places caller styles after resolved st
 ```tsx
 import {
   DesignSystemProvider, Divider, HorizontalStack, ScrollView, Spacer, Text, VerticalStack, View,
-} from '@company/design-system/native';
+} from '@thanawutpanthong/design-system/native';
 
 export function AccountDetails() {
   return (

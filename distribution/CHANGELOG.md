@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.5.0-rc.1
 
+- The package is now `@thanawutpanthong/design-system`, published privately to GitHub Packages, and bundles the BBL design. Replace `@company/design-system` imports and add the `.npmrc` from the README.
 - Web: Button and other token-based text no longer turn uppercase, because a typography token has no letter case.
 - Web: Button no longer adds MUI's elevation shadow by default. Pass `disableElevation={false}` to restore it.
 - Web: the recipe color of the Button loading indicator now applies. It previously kept MUI's disabled color.

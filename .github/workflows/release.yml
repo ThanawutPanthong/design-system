@@ -1,0 +1,39 @@
+name: Release
+
+# Push a tag such as v1.5.0 or v1.5.0-rc.1 that matches distribution/package.json (ADR 0016).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      NX_DAEMON: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@thanawutpanthong'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package:build --config configs/design-system.bbl.json --out-dir artifacts/release
+      - run: node scripts/check-release-archive.mjs artifacts/release/*.tgz configs/design-system.bbl.json "$GITHUB_REF_NAME"
+      # A prerelease such as 1.5.0-rc.1 goes to the next tag, so a plain install keeps the latest stable version.
+      - run: npm publish artifacts/release/*.tgz --tag "$(case "$GITHUB_REF_NAME" in *-*) echo next ;; *) echo latest ;; esac)"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

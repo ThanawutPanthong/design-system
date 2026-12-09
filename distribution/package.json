@@ -1,9 +1,10 @@
 {
-  "name": "@company/design-system",
-  "version": "1.4.0",
-  "private": true,
+  "name": "@thanawutpanthong/design-system",
+  "version": "1.5.0-rc.1",
   "license": "UNLICENSED",
   "description": "Generated Material UI and React Native design system",
+  "repository": { "type": "git", "url": "git+https://github.com/ThanawutPanthong/design-system.git" },
+  "publishConfig": { "registry": "https://npm.pkg.github.com" },
   "type": "module",
   "files": ["dist", "CHANGELOG.md"],
   "exports": {

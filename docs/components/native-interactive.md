@@ -1,6 +1,6 @@
 # Native interactive components
 
-Import these controls from `@company/design-system/native` inside a `DesignSystemProvider` on iOS or Android. In the workspace, use `@design-system/native`. The recipes are in the reference configuration, editable template, and Ember Arcade example. Earlier configurations can use the controls with their underlying Button, TextInput, Pressable, and Native defaults.
+Import these controls from `@thanawutpanthong/design-system/native` inside a `DesignSystemProvider` on iOS or Android. In the workspace, use `@design-system/native`. The recipes are in the reference configuration, editable template, and Ember Arcade example. Earlier configurations can use the controls with their underlying Button, TextInput, Pressable, and Native defaults.
 
 | Component | Props and behavior | Recipe slots |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Switch keeps the native track and thumb geometry. Setting a custom thumb color o
 
 ```tsx
 import { useState } from 'react';
-import { Checkbox, SearchInput, Switch, VerticalStack } from '@company/design-system/native';
+import { Checkbox, SearchInput, Switch, VerticalStack } from '@thanawutpanthong/design-system/native';
 
 export function Preferences() {
   const [notifications, setNotifications] = useState(false);
