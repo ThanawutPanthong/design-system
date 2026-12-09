@@ -254,7 +254,7 @@ export function formatReport(report: Report): string {
       component = finding.component;
       lines.push(`### ${component}`, '', '| Property | Figma | SDK | Variants | Where |', '| --- | --- | --- | --- | --- |');
     }
-    lines.push(`| ${finding.property} | ${finding.figma} | ${finding.sdk} | ${finding.variants.length} | ${list(finding.where, 6)} |`);
+    lines.push(`| ${finding.property} | ${finding.figma} | ${finding.sdk} | ${finding.variants.length}: ${list(finding.variants)} | ${list(finding.where, 6)} |`);
   }
   lines.push('', '## Figma variants the SDK lacks', '');
   for (const { component: name, prop, value, count } of report.missing) {

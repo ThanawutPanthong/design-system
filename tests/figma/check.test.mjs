@@ -83,7 +83,7 @@ test('a mapped component missing from the snapshot asks for a new fetch', () => 
 test('the report lists every section', () => {
   const extraSmall = { ...solidMedium, props: { ...solidMedium.props, size: 'xs' } };
   const text = formatReport(check([solidMedium, extraSmall], { ...mapping, StatusBadge: { id: '2:2' } }));
-  for (const expected of ['Compared 1 Figma variants', '| shadow | none | 0 0 4 0 #17171a0d | 1 | ios/light |',
+  for (const expected of ['Compared 1 Figma variants', '| shadow | none | 0 0 4 0 #17171a0d | 1: enable | ios/light |',
     'MainButton: size=xs (1 variant)', 'StatusBadge']) {
     assert.ok(text.includes(expected), expected);
   }
