@@ -6,19 +6,22 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const SCRIPT = fileURLToPath(new URL("../scripts/figma-to-dtcg.mjs", import.meta.url));
+const SCRIPTS = fileURLToPath(new URL("../scripts/", import.meta.url));
 
 // The script reads and writes next to itself, so it runs from a copy with the given Figma responses.
-function convert(t, meta, styles = { styles: [], nodes: {} }) {
+function convert(t, meta, styles = { styles: [], nodes: {} }, components = {}, componentResponses = {}) {
   const dir = mkdtempSync(join(tmpdir(), "figma-to-dtcg-"));
   t.after(() => rmSync(dir, { recursive: true }));
   mkdirSync(join(dir, "scripts"));
   mkdirSync(join(dir, "figma"));
-  cpSync(SCRIPT, join(dir, "scripts/figma-to-dtcg.mjs"));
+  for (const script of ["figma-to-dtcg.mjs", "components.mjs", "primitive.mjs"]) cpSync(join(SCRIPTS, script), join(dir, "scripts", script));
+  writeFileSync(join(dir, "figma-components.json"), JSON.stringify(components));
+  mkdirSync(join(dir, "figma/components"));
+  for (const [name, body] of Object.entries(componentResponses)) writeFileSync(join(dir, `figma/components/${name}.json`), JSON.stringify(body));
   writeFileSync(join(dir, "figma/variables.json"), JSON.stringify({ meta }));
   writeFileSync(join(dir, "figma/styles.json"), JSON.stringify(styles));
   const { status, stderr } = spawnSync(process.execPath, [join(dir, "scripts/figma-to-dtcg.mjs")], { encoding: "utf8" });
-  return { status, stderr, read: (name) => JSON.parse(readFileSync(join(dir, "dtcg", name), "utf8")) };
+  return { status, stderr, read: (name) => JSON.parse(readFileSync(join(dir, name.includes("/") ? name : `dtcg/${name}`), "utf8")) };
 }
 
 function convertNumber(t, scopes) {
@@ -127,4 +130,22 @@ test("a number that may not be a length is rejected by name", (t) => {
     assert.equal(status, 1, scopes.join());
     assert.match(stderr, /border\/width\/thin/);
   }
+});
+
+test("component sets with a recipe are written to the snapshot", (t) => {
+  const set = { nodes: { "4:4": { document: { type: "COMPONENT_SET", children: [
+    { type: "COMPONENT", name: "size=md", absoluteBoundingBox: { height: 44 }, children: [] },
+  ] } } } };
+  const components = { MainButton: { id: "4:4", recipe: "button" }, StatusBadge: { id: "5:5" } };
+  const result = convert(t, styleMeta, undefined, components, { MainButton: set });
+  assert.equal(result.status, 0, result.stderr);
+  const snapshot = result.read("snapshot/components.json");
+  assert.deepEqual(Object.keys(snapshot), ["MainButton"]);
+  assert.deepEqual(snapshot.MainButton.variants.map((variant) => variant.props), [{ size: "md" }]);
+});
+
+test("a listed component set that was not fetched is reported by name", (t) => {
+  const { status, stderr } = convert(t, styleMeta, undefined, { MainButton: { id: "4:4", recipe: "button" } });
+  assert.equal(status, 1);
+  assert.match(stderr, /MainButton/);
 });

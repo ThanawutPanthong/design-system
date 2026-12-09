@@ -1,12 +1,16 @@
 // figma/variables.json + figma/styles.json (Figma REST responses) -> dtcg/*.json (DTCG token files, one per collection + mode,
 // plus typography from text styles and elevation from effect styles).
-// The dtcg/ files are committed, so a Figma change shows up as a reviewable diff.
+// figma/components/*.json -> snapshot/components.json, the Figma side of `pnpm check:figma`.
+// The dtcg/ and snapshot/ files are committed, so a Figma change shows up as a reviewable diff.
 
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { formatSnapshot, reduceComponentSet } from "./components.mjs";
 
 const INPUT = new URL("../figma/variables.json", import.meta.url);
 const STYLES = new URL("../figma/styles.json", import.meta.url);
 const OUT = new URL("../dtcg/", import.meta.url);
+const COMPONENTS = new URL("../figma-components.json", import.meta.url);
+const SNAPSHOT = new URL("../snapshot/components.json", import.meta.url);
 
 const { meta } = JSON.parse(await readFile(INPUT, "utf8"));
 const { styles, nodes } = JSON.parse(await readFile(STYLES, "utf8"));
@@ -169,4 +173,14 @@ for (const [name, tree] of Object.entries(files)) {
   await writeFile(new URL(name, OUT), JSON.stringify(tree, null, 2) + "\n");
 }
 console.log(`Wrote ${Object.keys(files).length} files to dtcg/`);
+
+const snapshot = {};
+for (const [name, { id, recipe }] of Object.entries(JSON.parse(await readFile(COMPONENTS, "utf8")))) {
+  if (!recipe) continue;
+  const response = JSON.parse(await readFile(new URL(`../figma/components/${name}.json`, import.meta.url), "utf8"));
+  snapshot[name] = { id, variants: reduceComponentSet(response, id, meta) };
+}
+await mkdir(new URL(".", SNAPSHOT), { recursive: true });
+await writeFile(SNAPSHOT, formatSnapshot(snapshot));
+console.log(`Wrote ${Object.keys(snapshot).length} component sets to snapshot/components.json`);
 for (const w of warnings) console.warn("WARN", w);
