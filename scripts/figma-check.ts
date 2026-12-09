@@ -169,6 +169,14 @@ function compare(variant: FigmaVariant, slots: Readonly<Record<string, Slot>>, t
   return rows;
 }
 
+// A mapping value such as "{intent}Inverse" builds on the option an earlier prop chose, e.g. primary → primaryInverse.
+export function expand(values: Readonly<Record<string, string>> = {}, chosen: Readonly<Record<string, string>>, component: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(values).map(([dimension, value]) => [dimension, value.replace(/\{(\w+)\}/g, (match, name: string) => {
+    if (!Object.hasOwn(chosen, name)) throw new Error(`${component} maps ${dimension} to ${value}, but no earlier prop chose ${match}`);
+    return chosen[name] ?? '';
+  })]));
+}
+
 const pick = <T>(values: Readonly<Record<string, T>>, keys: readonly string[]) =>
   Object.fromEntries(Object.entries(values).filter(([key]) => keys.includes(key)));
 
@@ -229,7 +237,7 @@ export function checkComponents(snapshot: Snapshot, mapping: ComponentMapping, e
           skipped = true;
           continue;
         }
-        Object.assign(variants, selection.variants);
+        Object.assign(variants, expand(selection.variants, variants, component));
         Object.assign(states, selection.states);
       }
       if (skipped) continue;

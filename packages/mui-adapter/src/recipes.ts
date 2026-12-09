@@ -17,7 +17,10 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
     variants: {
       appearance: { solid: '.MuiButton-contained', outline: '.MuiButton-outlined', ghost: '.MuiButton-text' },
       size: { xsmall: '.MuiButton-sizeXsmall', small: '.MuiButton-sizeSmall', medium: '.MuiButton-sizeMedium', large: '.MuiButton-sizeLarge' },
-      intent: { primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit', negative: '.MuiButton-colorError' },
+      intent: {
+        primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit', negative: '.MuiButton-colorError',
+        primaryInverse: '.MuiButton-colorPrimaryInverse', neutralInverse: '.MuiButton-colorNeutralInverse',
+      },
     },
     states: {
       hover: ':hover:not(.Mui-disabled)',
@@ -43,7 +46,10 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
         ghost: ':not([data-appearance="solid"],[data-appearance="outline"])',
       },
       size: { xsmall: '.MuiIconButton-sizeXsmall', small: '.MuiIconButton-sizeSmall', medium: '.MuiIconButton-sizeMedium', large: '.MuiIconButton-sizeLarge' },
-      intent: { primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit', negative: '.MuiIconButton-colorError' },
+      intent: {
+        primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit', negative: '.MuiIconButton-colorError',
+        primaryInverse: '.MuiIconButton-colorPrimaryInverse', neutralInverse: '.MuiIconButton-colorNeutralInverse',
+      },
     },
     states: {
       hover: ':hover:not(.Mui-disabled)',
@@ -139,12 +145,12 @@ const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Rec
   MuiButton: {
     appearance: { solid: 'contained', outline: 'outlined', ghost: 'text' },
     size: { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large' },
-    intent: { primary: 'primary', neutral: 'inherit', negative: 'error' },
+    intent: { primary: 'primary', neutral: 'inherit', negative: 'error', primaryInverse: 'primaryInverse', neutralInverse: 'neutralInverse' },
   },
   // Appearance has no IconButton prop. It comes from data-appearance.
   MuiIconButton: {
     size: { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large' },
-    intent: { primary: 'primary', neutral: 'inherit', negative: 'error' },
+    intent: { primary: 'primary', neutral: 'inherit', negative: 'error', primaryInverse: 'primaryInverse', neutralInverse: 'neutralInverse' },
   },
   MuiTextField: { appearance: { outline: 'outlined', plain: 'standard' } },
 };
@@ -155,19 +161,29 @@ function ownColors(mapping: RecipeMapping, recipe: PreparedComponent): string {
   const intents = mapping.variants.intent;
   if (!intents) return '';
   const owned = new Set(['primary', 'neutral', ...recipe.layers.flatMap(({ when }) => when.variants?.intent ?? [])]);
-  const selectors = [...owned].flatMap((intent) => lookup(intents, intent) ?? []);
+  const selectors = Object.entries(intents).filter(([intent]) => owned.has(intent)).map(([, selector]) => selector);
   return `:where(${selectors.join(',')})`;
 }
 
-// Sizes a recipe styles that MUI's size prop lacks, such as xsmall, for the type augmentation.
-export function customSizes(recipes: Readonly<Record<string, PreparedComponent>>): Record<'MuiButton' | 'MuiIconButton', string[]> {
-  const result: Record<'MuiButton' | 'MuiIconButton', string[]> = { MuiButton: [], MuiIconButton: [] };
+// Sizes and colors a recipe styles that MUI's own types lack, such as size="xsmall" or color="primaryInverse",
+// for the type augmentation.
+export type CustomProps = Record<'MuiButton' | 'MuiIconButton', { size: string[]; color: string[] }>;
+const stockProps = {
+  size: ['small', 'medium', 'large'],
+  color: ['inherit', 'default', 'primary', 'secondary', 'success', 'error', 'info', 'warning'],
+};
+
+export function customProps(recipes: Readonly<Record<string, PreparedComponent>>): CustomProps {
+  const result: CustomProps = { MuiButton: { size: [], color: [] }, MuiIconButton: { size: [], color: [] } };
   for (const recipe of Object.values(recipes)) {
     const key = mappingFor(recipe.name)?.key;
     if (key !== 'MuiButton' && key !== 'MuiIconButton') continue;
     for (const { when } of recipe.layers) {
-      const size = when.variants?.size && lookup(defaultProps[key]?.size, when.variants.size);
-      if (size && !['small', 'medium', 'large'].includes(size)) result[key].push(size);
+      for (const [dimension, prop] of [['size', 'size'], ['intent', 'color']] as const) {
+        const option = when.variants?.[dimension];
+        const value = option && lookup(defaultProps[key]?.[dimension], option);
+        if (value && !stockProps[prop].includes(value)) result[key][prop].push(value);
+      }
     }
   }
   return result;

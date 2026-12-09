@@ -17,7 +17,7 @@
         "focused": { "states": { "focusVisible": true } },
         "disable": { "states": { "disabled": true } }
       },
-      "isInverse": { "false": {} },
+      "isInverse": { "false": {}, "true": { "variants": { "intent": "{intent}Inverse" } } },
       "isNegative": { "false": {}, "true": { "variants": { "intent": "negative" } } }
     }
   },
@@ -39,7 +39,7 @@
         "focused": { "states": { "focusVisible": true } },
         "disable": { "states": { "disabled": true } }
       },
-      "isInverse": { "false": {} },
+      "isInverse": { "false": {}, "true": { "variants": { "intent": "{intent}Inverse" } } },
       "isNegative": { "false": {}, "true": { "variants": { "intent": "negative" } } }
     }
   },

@@ -158,6 +158,28 @@
             ]
           }
         },
+        "actionInverseHovered": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1843,
+              0.4667,
+              0.9412
+            ]
+          }
+        },
+        "secondaryInverseHovered": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2667,
+              0.2667,
+              0.2902
+            ]
+          }
+        },
         "actionPressed": {
           "$type": "color",
           "$value": {
@@ -191,6 +213,28 @@
             ]
           }
         },
+        "actionInversePressed": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1725,
+              0.4588,
+              0.9333
+            ]
+          }
+        },
+        "secondaryInversePressed": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2627,
+              0.2627,
+              0.2902
+            ]
+          }
+        },
         "actionFocused": {
           "$type": "color",
           "$value": {
@@ -221,6 +265,28 @@
               0.8706,
               0.0627,
               0.3333
+            ]
+          }
+        },
+        "actionInverseFocused": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1843,
+              0.4667,
+              0.9412
+            ]
+          }
+        },
+        "secondaryInverseFocused": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2667,
+              0.2667,
+              0.2902
             ]
           }
         }
@@ -7236,6 +7302,26 @@
               ]
             }
           },
+          "semantic.color.actionInverseHovered": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.3843,
+                0.9843
+              ]
+            }
+          },
+          "semantic.color.secondaryInverseHovered": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8627,
+                0.8627,
+                0.8706
+              ]
+            }
+          },
           "semantic.color.actionPressed": {
             "$value": {
               "colorSpace": "srgb",
@@ -7266,6 +7352,26 @@
               ]
             }
           },
+          "semantic.color.actionInversePressed": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.3804,
+                0.9647
+              ]
+            }
+          },
+          "semantic.color.secondaryInversePressed": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8549,
+                0.8549,
+                0.8627
+              ]
+            }
+          },
           "semantic.color.actionFocused": {
             "$value": {
               "colorSpace": "srgb",
@@ -7293,6 +7399,26 @@
                 0.902,
                 0.2118,
                 0.3882
+              ]
+            }
+          },
+          "semantic.color.actionInverseFocused": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.3843,
+                0.9843
+              ]
+            }
+          },
+          "semantic.color.secondaryInverseFocused": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8627,
+                0.8627,
+                0.8706
               ]
             }
           }
@@ -7422,7 +7548,9 @@
         "intent": {
           "primary": {},
           "neutral": {},
-          "negative": {}
+          "negative": {},
+          "primaryInverse": {},
+          "neutralInverse": {}
         }
       },
       "states": {
@@ -7487,6 +7615,44 @@
           "when": {
             "variants": {
               "appearance": "solid",
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.surface.action.actionPrimaryInverse}"
+            },
+            "label": {
+              "color": "{semantic.semanticColor.content.action.onActionPrimaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.onActionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.surface.action.actionSecondaryInverse}"
+            },
+            "label": {
+              "color": "{semantic.semanticColor.content.action.onActionSecondaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.onActionSecondaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
               "intent": "negative"
             }
           },
@@ -7525,6 +7691,44 @@
           "when": {
             "variants": {
               "appearance": "outline",
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "borderColor": "{semantic.semanticColor.border.action.actionPrimaryInverse}"
+            },
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionPrimaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "borderColor": "{semantic.semanticColor.border.action.actionSecondaryInverse}"
+            },
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionSecondaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionSecondaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
               "intent": "negative"
             }
           },
@@ -7553,6 +7757,38 @@
             },
             "indicator": {
               "color": "{semantic.semanticColor.content.action.actionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "ghost",
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionPrimaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "ghost",
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "label": {
+              "color": "{semantic.semanticColor.content.action.actionSecondaryInverse}"
+            },
+            "indicator": {
+              "color": "{semantic.semanticColor.content.action.actionSecondaryInverse}"
             }
           }
         },
@@ -7659,6 +7895,38 @@
         {
           "when": {
             "variants": {
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryInvereseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryInvereseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
               "intent": "negative"
             },
             "states": {
@@ -7710,6 +7978,40 @@
           "when": {
             "variants": {
               "appearance": "solid",
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionInverseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryInverseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
               "intent": "negative"
             },
             "states": {
@@ -7736,6 +8038,38 @@
           "styles": {
             "root": {
               "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryInvereseFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryInvereseFocused}"
             }
           }
         },
@@ -7793,6 +8127,40 @@
           "when": {
             "variants": {
               "appearance": "solid",
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionInverseFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryInverseFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
               "intent": "negative"
             },
             "states": {
@@ -7819,6 +8187,38 @@
           "styles": {
             "root": {
               "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryPressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryInveresePressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryInveresePressed}"
             }
           }
         },
@@ -7869,6 +8269,40 @@
           "styles": {
             "root": {
               "backgroundColor": "{semantic.color.secondaryPressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionInversePressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryInversePressed}"
             }
           }
         },
@@ -8311,7 +8745,9 @@
         "intent": {
           "primary": {},
           "neutral": {},
-          "negative": {}
+          "negative": {},
+          "primaryInverse": {},
+          "neutralInverse": {}
         }
       },
       "compoundVariants": [
@@ -8324,6 +8760,30 @@
           "styles": {
             "icon": {
               "color": "{semantic.semanticColor.content.action.actionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "icon": {
+              "color": "{semantic.semanticColor.content.action.actionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "icon": {
+              "color": "{semantic.semanticColor.content.action.actionSecondaryInverse}"
             }
           }
         },
@@ -8349,6 +8809,32 @@
           "styles": {
             "icon": {
               "color": "{semantic.semanticColor.content.action.onActionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "icon": {
+              "color": "{semantic.semanticColor.content.action.onActionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "icon": {
+              "color": "{semantic.semanticColor.content.action.onActionSecondaryInverse}"
             }
           }
         },
@@ -8382,6 +8868,32 @@
           "when": {
             "variants": {
               "appearance": "solid",
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.surface.action.actionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.surface.action.actionSecondaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
               "intent": "negative"
             }
           },
@@ -8401,6 +8913,32 @@
           "styles": {
             "root": {
               "borderColor": "{semantic.semanticColor.border.action.actionSecondary}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "intent": "primaryInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "borderColor": "{semantic.semanticColor.border.action.actionPrimaryInverse}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "intent": "neutralInverse"
+            }
+          },
+          "styles": {
+            "root": {
+              "borderColor": "{semantic.semanticColor.border.action.actionSecondaryInverse}"
             }
           }
         },
@@ -8516,6 +9054,38 @@
         {
           "when": {
             "variants": {
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryInvereseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryInvereseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
               "intent": "negative"
             },
             "states": {
@@ -8567,6 +9137,40 @@
           "when": {
             "variants": {
               "appearance": "solid",
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionInverseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "hover": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryInverseHovered}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
               "intent": "negative"
             },
             "states": {
@@ -8593,6 +9197,38 @@
           "styles": {
             "root": {
               "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryInvereseFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryInvereseFocused}"
             }
           }
         },
@@ -8650,6 +9286,40 @@
           "when": {
             "variants": {
               "appearance": "solid",
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionInverseFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "focusVisible": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryInverseFocused}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
               "intent": "negative"
             },
             "states": {
@@ -8676,6 +9346,38 @@
           "styles": {
             "root": {
               "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryPressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionPrimaryInveresePressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.semanticColor.overlaySurface.action.actionSecondaryInveresePressed}"
             }
           }
         },
@@ -8726,6 +9428,40 @@
           "styles": {
             "root": {
               "backgroundColor": "{semantic.color.secondaryPressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "primaryInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.actionInversePressed}"
+            }
+          }
+        },
+        {
+          "when": {
+            "variants": {
+              "appearance": "solid",
+              "intent": "neutralInverse"
+            },
+            "states": {
+              "pressed": true,
+              "disabled": false
+            }
+          },
+          "styles": {
+            "root": {
+              "backgroundColor": "{semantic.color.secondaryInversePressed}"
             }
           }
         },

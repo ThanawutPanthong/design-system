@@ -39,7 +39,10 @@ function webSelection(entry: MappingEntry, props: Readonly<Record<string, string
   for (const [prop, value] of Object.entries(props)) {
     const selection = entry.props[prop]?.[value];
     if (!selection) return { reason: `${prop}=${value} is not in the SDK` };
-    Object.assign(variants, selection.variants);
+    // "{intent}Inverse" builds on the option an earlier prop chose, as in scripts/figma-check.ts.
+    for (const [dimension, option] of Object.entries(selection.variants ?? {})) {
+      variants[dimension] = option.replace(/\{(\w+)\}/g, (_, name: string) => variants[name] ?? '');
+    }
     Object.assign(states, selection.states);
   }
   return { sdk: { variants, states } };
@@ -85,7 +88,7 @@ function withSizeAndStates(props: Record<string, string | boolean>, { variants =
   return hint ? { props, hint } : { props };
 }
 
-const muiColor = (intent: string | undefined) => (intent === 'neutral' ? 'inherit' : intent === 'negative' ? 'error' : 'primary');
+const muiColor = (intent = 'primary') => (intent === 'neutral' ? 'inherit' : intent === 'negative' ? 'error' : intent);
 
 export function buttonProps(selection: Selection): MuiProps {
   const { appearance = 'solid', intent } = selection.variants ?? {};

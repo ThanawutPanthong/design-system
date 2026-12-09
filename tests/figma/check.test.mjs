@@ -104,6 +104,24 @@ test('names a variant with a true boolean prop by the prop and leaves a false on
   assert.deepEqual(names('false'), ['enable']);
 });
 
+test('a mapping value can build on the option an earlier prop chose', () => {
+  const inverse = {
+    MainButton: {
+      ...mapping.MainButton,
+      props: {
+        hierarchy: { primary: { variants: { intent: 'primary' } } },
+        ...mapping.MainButton.props,
+        isInverse: { true: { variants: { intent: '{intent}Shadow' } } },
+      },
+    },
+  };
+  const variant = { ...solidMedium, props: { hierarchy: 'primary', ...solidMedium.props, isInverse: 'true' } };
+  // No recipe has a primaryShadow intent, so the error shows the expanded value.
+  assert.throws(() => check([variant], inverse), /intent=primaryShadow/);
+  const unknown = { MainButton: { ...inverse.MainButton, props: { ...inverse.MainButton.props, isInverse: { true: { variants: { intent: '{tone}Inverse' } } } } } };
+  assert.throws(() => check([variant], unknown), /MainButton.*\{tone\}/);
+});
+
 test('rejects a snapshot or mapping with the wrong shape by path', () => {
   assert.equal(readSnapshot({ MainButton: { id: '1:1', variants: [solidMedium] } }).MainButton.variants.length, 1);
   assert.throws(() => readSnapshot({ MainButton: { id: '1:1', variants: [{ ...solidMedium, padding: [1, 2] }] } }), /MainButton.variants.0.padding/);
@@ -120,7 +138,7 @@ test('the BBL MainButton and IconButton match Figma apart from the focus ring an
     && !item.variants.every((name) => name.split(' ').includes('disable')));
   assert.deepEqual(open.map(({ component, property, figma, sdk, variants, where }) =>
     `${component} ${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
-  assert.deepEqual(report.missing.filter(({ prop }) => prop === 'isNegative' || prop === 'size'), []);
+  assert.deepEqual(report.missing.filter(({ prop }) => prop === 'isNegative' || prop === 'size' || prop === 'isInverse'), []);
 });
 
 // Layered recipes use the stable reference config, so later BBL design changes do not break them.

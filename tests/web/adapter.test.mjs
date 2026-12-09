@@ -106,3 +106,18 @@ test('the xsmall size styles MUI size="xsmall", and the augmentation adds it onl
   assert.match(augmentation(bbl), /interface IconButtonPropsSizeOverrides \{\n    "xsmall": true;\n  \}/);
   assert.doesNotMatch(augmentation(compileDesignSystem(source, target)), /xsmall/);
 });
+
+test('the inverse intents style custom MUI colors, which the augmentation adds only when a recipe styles them', () => {
+  const bbl = compileDesignSystem(readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8'), target);
+  const { light } = preset(bbl).modes;
+  for (const key of ['MuiButton', 'MuiIconButton']) {
+    const selectors = light.components[key].rules.flatMap((rule) => Object.keys(rule));
+    for (const color of ['PrimaryInverse', 'NeutralInverse']) {
+      assert.ok(selectors.some((selector) => selector.includes(`:where(.${key}-color${color})`)), `${key} ${color}`);
+    }
+  }
+  const augmentation = (result) => result.files.find(({ path }) => path === 'web/augmentation.ts').content;
+  assert.match(augmentation(bbl), /interface ButtonPropsColorOverrides \{\n    "neutralInverse": true;\n    "primaryInverse": true;\n  \}/);
+  assert.match(augmentation(bbl), /interface IconButtonPropsColorOverrides \{\n    "neutralInverse": true;\n    "primaryInverse": true;\n  \}/);
+  assert.doesNotMatch(augmentation(compileDesignSystem(source, target)), /Inverse/);
+});

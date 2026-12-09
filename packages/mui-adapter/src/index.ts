@@ -1,6 +1,6 @@
 import type { CompilerDiagnostic, DesignSystemAdapter } from '@design-system/compiler';
 import { canonicalJson } from '@design-system/compiler/artifacts';
-import { componentStyles, customSizes, recipeCapability } from './recipes.ts';
+import { componentStyles, customProps, recipeCapability, type CustomProps } from './recipes.ts';
 import { projectTheme } from './theme-data.ts';
 
 const muiTypography = new Set([
@@ -10,12 +10,15 @@ const muiTypography = new Set([
 ]);
 const muiBreakpoints = new Set(['xs', 'sm', 'md', 'lg', 'xl']);
 
-type ButtonSizes = { button: ReadonlySet<string>; iconButton: ReadonlySet<string> };
-
-function writeAugmentation(breakpoints: Iterable<string>, typography: Iterable<string>, buttonSizes: ButtonSizes): string {
+function writeAugmentation(breakpoints: Iterable<string>, typography: Iterable<string>, custom: readonly CustomProps[]): string {
   const names = [...typography].filter((name) => !muiTypography.has(name)).sort();
   const sizes = [...breakpoints].filter((name) => !muiBreakpoints.has(name)).sort();
   const property = (name: string, type: string) => `    ${JSON.stringify(name)}${type};`;
+  const overrides = (key: keyof CustomProps, prop: 'size' | 'color', name: string) => [
+    `  interface ${name} {`,
+    ...[...new Set(custom.flatMap((props) => props[key][prop]))].sort().map((value) => property(value, ': true')),
+    '  }',
+  ];
   return [
     "import type { CSSProperties } from 'react';",
     "import type {} from '@mui/material/styles';",
@@ -39,14 +42,12 @@ function writeAugmentation(breakpoints: Iterable<string>, typography: Iterable<s
     '  }',
     '}',
     "declare module '@mui/material/Button' {",
-    '  interface ButtonPropsSizeOverrides {',
-    ...[...buttonSizes.button].sort().map((name) => property(name, ': true')),
-    '  }',
+    ...overrides('MuiButton', 'size', 'ButtonPropsSizeOverrides'),
+    ...overrides('MuiButton', 'color', 'ButtonPropsColorOverrides'),
     '}',
     "declare module '@mui/material/IconButton' {",
-    '  interface IconButtonPropsSizeOverrides {',
-    ...[...buttonSizes.iconButton].sort().map((name) => property(name, ': true')),
-    '  }',
+    ...overrides('MuiIconButton', 'size', 'IconButtonPropsSizeOverrides'),
+    ...overrides('MuiIconButton', 'color', 'IconButtonPropsColorOverrides'),
     '}',
     '',
   ].join('\n');
@@ -63,11 +64,7 @@ export const muiAdapter: DesignSystemAdapter = {
     const modes = Object.fromEntries(entries);
     const breaks = new Set(entries.flatMap(([, mode]) => Object.keys(mode.breakpoints.values)));
     const typeNames = new Set(entries.flatMap(([, mode]) => Object.keys(mode.typography)));
-    const custom = Object.values(context.modes).map((prepared) => customSizes(prepared.recipes));
-    const buttonSizes = {
-      button: new Set(custom.flatMap((sizes) => sizes.MuiButton)),
-      iconButton: new Set(custom.flatMap((sizes) => sizes.MuiIconButton)),
-    };
+    const custom = Object.values(context.modes).map((prepared) => customProps(prepared.recipes));
     const diagnostics: CompilerDiagnostic[] = [];
     const light = modes[design.systemModes.light];
     const dark = modes[design.systemModes.dark];
@@ -89,7 +86,7 @@ export const muiAdapter: DesignSystemAdapter = {
             defaultMode: design.defaultMode, systemModes: design.systemModes, modes,
           }).trimEnd()} as const;\n`,
         },
-        { path: 'augmentation.ts', content: writeAugmentation(breaks, typeNames, buttonSizes) },
+        { path: 'augmentation.ts', content: writeAugmentation(breaks, typeNames, custom) },
       ],
     };
   },

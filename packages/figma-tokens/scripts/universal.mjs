@@ -7,6 +7,9 @@ const STATE_COLORS = ["Hovered", "Pressed", "Focused"].flatMap((state) => [
   [`color.action${state}`, "semanticColor.surface.action.actionPrimary", `semanticColor.overlaySurface.action.actionPrimary${state}`],
   [`color.secondary${state}`, "semanticColor.surface.action.actionSecondary", `semanticColor.overlaySurface.action.actionSecondary${state}`],
   [`color.negative${state}`, "semanticColor.surface.negative.negativePrimary", `semanticColor.overlaySurface.negative.negativePrimary${state}`],
+  // Figma spells the inverse overlays "Inverese".
+  [`color.actionInverse${state}`, "semanticColor.surface.action.actionPrimaryInverse", `semanticColor.overlaySurface.action.actionPrimaryInverese${state}`],
+  [`color.secondaryInverse${state}`, "semanticColor.surface.action.actionSecondaryInverse", `semanticColor.overlaySurface.action.actionSecondaryInverese${state}`],
 ]);
 
 const round = (n) => Number(n.toFixed(4));

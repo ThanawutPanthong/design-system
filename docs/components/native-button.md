@@ -8,7 +8,7 @@ import { Button } from '@design-system/native';
 </Button>
 ```
 
-Button delegates press and long-press behavior to React Native Pressable. Its ref targets the underlying view. Supported design options are solid, outline and ghost appearance, xsmall, small, medium and large size, and primary, neutral and negative intent. Unspecified options use the generated recipe defaults.
+Button delegates press and long-press behavior to React Native Pressable. Its ref targets the underlying view. Supported design options are solid, outline and ghost appearance, xsmall, small, medium and large size, and primary, neutral, negative, primaryInverse and neutralInverse intent. The inverse intents are for buttons on dark surfaces. Unspecified options use the generated recipe defaults.
 
 A string or number child receives the label style. Custom elements retain their own props and can use the normal Pressable children callback. Leading and trailing icon props accept a React element or a renderer receiving the slot foreground color. `labelStyle`, `leadingIconStyle`, `trailingIconStyle` and `indicatorStyle` override the corresponding slot. The inherited root `style` accepts arrays or the original Pressable callback and applies after the recipe. The callback receives the original Native state. [React Native Pressable](https://reactnative.dev/docs/0.85/pressable)
 
