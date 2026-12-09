@@ -29,15 +29,20 @@ function effect(item) {
   return { type: item.type, color: toHex(item.color), x: item.offset.x, y: item.offset.y, blur: item.radius, spread: item.spread ?? 0 };
 }
 
-function firstText(node) {
+// Depth-first search of the visible layers.
+function find(node, match) {
   for (const child of node.children ?? []) {
     if (!visible(child)) continue;
-    if (child.type === "TEXT") return child;
-    const found = firstText(child);
+    if (match(child)) return child;
+    const found = find(child, match);
     if (found) return found;
   }
   return undefined;
 }
+
+const isText = (node) => node.type === "TEXT";
+// An icon is drawn by a vector shape. Its instance frames carry no visible fill.
+const isIconShape = (node) => (node.type === "BOOLEAN_OPERATION" || node.type === "VECTOR") && (node.fills ?? []).some(visible);
 
 function variantProps(name) {
   return Object.fromEntries(name.split(", ").map((pair) => pair.split("=")));
@@ -45,7 +50,8 @@ function variantProps(name) {
 
 function reduceVariant(meta, styles, node) {
   const strokes = (node.strokes ?? []).filter(visible).map((item) => paint(meta, item));
-  const text = firstText(node);
+  const text = find(node, isText);
+  const icon = find(node, isIconShape);
   return {
     props: variantProps(node.name),
     height: node.absoluteBoundingBox.height,
@@ -70,6 +76,7 @@ function reduceVariant(meta, styles, node) {
         fills: (text.fills ?? []).filter(visible).map((item) => paint(meta, item)),
       },
     }),
+    ...(icon && { icon: { fills: icon.fills.filter(visible).map((item) => paint(meta, item)) } }),
   };
 }
 

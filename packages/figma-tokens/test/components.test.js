@@ -92,6 +92,20 @@ test("keeps the color of a paint whose variable is not a token", () => {
   assert.equal(reduced.label, undefined);
 });
 
+test("records the color of the first visible icon shape", () => {
+  const icon = {
+    type: "INSTANCE", name: "Icon", fills: [], children: [
+      { type: "INSTANCE", name: "icon", fills: [solid(0, 0, 0, 1, undefined, { visible: false })], children: [
+        { type: "BOOLEAN_OPERATION", name: "Union", fills: [solid(1, 1, 1, 1, "special")], children: [{ type: "VECTOR", fills: [] }] },
+      ] },
+    ],
+  };
+  const hidden = { ...icon, name: "hidden", visible: false, children: [{ type: "VECTOR", fills: [solid(1, 0, 0, 1)] }] };
+  const [reduced] = reduceComponentSet(response([{ ...variant, children: [hidden, icon] }]), "1:1", meta);
+  assert.deepEqual(reduced.icon, { fills: [{ token: "component.componentColor.content.action.actionTertiarySpecial", color: "#ffffff" }] });
+  assert.equal(reduceComponentSet(response([variant]), "1:1", meta)[0].icon, undefined);
+});
+
 test("records a paint it cannot compare instead of dropping it", () => {
   const gradient = { ...variant, fills: [{ type: "GRADIENT_LINEAR", gradientStops: [] }] };
   assert.deepEqual(reduceComponentSet(response([gradient]), "1:1", meta)[0].fills, [{ type: "GRADIENT_LINEAR" }]);
