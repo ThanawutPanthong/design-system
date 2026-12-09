@@ -27,15 +27,9 @@ async function get(path) {
 // Everything is fetched before figma/ is replaced, so a failed run keeps the previous files.
 const files = { "variables.json": await get("/variables/local") };
 
-// /styles lists published styles only. Until the library is published, figma-styles.json lists them instead.
-// Their values come from the style nodes either way.
-const isTokenStyle = (s) => s.style_type === "TEXT" || s.style_type === "EFFECT";
-let styles = JSON.parse(await get("/styles")).meta.styles.filter(isTokenStyle);
-if (styles.length === 0) {
-  styles = JSON.parse(await readFile(new URL("../figma-styles.json", import.meta.url), "utf8")).filter(isTokenStyle);
-  if (styles.length === 0) fail("No published text or effect styles, and figma-styles.json lists none. Publish the Design-System library in Figma.");
-  console.warn(`WARN The library is not published, so the ${styles.length} styles in figma-styles.json are used. A style added in Figma since then is missed.`);
-}
+// /styles lists published styles only. Their values come from the style nodes.
+const styles = JSON.parse(await get("/styles")).meta.styles.filter((s) => s.style_type === "TEXT" || s.style_type === "EFFECT");
+if (styles.length === 0) fail("No published text or effect styles. Publish the Design-System library in Figma first.");
 const ids = encodeURIComponent(styles.map((s) => s.node_id).join(","));
 const { nodes } = JSON.parse(await get(`/nodes?ids=${ids}`));
 files["styles.json"] = JSON.stringify({ styles, nodes });

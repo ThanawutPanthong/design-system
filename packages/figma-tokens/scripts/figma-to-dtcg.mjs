@@ -178,14 +178,7 @@ const snapshot = {};
 for (const [name, { id, recipe }] of Object.entries(JSON.parse(await readFile(COMPONENTS, "utf8")))) {
   if (!recipe) continue;
   const response = JSON.parse(await readFile(new URL(`../figma/components/${name}.json`, import.meta.url), "utf8"));
-  const variants = reduceComponentSet(response, id, meta);
-  // Until the library is published, the styles come from figma-styles.json, which can miss a new style.
-  for (const { label } of variants) {
-    if (label?.textStyle && !styles.some((style) => style.name === label.textStyle)) {
-      throw new Error(`${name} uses text style ${label.textStyle}, which the fetched styles lack. Add it to figma-styles.json or publish the library.`);
-    }
-  }
-  snapshot[name] = { id, variants };
+  snapshot[name] = { id, variants: reduceComponentSet(response, id, meta) };
 }
 await mkdir(new URL(".", SNAPSHOT), { recursive: true });
 await writeFile(SNAPSHOT, formatSnapshot(snapshot));

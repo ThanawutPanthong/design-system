@@ -149,16 +149,3 @@ test("a listed component set that was not fetched is reported by name", (t) => {
   assert.equal(status, 1);
   assert.match(stderr, /MainButton/);
 });
-
-test("a component that uses a text style missing from the style list is rejected by name", (t) => {
-  const label = { type: "TEXT", styles: { text: "9:9" }, fills: [], style: { fontSize: 12, fontWeight: 400, lineHeightPx: 16, letterSpacing: 0 } };
-  const set = { nodes: { "4:4": {
-    styles: { "9:9": { name: "Caption/Tiny", styleType: "TEXT" } },
-    document: { type: "COMPONENT_SET", children: [
-      { type: "COMPONENT", name: "size=md", absoluteBoundingBox: { height: 44 }, children: [label] },
-    ] },
-  } } };
-  const { status, stderr } = convert(t, styleMeta, styles(labelMediumBold), { MainButton: { id: "4:4", recipe: "button" } }, { MainButton: set });
-  assert.equal(status, 1);
-  assert.match(stderr, /MainButton.*Caption\/Tiny/);
-});
