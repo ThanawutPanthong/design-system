@@ -51,6 +51,19 @@ test('loading keeps the label, sets disabled and busy semantics, and blocks acti
   expect(pressed).toHaveBeenCalledTimes(1);
 });
 
+test('a Button shorter than 44 grows its touch area without changing its size', async () => {
+  const { rerender } = await render(<Button style={{ minHeight: 40 }}>Save</Button>, { wrapper: LightTheme });
+  const button = () => screen.getByRole('button', { name: 'Save' });
+  expect(button().props.hitSlop).toEqual({ top: 2, bottom: 2 });
+  expect(StyleSheet.flatten(button().props.style).minHeight).toBe(40);
+
+  await rerender(<Button>Save</Button>);
+  expect(button().props.hitSlop).toBeUndefined();
+
+  await rerender(<Button style={{ minHeight: 40 }} hitSlop={10}>Save</Button>);
+  expect(button().props.hitSlop).toBe(10);
+});
+
 test('TextInput forwards Native props, ref, controlled value and original event payloads', async () => {
   const ref = createRef();
   const changes = jest.fn();

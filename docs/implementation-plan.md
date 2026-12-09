@@ -205,7 +205,20 @@ Both Vite entries use the pinned MUI inventory in arcade library, player pass an
 
 A check of the Figma file against `configs/design-system.bbl.json` found every variable value in sync and 12 of the 43 text styles missing. The converter now builds the "(M)" styles of Label, Hyperlink and Caption as `semantic.typography.<style>Emphasize`, and the BBL button label uses `labelMediumEmphasize` (weight 500). The other 31 styles keep their values. Verified with `pnpm validate:config`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:integration`, the `@ds/tokens` tests, and the computed button style in Chromium. Native devices are unverified.
 
-Still different from Figma: the `elevation01` to `elevation05` effect styles, the Hyperlink underline, the Button sizes and the negative, inverse and link variants, and a Badge recipe.
+### BBL button sizes and elevations
+
+The BBL Button now uses the height, radius, padding, gap and label size of the Figma MainButton sm, md and lg sizes. The responsive padding step was removed because Figma uses the same spacing at every width. Outline buttons subtract the 1px border from their padding, because Figma draws the border inside. `semantic.elevation.1` to `.5` hold the Figma effect styles `elevation01` to `elevation05`. They are written by hand in `configs/design-system.bbl.base.json`, because the Figma Variables API returns only the shadow color. `semantic.shadow` is now an alias of level 2.
+
+The owner approved the 40px small button with a 44 touch area on Native. Button adds the missing area with `hitSlop`.
+
+Chromium measurements of every size and appearance matched Figma, and all five shadows rendered with the Figma values. Native devices are unverified. The default Android target skips the elevation tokens, because box shadows need a stated minimum API of 28.
+
+Still different from Figma:
+
+- MUI renders button labels in uppercase. The schema has no text transform property.
+- The solid button has a shadow on Web, iOS and Android. The Figma button has none.
+- Outline and ghost buttons use neutral colors, and the xs size and the negative, inverse and link variants are missing.
+- IconButton sizes, the Hyperlink underline and a Badge recipe.
 
 ## Phase gates
 

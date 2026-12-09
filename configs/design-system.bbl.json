@@ -991,29 +991,131 @@
           "style": "{primitive.stroke}"
         }
       },
+      "elevation": {
+        "1": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "color": "{semantic.semanticColor.utilities.shadow.shadow}",
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 2,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          ]
+        },
+        "2": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "color": "{semantic.semanticColor.utilities.shadow.shadow}",
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 4,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          ]
+        },
+        "3": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "color": "{semantic.semanticColor.utilities.shadow.shadow}",
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 10,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          ]
+        },
+        "4": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "color": "{semantic.semanticColor.utilities.shadow.shadow}",
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 8,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 14,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          ]
+        },
+        "5": {
+          "$type": "shadow",
+          "$value": [
+            {
+              "color": "{semantic.semanticColor.utilities.shadow.shadow}",
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 18,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          ]
+        }
+      },
       "shadow": {
         "$type": "shadow",
-        "$value": [
-          {
-            "color": "{semantic.semanticColor.utilities.shadow.shadow}",
-            "offsetX": {
-              "value": 0,
-              "unit": "px"
-            },
-            "offsetY": {
-              "value": 2,
-              "unit": "px"
-            },
-            "blur": {
-              "value": 4,
-              "unit": "px"
-            },
-            "spread": {
-              "value": 0,
-              "unit": "px"
-            }
-          }
-        ]
+        "$value": "{semantic.elevation.2}"
       },
       "gradient": {
         "$type": "gradient",
@@ -4308,7 +4410,7 @@
         },
         "radius": {
           "$type": "dimension",
-          "$value": "{primitive.radius}"
+          "$value": "{semantic.radius.radius2_5}"
         }
       },
       "textInput": {
@@ -7050,7 +7152,9 @@
         "root": {
           "minHeight": "{component.button.minHeight}",
           "borderRadius": "{component.button.radius}",
-          "paddingInline": "{primitive.spacing.medium}",
+          "paddingInline": "{semantic.spacing.general.space4}",
+          "paddingBlock": "{semantic.spacing.general.space2_5}",
+          "gap": "{semantic.spacing.general.space1_5}",
           "alignItems": "center",
           "justifyContent": "center"
         },
@@ -7085,6 +7189,10 @@
               "borderWidth": {
                 "value": 1,
                 "unit": "px"
+              },
+              "paddingInline": {
+                "value": 15,
+                "unit": "px"
               }
             },
             "label": {
@@ -7103,16 +7211,23 @@
         "size": {
           "small": {
             "root": {
-              "paddingInline": "{primitive.spacing.small}"
+              "minHeight": "{semantic.actionSpace.height.small}",
+              "borderRadius": "{semantic.radius.radius2}",
+              "paddingBlock": "{semantic.spacing.general.space1_5}"
+            },
+            "label": {
+              "typography": "{semantic.typography.labelSmallEmphasize}"
             }
           },
           "medium": {},
           "large": {
             "root": {
-              "minHeight": {
-                "value": 48,
-                "unit": "px"
-              }
+              "minHeight": "{semantic.actionSpace.height.large}",
+              "borderRadius": "{semantic.radius.radius3}",
+              "paddingBlock": "{semantic.spacing.general.space4}"
+            },
+            "label": {
+              "typography": "{semantic.typography.labelLargeEmphasize}"
             }
           }
         },
@@ -7189,14 +7304,20 @@
               "color": "{semantic.semanticColor.content.action.onActionSecondary}"
             }
           }
-        }
-      ],
-      "responsive": [
+        },
         {
-          "at": "md",
+          "when": {
+            "variants": {
+              "appearance": "outline",
+              "size": "large"
+            }
+          },
           "styles": {
             "root": {
-              "paddingInline": "{primitive.spacing.large}"
+              "paddingBlock": {
+                "value": 15,
+                "unit": "px"
+              }
             }
           }
         }
@@ -7205,13 +7326,23 @@
         "web": {
           "root": {
             "cursor": "pointer"
+          },
+          "leadingIcon": {
+            "marginInline": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          "trailingIcon": {
+            "marginInline": {
+              "value": 0,
+              "unit": "px"
+            }
           }
         },
         "native": {
           "root": {
-            "paddingBlock": "{primitive.spacing.small}",
-            "flexDirection": "row",
-            "gap": "{primitive.spacing.small}"
+            "flexDirection": "row"
           }
         },
         "ios": {

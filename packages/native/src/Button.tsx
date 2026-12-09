@@ -1,8 +1,11 @@
 import { Children, useState, type ComponentPropsWithRef } from 'react';
-import { ActivityIndicator, Pressable, Text, View, type PressableStateCallbackType, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableStateCallbackType, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { getNativeSlot, getNativeStyle } from '@design-system/native-adapter/runtime';
 import { Accessory, type NativeAccessory } from './accessory';
 import { useDesignRecipe } from './theme';
+
+// Apple's minimum touch target. It is an accessibility floor, so designs cannot change it.
+const MIN_TOUCH_HEIGHT = 44;
 
 export interface ButtonProps extends ComponentPropsWithRef<typeof Pressable> {
   appearance?: 'solid' | 'outline' | 'ghost';
@@ -19,7 +22,7 @@ export interface ButtonProps extends ComponentPropsWithRef<typeof Pressable> {
 
 export function Button({
   appearance, size, intent, loading = false, disabled, children, leadingIcon, trailingIcon, labelStyle,
-  leadingIconStyle, trailingIconStyle, indicatorStyle, ref, style, accessibilityRole = 'button', accessibilityState,
+  leadingIconStyle, trailingIconStyle, indicatorStyle, ref, style, hitSlop, accessibilityRole = 'button', accessibilityState,
   'aria-disabled': ariaDisabled, 'aria-busy': ariaBusy, onPress, onLongPress, onAccessibilityTap,
   onFocus, onBlur, onHoverIn, onHoverOut, ...nativeProps
 }: ButtonProps) {
@@ -34,10 +37,18 @@ export function Button({
     return resolve({ variants, states: { focused, hover: hover && !inactive, pressed: pressed && !inactive, disabled: inactive, loading } });
   }
 
+  function rootStyle(state: PressableStateCallbackType) {
+    return [getNativeStyle(recipeFor(state), 'root', 'view'), typeof style === 'function' ? style(state) : style];
+  }
+
+  const { minHeight } = StyleSheet.flatten(rootStyle({ pressed: false }));
+  const missing = typeof minHeight === 'number' ? (MIN_TOUCH_HEIGHT - minHeight) / 2 : 0;
+
   return (
     <Pressable
       {...nativeProps}
       ref={ref}
+      hitSlop={hitSlop ?? (missing > 0 ? { top: missing, bottom: missing } : undefined)}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ ...accessibilityState, disabled: inactive, busy }}
       aria-disabled={inactive}
@@ -50,10 +61,7 @@ export function Button({
       onBlur={(event) => { setFocused(false); onBlur?.(event); }}
       onHoverIn={(event) => { setHover(true); onHoverIn?.(event); }}
       onHoverOut={(event) => { setHover(false); onHoverOut?.(event); }}
-      style={(state) => [
-        getNativeStyle(recipeFor(state), 'root', 'view'),
-        typeof style === 'function' ? style(state) : style,
-      ]}
+      style={rootStyle}
     >
       {(state) => {
         const recipe = recipeFor(state);
