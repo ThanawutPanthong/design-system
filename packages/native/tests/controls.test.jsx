@@ -64,6 +64,11 @@ test('a Button shorter than 44 grows its touch area without changing its size', 
   expect(button().props.hitSlop).toBe(10);
 });
 
+test('a Button narrower than 44 also grows its touch area sideways', async () => {
+  await render(<Button style={{ minHeight: 28, minWidth: 28 }}>+</Button>, { wrapper: LightTheme });
+  expect(screen.getByRole('button', { name: '+' }).props.hitSlop).toEqual({ top: 8, bottom: 8, left: 8, right: 8 });
+});
+
 test('TextInput forwards Native props, ref, controlled value and original event payloads', async () => {
   const ref = createRef();
   const changes = jest.fn();

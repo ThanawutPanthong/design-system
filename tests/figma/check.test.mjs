@@ -94,6 +94,42 @@ test('the report lists every section', () => {
   }
 });
 
+test('compares the label underline, and skips the radius of a variant that draws nothing', () => {
+  const underlined = { ...solidMedium, label: { ...solidMedium.label, textDecoration: 'UNDERLINE' } };
+  assert.deepEqual(differences(check([underlined])).map(({ property }) => property), ['label.textDecoration']);
+  // A Figma radius on a variant with no fill, stroke or effect changes nothing on screen.
+  const bare = { ...solidMedium, radius: 0, fills: [], label: { ...solidMedium.label, fills: [{ color: '#ffffff' }] } };
+  assert.deepEqual([...new Set(differences(check([bare])).map(({ property }) => property))], ['background']);
+});
+
+test('names a variant with a true boolean prop by the prop and leaves a false one out', () => {
+  const withNegative = {
+    MainButton: { ...mapping.MainButton, props: { ...mapping.MainButton.props, isNegative: { false: {}, true: {} } } },
+  };
+  const black = { ...solidMedium, label: { ...solidMedium.label, fills: [{ color: '#000000' }] } };
+  const names = (isNegative) => check([{ ...black, props: { ...black.props, isNegative } }], withNegative).findings[0].variants;
+  assert.deepEqual(names('true'), ['enable isNegative']);
+  assert.deepEqual(names('false'), ['enable']);
+});
+
+test('a mapping value can build on the option an earlier prop chose', () => {
+  const inverse = {
+    MainButton: {
+      ...mapping.MainButton,
+      props: {
+        hierarchy: { primary: { variants: { intent: 'primary' } } },
+        ...mapping.MainButton.props,
+        isInverse: { true: { variants: { intent: '{intent}Shadow' } } },
+      },
+    },
+  };
+  const variant = { ...solidMedium, props: { hierarchy: 'primary', ...solidMedium.props, isInverse: 'true' } };
+  // No recipe has a primaryShadow intent, so the error shows the expanded value.
+  assert.throws(() => check([variant], inverse), /intent=primaryShadow/);
+  const unknown = { MainButton: { ...inverse.MainButton, props: { ...inverse.MainButton.props, isInverse: { true: { variants: { intent: '{tone}Inverse' } } } } } };
+  assert.throws(() => check([variant], unknown), /MainButton.*\{tone\}/);
+});
+
 test('rejects a snapshot or mapping with the wrong shape by path', () => {
   assert.equal(readSnapshot({ MainButton: { id: '1:1', variants: [solidMedium] } }).MainButton.variants.length, 1);
   assert.throws(() => readSnapshot({ MainButton: { id: '1:1', variants: [{ ...solidMedium, padding: [1, 2] }] } }), /MainButton.variants.0.padding/);
@@ -107,9 +143,11 @@ test('the BBL MainButton and IconButton match Figma apart from the focus ring an
   const report = checkComponents(readSnapshot(read('snapshot/components.json')), readMapping(read('figma-components.json')), engine);
   // Kept on purpose until the designer decides: a visible keyboard focus ring, and opacity for disabled buttons.
   const open = report.findings.filter((item) => ['MainButton', 'IconButton'].includes(item.component) && item.property !== 'focusRing'
-    && !item.variants.every((name) => name.endsWith(' disable')));
+    && !item.variants.every((name) => name.split(' ').includes('disable')));
   assert.deepEqual(open.map(({ component, property, figma, sdk, variants, where }) =>
     `${component} ${property} ${figma} → ${sdk} (${variants[0]}, ${where.join(' ')})`), []);
+  assert.deepEqual(report.missing.filter(({ component, prop }) => prop === 'isNegative' || prop === 'size' || prop === 'isInverse'
+    || (component === 'MainButton' && prop === 'style')), []);
 });
 
 // Layered recipes use the stable reference config, so later BBL design changes do not break them.

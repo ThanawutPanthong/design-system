@@ -12,4 +12,4 @@ The owner approved reading styles and components from the Figma REST API on 2026
 
 The check reports without failing CI while known differences remain. It lives in the root scripts, because the Nx rules keep `packages/figma-tokens` free of SDK packages and keep the SDK free of Figma.
 
-Figma text decoration such as the Hyperlink underline has no place in the Universal JSON typography token. The check reports it until the schema changes.
+Figma text decoration such as the Hyperlink underline has no place in the Universal JSON typography token. [ADR 0015](0015-figma-button-variants.md) adds a `textDecoration` style property, which the check compares.

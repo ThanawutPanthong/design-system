@@ -80,3 +80,54 @@ test('IconButton maps to MuiIconButton, and data-appearance picks a style becaus
   assert.ok(selectors.some((selector) => selector.includes(':where([data-appearance="outline"])')));
   assert.ok(selectors.some((selector) => selector.includes(':where(.MuiIconButton-sizeSmall)')));
 });
+
+test('the negative intent styles MUI color="error", and base colors reach it', () => {
+  const bbl = readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8');
+  const { light } = preset(compileDesignSystem(bbl, target)).modes;
+  for (const [key, prefix] of [['MuiButton', 'MuiButton'], ['MuiIconButton', 'MuiIconButton']]) {
+    const selectors = light.components[key].rules.flatMap((rule) => Object.keys(rule));
+    assert.ok(selectors.some((selector) => selector.includes(`:where(.${prefix}-colorError)`)), `${key}\n${selectors.join('\n')}`);
+    assert.ok(selectors.some((selector) => selector.includes(`.${prefix}-colorPrimary,.${prefix}-colorInherit,.${prefix}-colorError`)), key);
+  }
+  // A recipe without a negative intent leaves color="error" on MUI's palette.
+  const reference = preset(compileDesignSystem(source, target)).modes.light.components.MuiButton;
+  assert.ok(reference.rules.flatMap((rule) => Object.keys(rule)).every((selector) => !selector.includes('colorError')));
+});
+
+test('the xsmall size styles MUI size="xsmall", and the augmentation adds it only when a recipe styles it', () => {
+  const bbl = compileDesignSystem(readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8'), target);
+  const { light } = preset(bbl).modes;
+  for (const key of ['MuiButton', 'MuiIconButton']) {
+    const selectors = light.components[key].rules.flatMap((rule) => Object.keys(rule));
+    assert.ok(selectors.some((selector) => selector.includes(`:where(.${key}-sizeXsmall)`)), key);
+  }
+  const augmentation = (result) => result.files.find(({ path }) => path === 'web/augmentation.ts').content;
+  assert.match(augmentation(bbl), /interface ButtonPropsSizeOverrides \{\n    "xsmall": true;\n  \}/);
+  assert.match(augmentation(bbl), /interface IconButtonPropsSizeOverrides \{\n    "xsmall": true;\n  \}/);
+  assert.doesNotMatch(augmentation(compileDesignSystem(source, target)), /xsmall/);
+});
+
+test('the inverse intents style custom MUI colors, which the augmentation adds only when a recipe styles them', () => {
+  const bbl = compileDesignSystem(readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8'), target);
+  const { light } = preset(bbl).modes;
+  for (const key of ['MuiButton', 'MuiIconButton']) {
+    const selectors = light.components[key].rules.flatMap((rule) => Object.keys(rule));
+    for (const color of ['PrimaryInverse', 'NeutralInverse']) {
+      assert.ok(selectors.some((selector) => selector.includes(`:where(.${key}-color${color})`)), `${key} ${color}`);
+    }
+  }
+  const augmentation = (result) => result.files.find(({ path }) => path === 'web/augmentation.ts').content;
+  assert.match(augmentation(bbl), /interface ButtonPropsColorOverrides \{\n    "neutralInverse": true;\n    "primaryInverse": true;\n  \}/);
+  assert.match(augmentation(bbl), /interface IconButtonPropsColorOverrides \{\n    "neutralInverse": true;\n    "primaryInverse": true;\n  \}/);
+  assert.doesNotMatch(augmentation(compileDesignSystem(source, target)), /Inverse/);
+});
+
+test('the link appearance styles MUI variant="link" with an underlined label', () => {
+  const bbl = compileDesignSystem(readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8'), target);
+  const rules = preset(bbl).modes.light.components.MuiButton.rules;
+  const link = rules.flatMap((rule) => Object.entries(rule)).filter(([selector]) => selector.includes(':where(.MuiButton-link)'));
+  assert.ok(link.some(([, style]) => style.textDecoration === 'underline'), JSON.stringify(link));
+  const augmentation = bbl.files.find(({ path }) => path === 'web/augmentation.ts').content;
+  assert.match(augmentation, /interface ButtonPropsVariantOverrides \{\n    "link": true;\n  \}/);
+  assert.doesNotMatch(compileDesignSystem(source, target).files.find(({ path }) => path === 'web/augmentation.ts').content, /"link"/);
+});

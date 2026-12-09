@@ -4,7 +4,8 @@ import { Button, type ButtonProps } from './Button';
 import type { NativeAccessory } from './accessory';
 import { useDesignTokens, useOptionalDesignRecipe } from './theme';
 
-export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'leadingIcon' | 'trailingIcon' | 'leadingIconStyle' | 'trailingIconStyle' | 'labelStyle'> {
+export interface IconButtonProps extends Omit<ButtonProps, 'appearance' | 'children' | 'leadingIcon' | 'trailingIcon' | 'leadingIconStyle' | 'trailingIconStyle' | 'labelStyle'> {
+  appearance?: 'solid' | 'outline' | 'ghost';
   icon: NativeAccessory;
   accessibilityLabel: string;
   iconStyle?: StyleProp<ViewStyle>;

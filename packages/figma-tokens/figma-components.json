@@ -7,9 +7,10 @@
       "style": {
         "filled": { "variants": { "appearance": "solid" } },
         "outlined": { "variants": { "appearance": "outline" } },
-        "ghost": { "variants": { "appearance": "ghost" } }
+        "ghost": { "variants": { "appearance": "ghost" } },
+        "linkText": { "variants": { "appearance": "link" } }
       },
-      "size": { "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
+      "size": { "xs": { "variants": { "size": "xsmall" } }, "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
       "state": {
         "enable": {},
         "hovered": { "states": { "hover": true } },
@@ -17,8 +18,8 @@
         "focused": { "states": { "focusVisible": true } },
         "disable": { "states": { "disabled": true } }
       },
-      "isInverse": { "false": {} },
-      "isNegative": { "false": {} }
+      "isInverse": { "false": {}, "true": { "variants": { "intent": "{intent}Inverse" } } },
+      "isNegative": { "false": {}, "true": { "variants": { "intent": "negative" } } }
     }
   },
   "IconButton": {
@@ -31,7 +32,7 @@
         "outlined": { "variants": { "appearance": "outline" } },
         "ghost": { "variants": { "appearance": "ghost" } }
       },
-      "size": { "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
+      "size": { "xs": { "variants": { "size": "xsmall" } }, "sm": { "variants": { "size": "small" } }, "md": { "variants": { "size": "medium" } }, "lg": { "variants": { "size": "large" } } },
       "state": {
         "enable": {},
         "hovered": { "states": { "hover": true } },
@@ -39,8 +40,8 @@
         "focused": { "states": { "focusVisible": true } },
         "disable": { "states": { "disabled": true } }
       },
-      "isInverse": { "false": {} },
-      "isNegative": { "false": {} }
+      "isInverse": { "false": {}, "true": { "variants": { "intent": "{intent}Inverse" } } },
+      "isNegative": { "false": {}, "true": { "variants": { "intent": "negative" } } }
     }
   },
   "CircleIconButton": { "id": "6171:28651" },

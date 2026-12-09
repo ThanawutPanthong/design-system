@@ -58,7 +58,7 @@ const dimensions: Readonly<Partial<Record<string, keyof ViewStyle | 'fontSize' |
 };
 const numbers = new Set(['opacity', 'aspectRatio', 'zIndex', 'flexGrow', 'flexShrink', 'elevation']);
 const colors = new Set(['color', 'backgroundColor', 'borderColor', 'outlineColor']);
-const textOnly = new Set(['fontSize', 'fontFamily', 'fontWeight', 'letterSpacing', 'textAlign', 'lineHeight', 'typography']);
+const textOnly = new Set(['fontSize', 'fontFamily', 'fontWeight', 'letterSpacing', 'textAlign', 'textDecoration', 'lineHeight', 'typography']);
 const nonImageStyles = new Set(['borderStyle', 'elevation', 'outlineColor', 'outlineWidth']);
 const alignment = { start: 'flex-start', end: 'flex-end' } as const;
 
@@ -170,6 +170,7 @@ export function lowerProperty(
         status: 'conditional', available: Number(target.versions?.androidMinApi) >= 26, reason: 'Android justification requires API 26.',
       });
       return style({ textAlign: value as TextStyle['textAlign'] });
+    case 'textDecoration': return style({ textDecorationLine: value as TextStyle['textDecorationLine'] });
     case 'shadow': {
       if (kind !== 'view') return unsupported('Native box shadows require a view slot.');
       const shadows = boxShadow(value as TokenValue<'shadow'>);

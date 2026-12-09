@@ -74,6 +74,7 @@ export type UniversalProperties = Record<StyleDimensions, Ref<Dimension>>
     alignItems: 'stretch' | 'center' | 'start' | 'end' | 'baseline';
     justifyContent: 'start' | 'end' | 'center' | 'space-between' | 'space-around' | 'space-evenly';
     textAlign: 'start' | 'end' | 'center' | 'justify';
+    textDecoration: 'none' | 'underline';
     overflow: 'visible' | 'hidden';
   };
 

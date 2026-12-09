@@ -131,6 +131,8 @@ function compare(variant: FigmaVariant, slots: Readonly<Record<string, Slot>>, t
   const sdkOpacity = typeof root.opacity?.value === 'number' ? root.opacity.value : 1;
   const radii = typeof variant.radius === 'number' ? [variant.radius] : variant.radius;
   const outlineWidth = dimension(root.outlineWidth) ?? 0;
+  // A radius on a variant with no fill, stroke or effect changes nothing on screen.
+  const drawn = variant.fills.length + variant.strokes.length + variant.effects.length > 0;
   const rows: [string, string | number | Rgba, string | number | Rgba][] = [
     ['minHeight', variant.minHeight ?? variant.height, dimension(root.minHeight) ?? 'none'],
     ['radius', radii.every((radius) => radius === radii[0]) ? radii[0] ?? 0 : radii.join('/'), dimension(root.borderRadius) ?? 0],
@@ -157,8 +159,7 @@ function compare(variant: FigmaVariant, slots: Readonly<Record<string, Slot>>, t
       ['label.fontWeight', variant.label.fontWeight, typeof type.fontWeight === 'number' ? type.fontWeight : 'none'],
       ['label.lineHeight', variant.label.lineHeight, fontSize && ratio ? Math.round(fontSize * ratio * 100) / 100 : 'none'],
       ['label.letterSpacing', variant.label.letterSpacing, px(type.letterSpacing) ?? 0],
-      // A Universal JSON typography token has no text decoration.
-      ['label.textDecoration', variant.label.textDecoration, 'NONE'],
+      ['label.textDecoration', variant.label.textDecoration, typeof label.textDecoration?.value === 'string' ? label.textDecoration.value.toUpperCase() : 'NONE'],
       ['label.color', fadeIfColor(paints(variant.label.fills, tokens), variant.opacity), fade(sdkColor(label.color?.value) ?? transparent, sdkOpacity)],
     );
   }
@@ -166,7 +167,15 @@ function compare(variant: FigmaVariant, slots: Readonly<Record<string, Slot>>, t
   if (variant.icon && slots.icon) {
     rows.push(['icon.color', fadeIfColor(paints(variant.icon.fills, tokens), variant.opacity), fade(sdkColor(slots.icon.color?.value) ?? transparent, sdkOpacity)]);
   }
-  return rows;
+  return drawn ? rows : rows.filter(([property]) => property !== 'radius');
+}
+
+// A mapping value such as "{intent}Inverse" builds on the option an earlier prop chose, e.g. primary → primaryInverse.
+export function expand(values: Readonly<Record<string, string>> = {}, chosen: Readonly<Record<string, string>>, component: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(values).map(([dimension, value]) => [dimension, value.replace(/\{(\w+)\}/g, (match, name: string) => {
+    if (!Object.hasOwn(chosen, name)) throw new Error(`${component} maps ${dimension} to ${value}, but no earlier prop chose ${match}`);
+    return chosen[name] ?? '';
+  })]));
 }
 
 const pick = <T>(values: Readonly<Record<string, T>>, keys: readonly string[]) =>
@@ -229,12 +238,14 @@ export function checkComponents(snapshot: Snapshot, mapping: ComponentMapping, e
           skipped = true;
           continue;
         }
-        Object.assign(variants, selection.variants);
+        Object.assign(variants, expand(selection.variants, variants, component));
         Object.assign(states, selection.states);
       }
       if (skipped) continue;
       checked++;
-      const name = Object.entries(variant.props).filter(([prop]) => Object.keys(props[prop] ?? {}).length > 1).map(([, value]) => value).join(' ');
+      // A true boolean prop shows its name and a false one is left out, as in the showcase.
+      const name = Object.entries(variant.props).filter(([prop]) => Object.keys(props[prop] ?? {}).length > 1)
+        .map(([prop, value]) => (value === 'true' ? prop : value === 'false' ? '' : value)).filter(Boolean).join(' ');
 
       for (const platform of compared) {
         for (const mode of modes) {

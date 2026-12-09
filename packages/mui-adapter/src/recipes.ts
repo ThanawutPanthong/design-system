@@ -7,8 +7,6 @@ type RecipeMapping = {
   variants: Readonly<Record<string, Readonly<Record<string, string>>>>;
   states: Readonly<Record<string, string>>;
   slots: Readonly<Record<string, string>>;
-  // Colors from rules without an intent apply only to these MUI colors, so other color props keep MUI's palette.
-  ownColors?: string;
 };
 
 const input = (selector: string) => `:has(> .MuiInputBase-root${selector})`;
@@ -17,9 +15,12 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
   button: {
     key: 'MuiButton',
     variants: {
-      appearance: { solid: '.MuiButton-contained', outline: '.MuiButton-outlined', ghost: '.MuiButton-text' },
-      size: { small: '.MuiButton-sizeSmall', medium: '.MuiButton-sizeMedium', large: '.MuiButton-sizeLarge' },
-      intent: { primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit' },
+      appearance: { solid: '.MuiButton-contained', outline: '.MuiButton-outlined', ghost: '.MuiButton-text', link: '.MuiButton-link' },
+      size: { xsmall: '.MuiButton-sizeXsmall', small: '.MuiButton-sizeSmall', medium: '.MuiButton-sizeMedium', large: '.MuiButton-sizeLarge' },
+      intent: {
+        primary: '.MuiButton-colorPrimary', neutral: '.MuiButton-colorInherit', negative: '.MuiButton-colorError',
+        primaryInverse: '.MuiButton-colorPrimaryInverse', neutralInverse: '.MuiButton-colorNeutralInverse',
+      },
     },
     states: {
       hover: ':hover:not(.Mui-disabled)',
@@ -29,7 +30,6 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
       disabled: '.Mui-disabled',
       loading: '.MuiButton-loading',
     },
-    ownColors: ':where(.MuiButton-colorPrimary,.MuiButton-colorInherit)',
     slots: {
       root: '', label: '', leadingIcon: ' > :where(.MuiButton-startIcon)',
       // MUI wraps the loading indicator in a display: contents span.
@@ -45,8 +45,11 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
         outline: '[data-appearance="outline"]',
         ghost: ':not([data-appearance="solid"],[data-appearance="outline"])',
       },
-      size: { small: '.MuiIconButton-sizeSmall', medium: '.MuiIconButton-sizeMedium', large: '.MuiIconButton-sizeLarge' },
-      intent: { primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit' },
+      size: { xsmall: '.MuiIconButton-sizeXsmall', small: '.MuiIconButton-sizeSmall', medium: '.MuiIconButton-sizeMedium', large: '.MuiIconButton-sizeLarge' },
+      intent: {
+        primary: '.MuiIconButton-colorPrimary', neutral: '.MuiIconButton-colorInherit', negative: '.MuiIconButton-colorError',
+        primaryInverse: '.MuiIconButton-colorPrimaryInverse', neutralInverse: '.MuiIconButton-colorNeutralInverse',
+      },
     },
     states: {
       hover: ':hover:not(.Mui-disabled)',
@@ -56,7 +59,6 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
       disabled: '.Mui-disabled',
       loading: '.MuiIconButton-loading',
     },
-    ownColors: ':where(.MuiIconButton-colorPrimary,.MuiIconButton-colorInherit)',
     // The icon inherits the root text color.
     slots: { root: '', icon: '' },
   },
@@ -82,7 +84,7 @@ const mappings: Readonly<Partial<Record<string, RecipeMapping>>> = {
   },
 };
 
-const textOnly = new Set(['color', 'typography', 'fontFamily', 'fontWeight', 'fontSize', 'letterSpacing', 'lineHeight', 'textAlign']);
+const textOnly = new Set(['color', 'typography', 'fontFamily', 'fontWeight', 'fontSize', 'letterSpacing', 'lineHeight', 'textAlign', 'textDecoration']);
 const intentColors = new Set(['color', 'backgroundColor', 'borderColor']);
 
 function mappingFor(name: string): RecipeMapping | undefined {
@@ -141,17 +143,52 @@ type MuiOverrides = Partial<Record<RecipeMapping['key'], { defaultProps: Record<
 
 const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
   MuiButton: {
-    appearance: { solid: 'contained', outline: 'outlined', ghost: 'text' },
-    size: { small: 'small', medium: 'medium', large: 'large' },
-    intent: { primary: 'primary', neutral: 'inherit' },
+    appearance: { solid: 'contained', outline: 'outlined', ghost: 'text', link: 'link' },
+    size: { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large' },
+    intent: { primary: 'primary', neutral: 'inherit', negative: 'error', primaryInverse: 'primaryInverse', neutralInverse: 'neutralInverse' },
   },
   // Appearance has no IconButton prop. It comes from data-appearance.
   MuiIconButton: {
-    size: { small: 'small', medium: 'medium', large: 'large' },
-    intent: { primary: 'primary', neutral: 'inherit' },
+    size: { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large' },
+    intent: { primary: 'primary', neutral: 'inherit', negative: 'error', primaryInverse: 'primaryInverse', neutralInverse: 'neutralInverse' },
   },
   MuiTextField: { appearance: { outline: 'outlined', plain: 'standard' } },
 };
+
+// Colors from rules without an intent apply only to the MUI colors the recipe owns, so other color props
+// keep MUI's palette. color="error" joins only when the recipe styles the negative intent.
+function ownColors(mapping: RecipeMapping, recipe: PreparedComponent): string {
+  const intents = mapping.variants.intent;
+  if (!intents) return '';
+  const owned = new Set(['primary', 'neutral', ...recipe.layers.flatMap(({ when }) => when.variants?.intent ?? [])]);
+  const selectors = Object.entries(intents).filter(([intent]) => owned.has(intent)).map(([, selector]) => selector);
+  return `:where(${selectors.join(',')})`;
+}
+
+// Sizes, colors and variants a recipe styles that MUI's own types lack, such as size="xsmall",
+// color="primaryInverse" or variant="link", for the type augmentation.
+export type CustomProps = Record<'MuiButton' | 'MuiIconButton', { size: string[]; color: string[]; variant: string[] }>;
+const stockProps = {
+  size: ['small', 'medium', 'large'],
+  color: ['inherit', 'default', 'primary', 'secondary', 'success', 'error', 'info', 'warning'],
+  variant: ['text', 'outlined', 'contained'],
+};
+
+export function customProps(recipes: Readonly<Record<string, PreparedComponent>>): CustomProps {
+  const result: CustomProps = { MuiButton: { size: [], color: [], variant: [] }, MuiIconButton: { size: [], color: [], variant: [] } };
+  for (const recipe of Object.values(recipes)) {
+    const key = mappingFor(recipe.name)?.key;
+    if (key !== 'MuiButton' && key !== 'MuiIconButton') continue;
+    for (const { when } of recipe.layers) {
+      for (const [dimension, prop] of [['size', 'size'], ['intent', 'color'], ['appearance', 'variant']] as const) {
+        const option = when.variants?.[dimension];
+        const value = option && lookup(defaultProps[key]?.[dimension], option);
+        if (value && !stockProps[prop].includes(value)) result[key][prop].push(value);
+      }
+    }
+  }
+  return result;
+}
 
 export function componentStyles(recipes: Readonly<Record<string, PreparedComponent>>): MuiOverrides {
   const overrides: MuiOverrides = {};
@@ -167,6 +204,7 @@ export function componentStyles(recipes: Readonly<Record<string, PreparedCompone
     }
     // The recipe owns the Button shadow. MUI's own elevation stays available through the prop.
     if (mapping.key === 'MuiButton') defaults.disableElevation = true;
+    const owned = ownColors(mapping, recipe);
     const ordered: Css[] = [];
     for (const { when, styles } of recipe.layers) {
       const selectors = variantSelectors(mapping, when);
@@ -190,7 +228,7 @@ export function componentStyles(recipes: Readonly<Record<string, PreparedCompone
         for (const property of ['typography', ...properties.filter((name) => name !== 'typography')]) {
           const rule = declarations[property];
           if (rule === undefined) continue;
-          const intentGuard = mapping.ownColors && intentColors.has(property) && !when.variants?.intent ? mapping.ownColors : '';
+          const intentGuard = intentColors.has(property) && !when.variants?.intent ? owned : '';
           const selector = `&${predicate}${intentGuard}${slotSelector ?? ''}`;
           const css = propertyCss(property, rule);
           const previous = scoped[selector];
