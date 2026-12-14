@@ -174,3 +174,17 @@ Use this concise final report for material coding tasks:
 - **Next step:** One actionable next task or a specific decision required from the owner, when relevant.
 
 Be factual. Never invent test results, screenshots, build results, coverage figures, or successful deployments. Avoid unnecessary narration. Quality is measured by evidence, not confidence or volume of code.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md`, ADRs in `docs/architecture/decisions/`. See `docs/agents/domain.md`.

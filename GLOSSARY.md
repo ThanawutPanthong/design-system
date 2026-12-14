@@ -28,6 +28,18 @@ _Avoid_: alias token, theme token
 Design Token ที่ใช้กับ component ตัวใดตัวหนึ่งเท่านั้น ทีม dev ใช้ได้เหมือน Semantic Token
 _Avoid_: local token
 
+**Design Version**:
+เลขนับ 1, 2, 3 ของชุดค่าจาก Figma ที่ designer อนุมัติแล้ว เพิ่มทีละ 1 ทุกครั้งที่ค่าใหม่จาก Figma ถูกรับเข้า เป็นเลขที่ใช้คุยกับ designer
+_Avoid_: version เฉยๆ, Figma version (Figma มี version history ของตัวเอง), design release
+
+**Release**:
+package หนึ่งตัวที่ปล่อยแล้ว มีเลข semver เช่น 1.6.0 แก้ไม่ได้ และเป็นของที่ทีม dev install ไปใช้ ทุก Release มี Design Version อยู่ข้างในหนึ่งตัว และหลาย Release อาจใช้ Design Version เดียวกันได้
+_Avoid_: version เฉยๆ, build, publish
+
+**Design Catalog**:
+เว็บเอกสารของ design system สำหรับ designer, PM และ QA แสดง token, component และสิ่งที่เปลี่ยนไปของทุก Release ที่ปล่อยแล้ว
+_Avoid_: portal, showcase, playground, docs site
+
 **Theme mode**:
 A named set of overrides to **Token** values.
 
