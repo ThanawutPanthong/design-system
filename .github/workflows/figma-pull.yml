@@ -38,22 +38,30 @@ jobs:
       - name: Convert, build and compare with main
         id: pull
         run: pnpm --filter @ds/tokens pull
+      - name: Validate and list the changes from main
+        id: report
+        if: steps.pull.outputs.changed == 'true'
+        run: |
+          git show HEAD:configs/design-system.bbl.json > "$RUNNER_TEMP/main.json"
+          node scripts/report-design-changes.ts "$RUNNER_TEMP/main.json" configs/design-system.bbl.json > "$RUNNER_TEMP/report.md"
       # The branch is rebuilt from main on every pull, so commits pushed to it by hand are replaced.
       # A pull request opened or updated with GITHUB_TOKEN starts its CI only after someone with write access selects
       # "Approve workflows to run" in the merge box.
+      # Values that fail validation still open the pull request, as a draft with the report, so the designer sees
+      # what to fix in Figma; CI fails on it through pnpm validate:config.
       - name: Open or update the Figma pull request
         if: steps.pull.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VALID: ${{ steps.report.outputs.valid }}
         run: |
-          git show HEAD:configs/design-system.bbl.json > "$RUNNER_TEMP/main.json"
           {
             echo "Design values pulled from Figma by $RUN_URL. A designer reviews the values and a developer reviews the diff and the checks."
             echo
-            echo "## Changes from main"
+            if [ "$VALID" = true ]; then echo "## Changes from main"; else echo "## Validation failed"; fi
             echo
-            node scripts/report-design-changes.ts "$RUNNER_TEMP/main.json" configs/design-system.bbl.json
+            cat "$RUNNER_TEMP/report.md"
           } > "$RUNNER_TEMP/body.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -61,9 +69,18 @@ jobs:
           git add packages/figma-tokens/dtcg packages/figma-tokens/snapshot configs/design-system.bbl.json
           git commit -m "Pull design values from Figma"
           git push --force origin "$BRANCH"
-          number=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
+          pr=$(gh pr list --head "$BRANCH" --base main --state open --json number,isDraft --jq '.[0] // empty | "\(.number) \(.isDraft)"')
+          number=${pr% *}
+          draft=${pr#* }
           if [ -n "$number" ]; then
             gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
-          else
+            if [ "$VALID" = true ] && [ "$draft" = true ]; then gh pr ready "$number"; fi
+            if [ "$VALID" != true ] && [ "$draft" = false ]; then gh pr ready "$number" --undo; fi
+          elif [ "$VALID" = true ]; then
             gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body-file "$RUNNER_TEMP/body.md" --draft
+          fi
+          if [ "$VALID" != true ]; then
+            echo "::warning::The values from Figma do not pass validation. The Figma pull request is a draft with the report."
           fi

@@ -226,7 +226,7 @@ function formatValue(value: JsonValue | undefined): string {
 }
 
 // Values come from Figma, so they stay in code spans: Markdown, HTML and @mentions in them do not render.
-const code = (text: string): string => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``);
+export const code = (text: string): string => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``);
 
 function formatChange(name: string, { kind, before, after }: Difference): string {
   if (kind === 'added') return `- ${name} added: ${code(formatValue(after))}`;
