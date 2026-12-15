@@ -144,3 +144,32 @@ export function typographyCss(value: unknown): Record<string, string | number> |
   if (letterSpacing) css.letterSpacing = letterSpacing;
   return css;
 }
+
+export interface TokenRow { readonly path: string; readonly name: string; readonly values: readonly unknown[] }
+export interface TokenGroup { readonly title: string; readonly kind: 'color' | 'typography' | 'size' | 'shadow'; readonly rows: readonly TokenRow[] }
+type ModeTokens = { readonly name: string; readonly tokens: Readonly<Record<string, unknown>> };
+
+const TOKEN_GROUPS: readonly { title: string; kind: TokenGroup['kind']; prefixes: readonly string[] }[] = [
+  { title: 'Colors', kind: 'color', prefixes: ['semantic.semanticColor.', 'component.componentColor.'] },
+  { title: 'Typography', kind: 'typography', prefixes: ['semantic.typography.'] },
+  { title: 'Spacing, radius and action sizes', kind: 'size', prefixes: ['semantic.spacing.', 'semantic.radius.', 'semantic.actionSpace.'] },
+  { title: 'Elevation', kind: 'shadow', prefixes: ['semantic.elevation.'] },
+];
+
+// One row per Token of the first mode, with its value in each mode, so Light and Dark sit side by side.
+export function tokenGroups(modes: readonly ModeTokens[]): TokenGroup[] {
+  const paths = Object.keys(modes[0]?.tokens ?? {});
+  return TOKEN_GROUPS.map(({ title, kind, prefixes }) => ({
+    title,
+    kind,
+    rows: paths.flatMap((path) => {
+      const prefix = prefixes.find((item) => path.startsWith(item));
+      if (!prefix) return [];
+      const values = modes.map((mode) => mode.tokens[path]);
+      if (kind === 'typography' && !typographyCss(values[0])) return [];
+      // Semantic colors drop their long prefix; component colors, spacing and radius keep their kind in the name.
+      const name = prefix === 'semantic.semanticColor.' || kind === 'typography' ? path.slice(prefix.length) : path.slice(path.indexOf('.') + 1);
+      return [{ path, name, values }];
+    }),
+  }));
+}

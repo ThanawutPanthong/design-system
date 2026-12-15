@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildSections, buttonProps, iconButtonProps, tokenCss, typographyCss } from '../../apps/figma-showcase/showcase.ts';
+import { buildSections, buttonProps, iconButtonProps, tokenCss, tokenGroups, typographyCss } from '../../apps/figma-showcase/showcase.ts';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../packages/figma-tokens/${path}`, import.meta.url), 'utf8'));
 const snapshot = read('snapshot/components.json');
@@ -75,4 +75,35 @@ test('turns a typography token into CSS text styles', () => {
     lineHeight: 1.375, letterSpacing: { value: 0, unit: 'px' } }),
   { fontFamily: '"BBL Sans", sans-serif', fontSize: '16px', fontWeight: 500, lineHeight: 1.375, letterSpacing: '0px' });
   assert.equal(typographyCss({ value: 8, unit: 'px' }), undefined);
+});
+
+test('lists each Token once with its value in every Theme mode, grouped like the Token page', () => {
+  const blue = { colorSpace: 'srgb', components: [0, 0, 1] };
+  const white = { colorSpace: 'srgb', components: [1, 1, 1] };
+  const light = {
+    'semantic.semanticColor.text.primary': blue,
+    'component.componentColor.button.fill': white,
+    'component.button.minHeight': { value: 44, unit: 'px' },
+    'semantic.radius.small': { value: 4, unit: 'px' },
+    'semantic.typography.body': { fontSize: { value: 16, unit: 'px' } },
+    'semantic.typography.notText': { value: 1, unit: 'px' },
+    'semantic.elevation.low': [],
+    'primitive.blue.500': blue,
+  };
+  const dark = { ...light, 'semantic.semanticColor.text.primary': white };
+  assert.deepEqual(tokenGroups([{ name: 'light', tokens: light }, { name: 'dark', tokens: dark }]), [
+    { title: 'Colors', kind: 'color', rows: [
+      { path: 'semantic.semanticColor.text.primary', name: 'text.primary', values: [blue, white] },
+      { path: 'component.componentColor.button.fill', name: 'componentColor.button.fill', values: [white, white] },
+    ] },
+    { title: 'Typography', kind: 'typography', rows: [
+      { path: 'semantic.typography.body', name: 'body', values: [light['semantic.typography.body'], light['semantic.typography.body']] },
+    ] },
+    { title: 'Spacing, radius and action sizes', kind: 'size', rows: [
+      { path: 'semantic.radius.small', name: 'radius.small', values: [{ value: 4, unit: 'px' }, { value: 4, unit: 'px' }] },
+    ] },
+    { title: 'Elevation', kind: 'shadow', rows: [
+      { path: 'semantic.elevation.low', name: 'elevation.low', values: [[], []] },
+    ] },
+  ]);
 });

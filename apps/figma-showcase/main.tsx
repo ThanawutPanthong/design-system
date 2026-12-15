@@ -1,6 +1,5 @@
-/// <reference types="vite/client" />
-// Shows the BBL design next to the Figma Design-System file: every token, and every Figma component variant
-// beside the SDK rendering. Run with pnpm dev:figma, which compiles the BBL configuration first.
+// The BBL Design Catalog: every Token in each Theme mode, and every Figma component variant rendered by the Web SDK.
+// pnpm dev:figma adds a Figma image column; pnpm catalog:build makes the public static site without it.
 // It is a separate app so the Web playground stays a plain consumer of the published package.
 
 import Box from '@mui/material/Box';
@@ -11,16 +10,14 @@ import Stack from '@mui/material/Stack';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import { DesignSystemProvider, useDesignSystem, useDesignTokens, type DesignSystemMode } from '@design-system/web';
+import { DesignSystemProvider, getDesignSystemTheme, useDesignSystem, type DesignSystemMode, type NamedMode } from '@design-system/web';
 import snapshot from '@ds/tokens/snapshot/components.json';
 import mapping from '@ds/tokens/figma-components.json';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { buildSections, buttonProps, iconButtonProps, tokenCss, typographyCss, type Cell, type Section } from './showcase';
+import { figmaImages } from './figma-images';
+import { buildSections, buttonProps, iconButtonProps, tokenCss, tokenGroups, typographyCss, type Cell, type Section, type TokenGroup } from './showcase';
 
-// Saved by pnpm fetch:figma and not committed, so the page says when they are missing.
-const imageFiles = import.meta.glob<string>('./node_modules/@ds/tokens/figma/images/*.png', { eager: true, query: '?url', import: 'default' });
-const images = new Map(Object.entries(imageFiles).map(([path, url]) => [path.split('/').pop()?.replace('.png', '').replace('-', ':') ?? '', url]));
 const sections = buildSections(snapshot, mapping);
 
 function Icon({ size = 16 }: { size?: number }) {
@@ -30,7 +27,7 @@ function Icon({ size = 16 }: { size?: number }) {
 // The icon sizes of the Figma IconButton.
 const ICON_SIZE: Readonly<Record<string, number>> = { xsmall: 16, small: 16, medium: 20, large: 24 };
 
-function FigmaImage({ id }: { id: string }) {
+function FigmaImage({ images, id }: { images: ReadonlyMap<string, string>; id: string }) {
   const url = images.get(id);
   const [width, setWidth] = useState<number>();
   if (!url) return <Typography variant="caption" color="text.secondary">No Figma image. Run pnpm fetch:figma.</Typography>;
@@ -58,14 +55,15 @@ function SdkCell({ cell, recipe }: { cell: Cell; recipe?: string }) {
 }
 
 function ComponentSection({ section }: { section: Section }) {
+  const kinds = figmaImages ? ['Figma', 'SDK'] : ['SDK'];
   return (
     <Box component="section" id={section.name} sx={{ mb: 6 }}>
       <Typography variant="h5" component="h2" gutterBottom>{section.name}</Typography>
       <Box sx={{ overflowX: 'auto' }}>
         <Box component="table" sx={{ borderCollapse: 'collapse', '& td, & th': { border: 1, borderColor: 'divider', p: 1, verticalAlign: 'top' } }}>
           <thead>
-            <tr><th />{section.columns.map((column) => <th key={column} colSpan={2}>{column || 'variant'}</th>)}</tr>
-            <tr><th />{section.columns.map((column) => [<th key={`${column}-figma`}>Figma</th>, <th key={`${column}-sdk`}>SDK</th>])}</tr>
+            <tr><th />{section.columns.map((column) => <th key={column} colSpan={kinds.length}>{column || 'variant'}</th>)}</tr>
+            {figmaImages && <tr><th />{section.columns.flatMap((column) => kinds.map((kind) => <th key={`${column}-${kind}`}>{kind}</th>))}</tr>}
           </thead>
           <tbody>
             {section.rows.map((row) => (
@@ -73,9 +71,10 @@ function ComponentSection({ section }: { section: Section }) {
                 <th scope="row" style={{ whiteSpace: 'nowrap', textAlign: 'left' }}>{row.label || section.name}</th>
                 {section.columns.map((column) => {
                   const cell = row.cells.find((item) => item.state === column);
-                  return cell
-                    ? [<td key={`${column}-figma`}><FigmaImage id={cell.figmaId} /></td>, <td key={`${column}-sdk`}><SdkCell cell={cell} recipe={section.recipe} /></td>]
-                    : [<td key={`${column}-figma`} />, <td key={`${column}-sdk`} />];
+                  return [
+                    figmaImages && <td key={`${column}-figma`}>{cell && <FigmaImage images={figmaImages} id={cell.figmaId} />}</td>,
+                    <td key={`${column}-sdk`}>{cell && <SdkCell cell={cell} recipe={section.recipe} />}</td>,
+                  ];
                 })}
               </tr>
             ))}
@@ -86,85 +85,135 @@ function ComponentSection({ section }: { section: Section }) {
   );
 }
 
-function TokenGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Box component="section" sx={{ mb: 4 }}>
-      <Typography variant="h6" component="h3" gutterBottom>{title}</Typography>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 2 }}>{children}</Box>
-    </Box>
-  );
+function TokenPreview({ kind, name, value }: { kind: TokenGroup['kind']; name: string; value: unknown }) {
+  const css = tokenCss(value);
+  if (name.startsWith('radius.')) return <Box sx={{ width: 32, height: 32, bgcolor: 'primary.main', borderRadius: css }} />;
+  if (kind === 'color') return <Box sx={{ width: 32, height: 32, flexShrink: 0, border: 1, borderColor: 'divider', bgcolor: css }} />;
+  if (kind === 'typography') return <Box sx={typographyCss(value)}>ตัวอย่าง Sample</Box>;
+  if (kind === 'shadow') return <Box sx={{ width: 64, height: 32, bgcolor: 'background.paper', boxShadow: css }} />;
+  return <Box sx={{ width: css, height: 12, bgcolor: 'primary.main' }} />;
 }
 
-const shortName = (path: string, prefix: string) => path.slice(prefix.length);
+function tokenText(kind: TokenGroup['kind'], value: unknown): string {
+  return kind === 'typography' ? Object.values(typographyCss(value) ?? {}).join(' · ') : tokenCss(value) ?? '';
+}
+
+const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
+function tokensOf(mode: NamedMode) {
+  const tokens = getDesignSystemTheme(mode).designSystem?.tokenValues;
+  if (!tokens) throw new Error(`The Web theme of the ${mode} mode has no Token values.`);
+  return tokens;
+}
 
 function Tokens() {
-  const entries: [string, unknown][] = Object.entries(useDesignTokens());
-  const pick = (...prefixes: string[]) => entries.filter(([path]) => prefixes.some((prefix) => path.startsWith(prefix)));
-  const colors = pick('semantic.semanticColor.', 'component.componentColor.');
-  const label = (text: string) => <Typography variant="caption" sx={{ wordBreak: 'break-all' }}>{text}</Typography>;
+  // Each Theme mode's values come from the compiled Web theme the SDK ships, so the table cannot drift from it.
+  // Light first, as designers read it in Figma.
+  const names = [...useDesignSystem().modes].sort((a, b) => Number(b === 'light') - Number(a === 'light'));
+  const modes = names.map((name) => ({ name, tokens: tokensOf(name) }));
+  const groups = tokenGroups(modes);
   return (
-    <Box component="section" id="tokens" sx={{ mb: 6 }}>
+    <Box component="section" id="tokens">
       <Typography variant="h5" component="h2" gutterBottom>Tokens</Typography>
-      <TokenGroup title={`Colors (${colors.length})`}>
-        {colors.map(([path, value]) => (
-          <Stack key={path} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Box sx={{ width: 40, height: 40, flexShrink: 0, border: 1, borderColor: 'divider', bgcolor: tokenCss(value) }} />
-            <Stack>{label(shortName(path, path.startsWith('semantic') ? 'semantic.semanticColor.' : 'component.'))}{label(tokenCss(value) ?? '')}</Stack>
-          </Stack>
-        ))}
-      </TokenGroup>
-      <TokenGroup title="Typography">
-        {pick('semantic.typography.').filter(([, value]) => typographyCss(value)).map(([path, value]) => (
-          <Stack key={path}>
-            <Box sx={typographyCss(value)}>{shortName(path, 'semantic.typography.')} ตัวอย่าง</Box>
-            {label(Object.values(typographyCss(value) ?? {}).join(' · '))}
-          </Stack>
-        ))}
-      </TokenGroup>
-      <TokenGroup title="Spacing, radius and action sizes">
-        {pick('semantic.spacing.', 'semantic.radius.', 'semantic.actionSpace.').map(([path, value]) => (
-          <Stack key={path} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Box sx={path.includes('radius')
-              ? { width: 48, height: 48, bgcolor: 'primary.main', borderRadius: tokenCss(value) }
-              : { width: tokenCss(value), height: 12, bgcolor: 'primary.main' }} />
-            {label(`${shortName(path, 'semantic.')} ${tokenCss(value) ?? ''}`)}
-          </Stack>
-        ))}
-      </TokenGroup>
-      <TokenGroup title="Elevation">
-        {pick('semantic.elevation.').map(([path, value]) => (
-          <Box key={path} sx={{ p: 3, bgcolor: 'background.paper', boxShadow: tokenCss(value) }}>{label(shortName(path, 'semantic.'))}</Box>
-        ))}
-      </TokenGroup>
+      {groups.map((group) => (
+        <Box key={group.title} component="section" sx={{ mb: 4, overflowX: 'auto' }}>
+          <Typography variant="h6" component="h3" gutterBottom>{`${group.title} (${group.rows.length})`}</Typography>
+          <Box component="table" sx={{ borderCollapse: 'collapse', '& td, & th': { borderBottom: 1, borderColor: 'divider', p: 1, textAlign: 'left', verticalAlign: 'middle' } }}>
+            <thead><tr><th>Token</th>{modes.map((mode) => <th key={mode.name}>{capitalize(mode.name)}</th>)}</tr></thead>
+            <tbody>
+              {group.rows.map((row) => (
+                <tr key={row.path}>
+                  <th scope="row"><Typography variant="caption" sx={{ wordBreak: 'break-all' }}>{row.name}</Typography></th>
+                  {row.values.map((value, index) => (
+                    <td key={modes[index]?.name}>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                        <TokenPreview kind={group.kind} name={row.name} value={value} />
+                        <Typography variant="caption">{tokenText(group.kind, value)}</Typography>
+                      </Stack>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </Box>
+        </Box>
+      ))}
     </Box>
   );
 }
+
+function Note({ children }: { children: ReactNode }) {
+  return <Box sx={{ mb: 2, p: 2, border: 1, borderColor: 'divider', borderRadius: 1 }}>{children}</Box>;
+}
+
+// Native differences that a Web rendering cannot show, from docs/components/native-*.md.
+function NativeNote() {
+  return (
+    <Note>
+      <Typography sx={{ fontWeight: 500 }}>Where Native differs</Typography>
+      <Box component="ul" sx={{ my: 0 }}>
+        <li>This page renders Web only. Native uses the same recipes with React Native components.</li>
+        <li>Hover shows on Native only with a mouse or trackpad. Touch screens have no hover.</li>
+        <li>Web shows the focused column for keyboard focus (focusVisible). Native has a separate focused state, and the BBL Button recipe does not style it yet, so Native Buttons show no focus style.</li>
+        <li>The Native Switch keeps the platform's own track and thumb shape.</li>
+        <li>Native text follows the phone's font size setting.</li>
+      </Box>
+    </Note>
+  );
+}
+
+const subscribe = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
+const currentHash = () => window.location.hash.slice(1);
 
 function Page() {
   const { mode, setMode } = useDesignSystem();
+  const hash = useSyncExternalStore(subscribe, currentHash);
+  const page = hash === '' || hash === 'tokens' ? 'tokens' : 'components';
+  // A section link opens the Components page first, so scroll once its section exists.
+  useEffect(() => { if (page === 'components') document.getElementById(hash)?.scrollIntoView(); }, [page, hash]);
+  const version = import.meta.env.VITE_CATALOG_VERSION;
+  const designVersion = import.meta.env.VITE_DESIGN_VERSION;
+
   return (
     <Box sx={{ p: 3 }}>
       <CssBaseline />
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2, flexWrap: 'wrap' }}>
-        <Typography variant="h4" component="h1">BBL design system and Figma</Typography>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1, flexWrap: 'wrap' }}>
+        <Typography variant="h4" component="h1">BBL Design Catalog</Typography>
         <ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, next: DesignSystemMode | null) => next && setMode(next)}>
           <ToggleButton value="light">Light</ToggleButton>
           <ToggleButton value="dark">Dark</ToggleButton>
         </ToggleButtonGroup>
       </Stack>
-      <Typography sx={{ mb: mode === 'dark' ? 1 : 3 }}>
-        Each component row shows the Figma variant beside what the SDK renders on Web. {images.size} Figma images are loaded.
+      <Typography color="text.secondary" sx={{ mb: 2 }}>
+        {version ? `${version} · Design Version ${designVersion ?? '?'}` : `Local build with ${figmaImages?.size ?? 0} Figma images`}
       </Typography>
-      {mode === 'dark' && (
-        <Typography sx={{ mb: 3, fontWeight: 500 }}>
-          The Figma images always show Light mode, because the Figma API renders the file's default mode. Compare Dark colors with the token list.
+      <Note>
+        <Typography>
+          The catalog does not include the BBL Sans font files, so it uses a fallback font unless BBL Sans is installed on your computer. Text width and letter shapes can differ from Figma.
         </Typography>
-      )}
+      </Note>
       <Stack direction="row" spacing={2} component="nav" sx={{ mb: 4, flexWrap: 'wrap' }}>
-        {['tokens', ...sections.map((section) => section.name)].map((name) => <a key={name} href={`#${name}`}>{name}</a>)}
+        <a href="#tokens">Tokens</a>
+        <a href="#components">Components</a>
+        {page === 'components' && sections.map((section) => <a key={section.name} href={`#${section.name}`}>{section.name}</a>)}
       </Stack>
-      <Tokens />
-      {sections.map((section) => <ComponentSection key={section.name} section={section} />)}
+      {page === 'tokens' ? <Tokens /> : (
+        <Box id="components">
+          <Typography sx={{ mb: 2 }}>
+            Each row is a Figma variant and each column a state, rendered by the Web SDK. A cell the SDK cannot render says why.
+          </Typography>
+          {figmaImages && mode === 'dark' && (
+            <Typography sx={{ mb: 2, fontWeight: 500 }}>
+              The Figma images always show Light mode, because the Figma API renders the file's default mode. Compare Dark colors with the Tokens.
+            </Typography>
+          )}
+          <NativeNote />
+          {sections.map((section) => <ComponentSection key={section.name} section={section} />)}
+        </Box>
+      )}
     </Box>
   );
 }
