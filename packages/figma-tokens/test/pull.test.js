@@ -23,15 +23,18 @@ function repoFromRecording(t) {
   cpSync(join(CONFIGS, "design-system.bbl.base.json"), join(root, "configs/design-system.bbl.base.json"));
   // Component sets are too large to record here; their files are still built, as an empty snapshot.
   writeFileSync(join(pkg, "figma-components.json"), "{}");
+  writeFileSync(join(pkg, "design-version.json"), '{ "designVersion": 4 }\n');
   writeFileSync(join(root, ".gitignore"), "node_modules\npackages/figma-tokens/figma/\npackages/figma-tokens/dist/\n");
   saveFigma(pkg, RECORDED);
   const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
   git("init", "-q");
-  pull(pkg);
+  for (const script of ["figma-to-dtcg.mjs", "build.mjs", "build-config.mjs"]) execFileSync(process.execPath, [`scripts/${script}`], { cwd: pkg, stdio: "ignore" });
   git("add", ".");
   git("-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-qm", "main");
   return { pkg, git };
 }
+
+const designVersion = (pkg) => JSON.parse(readFileSync(join(pkg, "design-version.json"), "utf8")).designVersion;
 
 const saveFigma = (pkg, variables) => writeFileSync(join(pkg, "figma/variables.json"), JSON.stringify(variables));
 
@@ -51,7 +54,7 @@ test("the same Figma values change nothing", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.githubOutput, "changed=false\n");
   assert.match(result.stdout, /No change from Figma/);
-  assert.equal(git("status", "--porcelain"), "");
+  assert.equal(git("status", "--porcelain"), "", "the Design Version stays as it is");
 });
 
 test("a changed Figma value is reported with the files it changes", (t) => {
@@ -61,7 +64,7 @@ test("a changed Figma value is reported with the files it changes", (t) => {
   saveFigma(pkg, variables);
   const result = pull(pkg);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.githubOutput, "changed=true\n");
+  assert.equal(result.githubOutput, "changed=true\ndesign-version=5\n");
   assert.match(result.stdout, /packages\/figma-tokens\/dtcg\/bblPrimative\.json/);
   assert.match(git("status", "--porcelain"), /bblPrimative\.json/);
 });
@@ -75,4 +78,32 @@ test("values Figma only returned in another order are not a change", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.githubOutput, "changed=false\n");
   assert.match(git("status", "--porcelain"), /semanticColor\.Light\.json/, "the files are reordered on disk");
+});
+
+test("a Figma change sets the Design Version to main's plus one, however many times it is pulled", (t) => {
+  const { pkg } = repoFromRecording(t);
+  const variables = structuredClone(RECORDED);
+  variables.meta.variables["VariableID:4053:1683"].valuesByMode["4053:21"] = { r: 0.1, g: 0, b: 0, a: 1 };
+  saveFigma(pkg, variables);
+  assert.equal(pull(pkg).githubOutput, "changed=true\ndesign-version=5\n");
+  assert.equal(designVersion(pkg), 5);
+
+  variables.meta.variables["VariableID:4053:1683"].valuesByMode["4053:21"] = { r: 0.2, g: 0, b: 0, a: 1 };
+  saveFigma(pkg, variables);
+  const again = pull(pkg);
+  assert.equal(again.status, 0, again.stderr);
+  assert.equal(again.githubOutput, "changed=true\ndesign-version=5\n");
+  assert.equal(designVersion(pkg), 5);
+});
+
+test("a Design Version that is not a whole number stops the pull", (t) => {
+  const { pkg, git } = repoFromRecording(t);
+  writeFileSync(join(pkg, "design-version.json"), '{ "designVersion": "4" }\n');
+  git("-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-qam", "broken counter");
+  const variables = structuredClone(RECORDED);
+  variables.meta.variables["VariableID:4053:1683"].valuesByMode["4053:21"] = { r: 0.1, g: 0, b: 0, a: 1 };
+  saveFigma(pkg, variables);
+  const result = pull(pkg);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /design-version\.json must hold a whole number, not "4"/);
 });

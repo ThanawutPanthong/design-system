@@ -55,9 +55,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           VALID: ${{ steps.report.outputs.valid }}
+          DESIGN_VERSION: ${{ steps.pull.outputs.design-version }}
         run: |
           {
             echo "Design values pulled from Figma by $RUN_URL. A designer reviews the values and a developer reviews the diff and the checks."
+            echo
+            echo "Merging this pull request makes it Design Version $DESIGN_VERSION."
             echo
             if [ "$VALID" = true ]; then echo "## Changes from main"; else echo "## Validation failed"; fi
             echo
@@ -66,8 +69,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
-          git add packages/figma-tokens/dtcg packages/figma-tokens/snapshot configs/design-system.bbl.json
-          git commit -m "Pull design values from Figma"
+          git add packages/figma-tokens/dtcg packages/figma-tokens/snapshot packages/figma-tokens/design-version.json configs/design-system.bbl.json
+          git commit -m "Pull Design Version $DESIGN_VERSION from Figma"
           git push --force origin "$BRANCH"
           pr=$(gh pr list --head "$BRANCH" --base main --state open --json number,isDraft --jq '.[0] // empty | "\(.number) \(.isDraft)"')
           number=${pr% *}
