@@ -30,6 +30,7 @@ pnpm test
 - ไม่มีอะไรเปลี่ยน: จบแบบผ่าน ไม่สร้าง branch หรือ PR
 - มีการเปลี่ยน: commit ลง branch `figma/pull` แล้วเปิด PR "Design values from Figma" หรืออัปเดต PR เดิมถ้ายังเปิดอยู่ branch นี้สร้างใหม่จาก main ทุกครั้ง อย่า push งานมือเข้าไป เพราะจะถูกทับ
 - body ของ PR บอกว่าเปลี่ยนอะไรจาก main ถ้าค่าใหม่ validate ไม่ผ่าน PR จะเป็น draft และ body เป็นรายงานว่าผิดตรงไหน (code, path, ข้อความ) ให้ designer แก้ใน Figma แล้วกดดึงใหม่ รอบที่ผ่านจะเอา PR ออกจาก draft เอง ถ้าแปลงค่าไม่ได้เลย เช่นลบ variable ที่สีของปุ่มต้องใช้ run จะแดงโดยไม่มี PR ให้ดู error ใน log ของ run
+- Design Version: `design-version.json` เก็บเลข Design Version ปัจจุบัน เริ่มที่ 0 คือยังไม่มี PR จาก Figma ถูก merge PR จาก Figma ตั้งเลขเป็นของ main + 1 และเขียนเลขนี้ใน body กดดึงซ้ำกี่รอบก็ได้เลขเดิม พอ merge เลขจึงเพิ่มทีละ 1 PR แรกจึงเป็น Design Version 1 งาน code อย่างเดียวไม่แตะไฟล์นี้ อย่าแก้เลขด้วยมือ
 - PR ที่ workflow เปิดจะยังไม่รัน CI จนกว่าคนที่มีสิทธิ์เขียน repo จะกด **Approve workflows to run** ในกล่อง merge
 
 ครั้งแรกเจ้าของ repo ต้องเพิ่ม secret `FIGMA_TOKEN` และเปิด Settings > Actions > General > **Allow GitHub Actions to create and approve pull requests**
@@ -71,7 +72,7 @@ light.semanticColor.surface.action.actionPrimary; // "#0064ff"
 |---|---|
 | `scripts/fetch-figma.mjs` | ดึง variables, text/effect style และ component จาก Figma API |
 | `scripts/check-figma-token.mjs` | เช็กว่า `FIGMA_TOKEN` ยังใช้ได้ ถ้าไม่ได้บอกวิธีต่ออายุ |
-| `scripts/pull.mjs` | แปลงและ build แล้วบอกว่าไฟล์ที่ commit ไว้เปลี่ยนไหม |
+| `scripts/pull.mjs` | แปลงและ build แล้วบอกว่าไฟล์ที่ commit ไว้เปลี่ยนไหม ถ้าเปลี่ยนจะตั้ง Design Version ถัดไป |
 | `scripts/figma-to-dtcg.mjs` | แปลงเป็นไฟล์ DTCG แยกตาม collection และ mode, typography จาก variables ของ `_typeScale`, elevation จาก effect style (เมื่อ publish แล้ว) |
 | `scripts/components.mjs` | ย่อ component แต่ละ variant ให้เหลือค่าที่เทียบกับรีซิพีได้ |
 | `figma-components.json` | รายชื่อ component ของ Figma และการจับคู่กับรีซิพีของ SDK |

@@ -22,29 +22,27 @@ function repoFromRecording(t) {
   symlinkSync(join(PACKAGE, 'node_modules'), join(pkg, 'node_modules'));
   cpSync(join(ROOT, 'configs/design-system.bbl.base.json'), join(root, 'configs/design-system.bbl.base.json'));
   writeFileSync(join(pkg, 'figma-components.json'), '{}');
+  writeFileSync(join(pkg, 'design-version.json'), '{ "designVersion": 4 }\n');
   writeFileSync(join(root, '.gitignore'), 'node_modules\npackages/figma-tokens/figma/\npackages/figma-tokens/dist/\n');
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
   git('init', '-q');
-  pull(root, RECORDED, process.env);
+  writeFileSync(join(pkg, 'figma/variables.json'), JSON.stringify(RECORDED));
+  for (const script of ['figma-to-dtcg.mjs', 'build.mjs', 'build-config.mjs']) execFileSync(process.execPath, [`scripts/${script}`], { cwd: pkg, stdio: 'ignore' });
   git('add', '.');
   git('-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'main');
   writeFileSync(join(root, 'main.json'), git('show', 'HEAD:configs/design-system.bbl.json'));
   return root;
 }
 
-function pull(root, variables, env) {
-  const pkg = join(root, 'packages/figma-tokens');
-  writeFileSync(join(pkg, 'figma/variables.json'), JSON.stringify(variables));
-  const result = spawnSync(process.execPath, ['scripts/pull.mjs'], { cwd: pkg, encoding: 'utf8', env });
-  assert.equal(result.status, 0, result.stderr);
-}
-
 // Runs the steps the Figma pull workflow runs after the fetch, and returns their GitHub outputs.
 function pullFigma(root, variables) {
+  const pkg = join(root, 'packages/figma-tokens');
+  writeFileSync(join(pkg, 'figma/variables.json'), JSON.stringify(variables));
   const output = join(root, 'github-output');
   writeFileSync(output, '');
   const env = { ...process.env, GITHUB_OUTPUT: output };
-  pull(root, variables, env);
+  const pull = spawnSync(process.execPath, ['scripts/pull.mjs'], { cwd: pkg, encoding: 'utf8', env });
+  assert.equal(pull.status, 0, pull.stderr);
   const report = spawnSync(process.execPath, [join(ROOT, 'scripts/report-design-changes.ts'), join(root, 'main.json'), join(root, 'configs/design-system.bbl.json')], { encoding: 'utf8', env });
   const outputs = readFileSync(output, 'utf8');
   rmSync(output);
@@ -63,7 +61,7 @@ function withoutVariable(name) {
 test('a Figma variable the base configuration needs gives a changed and invalid outcome with the diagnostics', (t) => {
   const root = repoFromRecording(t);
   const { report, outputs } = pullFigma(root, withoutVariable('content/action/onActionPrimary'));
-  assert.equal(outputs, 'changed=true\nvalid=false\n');
+  assert.equal(outputs, 'changed=true\ndesign-version=5\nvalid=false\n');
   assert.equal(report.status, 0, report.stderr);
   assert.match(report.stdout, /^The values from Figma do not pass validation\. Fix them in Figma and pull again\.\n/);
   assert.match(report.stdout, /\n- `TOKEN_REFERENCE_NOT_FOUND` at `\/tokens\/semantic\/color\/inverse\/\$value`: `Reference \{semantic\.semanticColor\.content\.action\.onActionPrimary\} must name an existing token\.` \(base, dark, dark\/android/);
@@ -75,7 +73,7 @@ test('a valid Figma change gives a changed and valid outcome with the change lis
   const variables = structuredClone(RECORDED);
   variables.meta.variables['VariableID:4053:1684'].valuesByMode['4053:21'] = { r: 0.9, g: 0.9, b: 0.9, a: 1 };
   const { report, outputs } = pullFigma(root, variables);
-  assert.equal(outputs, 'changed=true\nvalid=true\n');
+  assert.equal(outputs, 'changed=true\ndesign-version=5\nvalid=true\n');
   assert.equal(report.status, 0, report.stderr);
   assert.match(report.stdout, /^### Tokens\n/);
 });
