@@ -1,0 +1,62 @@
+name: Pull from Figma
+
+# A person starts each pull (ADR 0017): no schedule and no webhook.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Two pulls at once would race on the same branch.
+concurrency:
+  group: figma-pull
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    env:
+      NX_DAEMON: 'false'
+      BRANCH: figma/pull
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Check FIGMA_TOKEN
+        run: node packages/figma-tokens/scripts/check-figma-token.mjs
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch from Figma
+        run: pnpm --filter @ds/tokens fetch:figma --skip-images
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+      - name: Convert, build and compare with main
+        id: pull
+        run: pnpm --filter @ds/tokens pull
+      # The branch is rebuilt from main on every pull, so commits pushed to it by hand are replaced.
+      # A pull request opened or updated with GITHUB_TOKEN starts its CI only after someone with write access selects
+      # "Approve workflows to run" in the merge box.
+      - name: Open or update the Figma pull request
+        if: steps.pull.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add packages/figma-tokens/dtcg packages/figma-tokens/snapshot configs/design-system.bbl.json
+          git commit -m "Pull design values from Figma"
+          git push --force origin "$BRANCH"
+          body="Design values pulled from Figma by $RUN_URL. A designer reviews the values and a developer reviews the diff and the checks."
+          number=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body "$body"
+          else
+            gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body "$body"
+          fi

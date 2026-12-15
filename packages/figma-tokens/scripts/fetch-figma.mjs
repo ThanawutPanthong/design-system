@@ -1,11 +1,12 @@
 // Pull the variables, styles, listed components and their variant images of the Design-System file into figma/.
 // Run: FIGMA_TOKEN=<token> pnpm fetch:figma
+// --skip-images leaves out the variant images, which only the local showcase page uses, and deletes saved ones.
 // Token scopes: file_variables:read, file_content:read, library_content:read.
 
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { API, FILE_KEY } from "./figma-file.mjs";
 
-const FILE_KEY = "HbX8NJjFtlulHkEbhGz1km";
-const API = "https://api.figma.com/v1";
+const SKIP_IMAGES = process.argv.includes("--skip-images");
 // /nodes and /images allow 20 requests a minute, so those requests are spaced out.
 const SLOW = /^\/(files\/[^/]+\/nodes|images\/)/;
 const SLOW_GAP_MS = 3200;
@@ -64,9 +65,10 @@ for (const [name, { id }] of Object.entries(components)) {
 // A PNG of every variant for the showcase page. Large variants can make Figma's render time out, so images come in
 // small batches, and a failed batch is skipped with a warning: the images are only for viewing.
 const IMAGE_BATCH = 20;
+const imageIds = SKIP_IMAGES ? [] : variantIds;
 let missingImages = 0;
-for (let start = 0; start < variantIds.length; start += IMAGE_BATCH) {
-  const ids = variantIds.slice(start, start + IMAGE_BATCH);
+for (let start = 0; start < imageIds.length; start += IMAGE_BATCH) {
+  const ids = imageIds.slice(start, start + IMAGE_BATCH);
   const res = await request(`/images/${FILE_KEY}?format=png&scale=2&ids=${encodeURIComponent(ids.join(","))}`, { signal: AbortSignal.timeout(90_000) })
     .catch((error) => ({ ok: false, status: error.name, text: async () => error.message }));
   if (!res.ok) {
@@ -80,7 +82,7 @@ for (let start = 0; start < variantIds.length; start += IMAGE_BATCH) {
     if (!image?.ok) { missingImages++; return; }
     files[`images/${id.replace(":", "-")}.png`] = Buffer.from(await image.arrayBuffer());
   }));
-  console.log(`Images ${start + ids.length}/${variantIds.length}`);
+  console.log(`Images ${start + ids.length}/${imageIds.length}`);
 }
 if (missingImages > 0) console.warn(`WARN ${missingImages} variant images are missing. Run again later to fill them in.`);
 

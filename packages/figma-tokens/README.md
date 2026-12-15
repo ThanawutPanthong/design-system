@@ -21,6 +21,18 @@ pnpm test
 
 ถ้าแค่ build จาก `dtcg/` ที่มีอยู่แล้ว ไม่ต้องใช้ token: `pnpm build && pnpm test`
 
+`pnpm pull` ทำ `pnpm tokens` กับ `pnpm build` ให้ แล้วบอกว่าไฟล์ที่ commit ไว้เปลี่ยนจาก commit ปัจจุบันไหม ค่าที่ Figma แค่ส่งมาสลับลำดับไม่นับว่าเปลี่ยน `pnpm fetch:figma --skip-images` ไม่โหลดรูป (และลบรูปที่มีอยู่) เหมาะกับตอนที่ไม่ได้ใช้หน้า showcase
+
+## ดึงจาก Figma ด้วยปุ่มบน GitHub
+
+เมื่อ designer บอกว่างานใน Figma เสร็จแล้ว ให้ developer เปิด Actions > **Pull from Figma** > Run workflow workflow จะเช็ก `FIGMA_TOKEN` ก่อน (ถ้าหมดอายุจะบอกวิธีต่ออายุ) แล้วรัน `fetch:figma --skip-images` กับ `pull`
+
+- ไม่มีอะไรเปลี่ยน: จบแบบผ่าน ไม่สร้าง branch หรือ PR
+- มีการเปลี่ยน: commit ลง branch `figma/pull` แล้วเปิด PR "Design values from Figma" หรืออัปเดต PR เดิมถ้ายังเปิดอยู่ branch นี้สร้างใหม่จาก main ทุกครั้ง อย่า push งานมือเข้าไป เพราะจะถูกทับ
+- PR ที่ workflow เปิดจะยังไม่รัน CI จนกว่าคนที่มีสิทธิ์เขียน repo จะกด **Approve workflows to run** ในกล่อง merge
+
+ครั้งแรกเจ้าของ repo ต้องเพิ่ม secret `FIGMA_TOKEN` และเปิด Settings > Actions > General > **Allow GitHub Actions to create and approve pull requests**
+
 ## หน้าเทียบกับ Figma
 
 รัน `pnpm dev:figma` ที่ root ของ repo จะ compile config BBL แล้วเปิดแอป `apps/figma-showcase` หน้านี้แสดง token ทั้งหมด และทุก variant ของ component ใน `figma-components.json` โดยวางรูปจาก Figma คู่กับสิ่งที่ SDK วาดบน Web ช่องที่ SDK ยังไม่มีจะบอกเหตุผล
@@ -57,6 +69,8 @@ light.semanticColor.surface.action.actionPrimary; // "#0064ff"
 | Path | คืออะไร |
 |---|---|
 | `scripts/fetch-figma.mjs` | ดึง variables, text/effect style และ component จาก Figma API |
+| `scripts/check-figma-token.mjs` | เช็กว่า `FIGMA_TOKEN` ยังใช้ได้ ถ้าไม่ได้บอกวิธีต่ออายุ |
+| `scripts/pull.mjs` | แปลงและ build แล้วบอกว่าไฟล์ที่ commit ไว้เปลี่ยนไหม |
 | `scripts/figma-to-dtcg.mjs` | แปลงเป็นไฟล์ DTCG แยกตาม collection และ mode, typography จาก variables ของ `_typeScale`, elevation จาก effect style (เมื่อ publish แล้ว) |
 | `scripts/components.mjs` | ย่อ component แต่ละ variant ให้เหลือค่าที่เทียบกับรีซิพีได้ |
 | `figma-components.json` | รายชื่อ component ของ Figma และการจับคู่กับรีซิพีของ SDK |
