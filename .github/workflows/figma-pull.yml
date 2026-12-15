@@ -47,16 +47,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          git show HEAD:configs/design-system.bbl.json > "$RUNNER_TEMP/main.json"
+          {
+            echo "Design values pulled from Figma by $RUN_URL. A designer reviews the values and a developer reviews the diff and the checks."
+            echo
+            echo "## Changes from main"
+            echo
+            node scripts/report-design-changes.ts "$RUNNER_TEMP/main.json" configs/design-system.bbl.json
+          } > "$RUNNER_TEMP/body.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
           git add packages/figma-tokens/dtcg packages/figma-tokens/snapshot configs/design-system.bbl.json
           git commit -m "Pull design values from Figma"
           git push --force origin "$BRANCH"
-          body="Design values pulled from Figma by $RUN_URL. A designer reviews the values and a developer reviews the diff and the checks."
           number=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
           if [ -n "$number" ]; then
-            gh pr edit "$number" --body "$body"
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
           else
-            gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body "$body"
+            gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body-file "$RUNNER_TEMP/body.md"
           fi
