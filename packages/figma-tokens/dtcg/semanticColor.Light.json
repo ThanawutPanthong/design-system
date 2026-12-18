@@ -8,7 +8,7 @@
         },
         "generallDefaultInverse": {
           "$type": "color",
-          "$value": "#17171a"
+          "$value": "{bblPrimative.color.corporate.grey.120}"
         },
         "generalRised": {
           "$type": "color",
@@ -16,7 +16,7 @@
         },
         "generalRisedInverse": {
           "$type": "color",
-          "$value": "#28282d"
+          "$value": "{bblPrimative.color.corporate.grey.110}"
         },
         "generalBrandDefault": {
           "$type": "color",
@@ -306,7 +306,7 @@
       "selection": {
         "selectionPrimaryChecked": {
           "$type": "color",
-          "$value": "#0064ff"
+          "$value": "{bblPrimative.color.corporate.blue.80}"
         },
         "selectionPrimaryUnchecked": {
           "$type": "color",
@@ -314,7 +314,7 @@
         },
         "selectionSecondaryChecked": {
           "$type": "color",
-          "$value": "#0064ff"
+          "$value": "{bblPrimative.color.corporate.blue.80}"
         },
         "selectionSecondaryUnchecked": {
           "$type": "color",
