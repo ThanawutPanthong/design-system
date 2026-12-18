@@ -38,7 +38,14 @@ If a job before publishing fails, nothing is published; fix the cause and run th
 
 If the version is published but still has no tag, for example because GitHub refused the tag or `publish` failed after the upload, tag the commit of that run by hand: `git tag v1.5.0-rc.1 <commit> && git push origin v1.5.0-rc.1`.
 
-`notes` runs only after `tag` and `catalog` pass. If one of them cannot pass because its result already exists, create the GitHub Release by hand on the released commit (add `--prerelease` for a candidate):
+In that last case `catalog` never runs either. From an up-to-date `main`, deploy the catalog that the run built before publishing:
+
+```sh
+gh run download <run-id> --name design-catalog --dir /tmp/catalog
+node scripts/publish-pages.mjs deploy v/<version> /tmp/catalog
+```
+
+`notes` runs only after `tag` and `catalog` pass. If one of them cannot pass, create the GitHub Release by hand on the released commit (add `--prerelease` for a candidate):
 
 ```sh
 node scripts/release-notes.ts <version> https://thanawutpanthong.github.io/design-system/v/<version>/ > /tmp/notes.md

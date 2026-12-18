@@ -18,14 +18,15 @@ const USAGE = 'Usage: node scripts/publish-pages.mjs deploy (preview/pr-<n> | v/
 
 const [command, sitePath, dir] = process.argv.slice(2);
 assert.ok((command === 'deploy' && dir) || (command === 'remove' && !dir), USAGE);
-const release = sitePath?.startsWith('v/') ? sitePath.slice('v/'.length) : undefined;
-if (release === undefined) assert.match(sitePath ?? '', /^preview\/pr-[1-9][0-9]*$/, `${USAGE}\nThe path must look like preview/pr-12 or v/1.2.0.`);
+// The version when the path is a Release's folder.
+const version = sitePath?.startsWith('v/') ? sitePath.slice('v/'.length) : undefined;
+if (version === undefined) assert.match(sitePath ?? '', /^preview\/pr-[1-9][0-9]*$/, `${USAGE}\nThe path must look like preview/pr-12 or v/1.2.0.`);
 else {
   assert.equal(command, 'deploy', 'A published Release is never removed.');
-  assert.match(release, SEMVER, `${USAGE}\nThe path must look like v/1.2.0.`);
+  assert.match(version, SEMVER, `${USAGE}\nThe path must look like v/1.2.0.`);
 }
 if (command === 'deploy') assert.ok(existsSync(join(dir, 'index.html')) && statSync(dir).isDirectory(), `${dir} is not a built site: it has no index.html.`);
-if (release !== undefined) readRelease(dir, release);
+if (version !== undefined) readRelease(dir, version);
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -43,12 +44,12 @@ function publish() {
   try {
     git('.', 'worktree', 'add', '-q', '--detach', worktree, base);
     const target = join(worktree, sitePath);
-    if (release !== undefined) assert.ok(!existsSync(target), `${sitePath} is already on ${BRANCH}. A published Release never changes.`);
+    if (version !== undefined) assert.ok(!existsSync(target), `${sitePath} is already on ${BRANCH}. A published Release never changes.`);
     rmSync(target, { recursive: true, force: true });
     if (command === 'deploy') cpSync(resolve(dir), target, { recursive: true });
-    if (release !== undefined) {
+    if (version !== undefined) {
       const folder = join(worktree, 'v');
-      writeFileSync(join(worktree, 'index.html'), catalogIndex(readdirSync(folder).map((version) => readRelease(join(folder, version), version))));
+      writeFileSync(join(worktree, 'index.html'), catalogIndex(readdirSync(folder).map((name) => readRelease(join(folder, name), name))));
     }
     // -f: the site is the build output, so the repository's ignore rules do not apply to it.
     git(worktree, 'add', '-A', '-f', '.');

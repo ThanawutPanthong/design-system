@@ -8,7 +8,7 @@ export const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(
 export interface Release {
   version: string;
   designVersion: number;
-  /** The day the catalog was built, as YYYY-MM-DD. */
+  /** The release date, as YYYY-MM-DD. */
   date: string;
 }
 

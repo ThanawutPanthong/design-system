@@ -18,8 +18,6 @@ function writeFiles(dir, files) {
   }
 }
 
-// A bare origin with main and, unless pages is null, a gh-pages branch holding these files, and a clone of it like
-// the workflow's checkout.
 const PAGES = { '.nojekyll': '', 'index.html': 'index', ...release('1.0.0', 1), 'preview/pr-4/index.html': 'pr 4' };
 
 // A Release's catalog as build-catalog.ts writes it, as files under this folder.
@@ -27,6 +25,8 @@ function release(version, designVersion, folder = `v/${version}/`) {
   return { [`${folder}index.html`]: `catalog ${version}`, [`${folder}release.json`]: JSON.stringify({ version, designVersion, date: '2026-12-18' }) };
 }
 
+// A bare origin with main and, unless pages is null, a gh-pages branch holding these files, and a clone of it like
+// the workflow's checkout.
 function repos(t, pages = PAGES) {
   const root = mkdtempSync(join(tmpdir(), 'publish-pages-'));
   t.after(() => rmSync(root, { recursive: true }));
