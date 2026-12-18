@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0-rc.2
 
 - Native: a Button or IconButton focused by a keyboard or remote now shows the recipe's `focusVisible` style. React Native does not report that focus on iOS by default, so this mainly affects Android.
 
