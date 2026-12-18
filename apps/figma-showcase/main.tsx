@@ -1,4 +1,5 @@
-// The BBL Design Catalog: every Token in each Theme mode, and every Figma component variant rendered by the Web SDK.
+// The BBL Design Catalog: every Token in each Theme mode, every Figma component variant rendered by the Web SDK,
+// and in a catalog build what changed since the previous Release.
 // pnpm dev:figma adds a Figma image column; pnpm catalog:build makes the public static site without it.
 // It is a separate app so the Web playground stays a plain consumer of the published package.
 
@@ -15,6 +16,7 @@ import snapshot from '@ds/tokens/snapshot/components.json';
 import mapping from '@ds/tokens/figma-components.json';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import designChanges, { type DesignChangeReport } from './design-changes';
 import { figmaImages } from './figma-images';
 import { buildSections, buttonProps, iconButtonProps, tokenCss, tokenGroups, typographyCss, type Cell, type Section, type TokenGroup } from './showcase';
 
@@ -142,6 +144,25 @@ function Tokens() {
   );
 }
 
+function Changes({ report }: { report: DesignChangeReport }) {
+  return (
+    <Box component="section" id="changes">
+      <Typography variant="h5" component="h2" gutterBottom>Changes since the previous Release</Typography>
+      {'message' in report ? <Typography>{report.message}</Typography> : report.sections.map((section) => (
+        <Box key={section.title} component="section" sx={{ mb: 4 }}>
+          <Typography variant="h6" component="h3" gutterBottom>{section.title}</Typography>
+          <Box component="ul" sx={{ '& code': { wordBreak: 'break-all' } }}>
+            {section.lines.map((line, index) => (
+              // Lines have no id of their own, and the list never changes after the build.
+              <li key={index}>{line.map((part, at) => (typeof part === 'string' ? part : <code key={at}>{part.code}</code>))}</li>
+            ))}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 function Note({ children }: { children: ReactNode }) {
   return <Box sx={{ mb: 2, p: 2, border: 1, borderColor: 'divider', borderRadius: 1 }}>{children}</Box>;
 }
@@ -171,7 +192,8 @@ const currentHash = () => window.location.hash.slice(1);
 function Page() {
   const { mode, setMode } = useDesignSystem();
   const hash = useSyncExternalStore(subscribe, currentHash);
-  const page = hash === '' || hash === 'tokens' ? 'tokens' : 'components';
+  const changes = hash === 'changes' ? designChanges : undefined;
+  const page = changes ? 'changes' : hash === '' || hash === 'tokens' ? 'tokens' : 'components';
   // A section link opens the Components page first, so scroll once its section exists.
   useEffect(() => { if (page === 'components') document.getElementById(hash)?.scrollIntoView(); }, [page, hash]);
   const version = import.meta.env.VITE_CATALOG_VERSION;
@@ -198,9 +220,10 @@ function Page() {
       <Stack direction="row" spacing={2} component="nav" sx={{ mb: 4, flexWrap: 'wrap' }}>
         <a href="#tokens">Tokens</a>
         <a href="#components">Components</a>
+        {designChanges && <a href="#changes">Changes</a>}
         {page === 'components' && sections.map((section) => <a key={section.name} href={`#${section.name}`}>{section.name}</a>)}
       </Stack>
-      {page === 'tokens' ? <Tokens /> : (
+      {changes ? <Changes report={changes} /> : page === 'tokens' ? <Tokens /> : (
         <Box id="components">
           <Typography sx={{ mb: 2 }}>
             Each row is a Figma variant and each column a state, rendered by the Web SDK. A cell the SDK cannot render says why.

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { formatDesignChanges, listDesignChanges } from '../../scripts/design-changes.ts';
+import { describeDesignChanges, formatDesignChanges, listDesignChanges } from '../../scripts/design-changes.ts';
 
 const srgb = (r, g, b) => ({ colorSpace: 'srgb', components: [r / 255, g / 255, b / 255] });
 const px = (value) => ({ value, unit: 'px' });
@@ -127,6 +127,20 @@ test('recipe changes name the component, variant, state or compound, slot and pr
     '- `button` hover · root · backgroundColor: `{semantic.color.actionPrimary}` → `{semantic.color.surface}`',
     '- `button` when size=small + disabled · root · opacity: `0.4` → `0.5`',
   ));
+});
+
+test('the change report keeps names and values apart from the words, for the Design Catalog', () => {
+  const next = config();
+  next.themes.modes.dark.overrides['semantic.color.actionPrimary'] = { $value: srgb(0, 68, 187) };
+  next.components.button.base.root.paddingInline = px(20);
+  assert.deepEqual(describeDesignChanges(listDesignChanges(config(), next)), {
+    sections: [
+      { title: 'Tokens', lines: [[{ code: 'semantic.color.actionPrimary' }, ' (dark): ', { code: '#0055dd' }, ' → ', { code: '#0044bb' }]] },
+      { title: 'Component recipes', lines: [[{ code: 'button' }, ' root · paddingInline: ', { code: '16px' }, ' → ', { code: '20px' }]] },
+    ],
+  });
+  assert.deepEqual(describeDesignChanges(listDesignChanges(undefined, config())), { message: 'First Release: there is no earlier configuration to compare.' });
+  assert.deepEqual(describeDesignChanges(listDesignChanges(config(), config())), { message: 'No Token or Component recipe changes.' });
 });
 
 test('a compound variant with one condition is told apart from the variant', () => {

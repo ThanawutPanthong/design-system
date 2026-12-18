@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { readFile, readdir, mkdtemp, rm, stat } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -38,10 +38,33 @@ function serve(directory) {
   });
 }
 
+const build = (release, config, ...options) => run(process.execPath, ['scripts/build-catalog.ts', '--config', config,
+  '--release', release, '--design-version', '3', '--out', join(root, 'v', release), ...options], { cwd: repository });
+
+// Two made-up Releases from the BBL configuration with pinned values, so a Figma pull cannot change the expected list:
+// the previous one had a darker Dark actionPrimary and less Button padding.
+async function changedConfigs() {
+  const bbl = await readFile(join(repository, 'configs/design-system.bbl.json'), 'utf8');
+  const write = async (name, color, padding) => {
+    const config = JSON.parse(bbl);
+    config.themes.modes.dark.overrides['semantic.semanticColor.surface.action.actionPrimary'].$value.components = color;
+    config.components.button.base.root.paddingInline = padding;
+    const file = join(root, `${name}.json`);
+    await writeFile(file, JSON.stringify(config));
+    return file;
+  };
+  return {
+    previous: await write('previous', [0, 0.3333, 0.8667], '{semantic.spacing.general.space3}'),
+    next: await write('next', [0.2078, 0.4941, 0.9725], '{semantic.spacing.general.space4}'),
+  };
+}
+
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'catalog-'));
-  await run(process.execPath, ['scripts/build-catalog.ts', '--config', 'configs/design-system.bbl.json',
-    '--release', '0.0.0-test', '--design-version', '3', '--out', join(root, 'v/0.0.0-test')], { cwd: repository });
+  const { previous, next } = await changedConfigs();
+  await build('0.0.1-test', next, '--previous', previous);
+  // Last, so packages/web/generated keeps the BBL theme.
+  await build('0.0.0-test', 'configs/design-system.bbl.json');
   server = serve(root).listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   url = `http://127.0.0.1:${server.address().port}/v/0.0.0-test/`;
@@ -94,4 +117,36 @@ test('the catalog opens under a sub-path and shows Tokens, Button states and the
   } finally {
     await page.close();
   }
+});
+
+async function changeLines(release) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(new URL(`../${release}/#changes`, url).href);
+    const section = page.locator('#changes');
+    await section.getByRole('heading', { name: 'Changes since the previous Release' }).waitFor();
+    return { text: await section.innerText(), items: await section.getByRole('listitem').allInnerTexts(), code: await section.locator('li code').allInnerTexts() };
+  } finally {
+    await page.close();
+  }
+}
+
+test('without a previous configuration the change page says it is the first Release', async () => {
+  const { text, items } = await changeLines('0.0.0-test');
+  assert.match(text, /First Release: there is no earlier configuration to compare\./);
+  assert.deepEqual(items, []);
+});
+
+test('with a previous configuration the change page lists the Token and recipe changes', async () => {
+  const { text, items, code } = await changeLines('0.0.1-test');
+  assert.match(text, /Tokens[\s\S]*Component recipes/);
+  assert.deepEqual(items, [
+    'semantic.semanticColor.surface.action.actionPrimary (dark): #0055dd → #357ef8',
+    'button root · paddingInline: {semantic.spacing.general.space3} → {semantic.spacing.general.space4}',
+  ]);
+  // Names and values from Figma show as code, as in the Figma pull request body.
+  assert.deepEqual(code, [
+    'semantic.semanticColor.surface.action.actionPrimary', '#0055dd', '#357ef8',
+    'button', '{semantic.spacing.general.space3}', '{semantic.spacing.general.space4}',
+  ]);
 });
