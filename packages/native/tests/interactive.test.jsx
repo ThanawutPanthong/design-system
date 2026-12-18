@@ -43,6 +43,16 @@ test('IconButton gives its recipe the appearance and intent, so a design can sty
   for (const variants of asked) expect(variants).toEqual({ appearance: 'outline', size: 'small', intent: 'neutral' });
 });
 
+test('a focused IconButton shows the focus style of the Button recipe', async () => {
+  await render(<IconButton accessibilityLabel="Add item" icon={<Text>+</Text>} />, { wrapper: LightTheme });
+  const button = () => screen.getByRole('button', { name: 'Add item' });
+  const outline = () => StyleSheet.flatten(button().props.style).outlineWidth;
+  await fireEvent(button(), 'focus', {});
+  expect(outline()).toBe(2);
+  await fireEvent(button(), 'blur', {});
+  expect(outline()).toBeUndefined();
+});
+
 test('Switch preserves controlled value and native callbacks, colors and overrides', async () => {
   const valueChanged = jest.fn();
   const changed = jest.fn();

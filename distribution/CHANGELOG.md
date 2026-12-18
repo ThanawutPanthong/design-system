@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Native: a Button or IconButton focused by a keyboard or remote now shows the recipe's `focusVisible` style. React Native does not report that focus on iOS by default, so this mainly affects Android.
+
 ## 1.5.0-rc.1
 
 - The package is now `@thanawutpanthong/design-system`, published to GitHub Packages under a proprietary license, and bundles the BBL design. Replace `@company/design-system` imports and add the `.npmrc` from the README.

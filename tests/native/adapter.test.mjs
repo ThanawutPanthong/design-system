@@ -55,17 +55,36 @@ test('diagnoses unsupported units, spaces, states and category violations and us
   root.minWidth = { value: { value: 2, unit: 'rem' }, fallback: { value: 32, unit: 'px' }, required: true };
   root.fontSize = { value: 16, unit: 'px' };
   root.backgroundColor = { colorSpace: 'display-p3', components: [0, 1, 0] };
+  input.components.button.states.selected = { root: { opacity: 1 } };
+  input.components.button.stateOrder.push('selected');
   const result = compileDesignSystem(JSON.stringify(input), options);
   const theme = selectNativeTheme(preset(result, 'android'));
   assert.equal(getNativeSlot(resolveNativeRecipe(theme.recipes.button), 'root', 'view').style.minWidth, 32);
   assert.ok(result.diagnostics.some(({ code, property }) => code === 'FALLBACK_APPLIED' && property === 'minWidth'));
   assert.ok(result.diagnostics.some(({ code, property }) => code === 'UNSUPPORTED_PROPERTY' && property === 'fontSize'));
-  assert.ok(result.diagnostics.some(({ code, state }) => code === 'UNSUPPORTED_COMPONENT_STATE' && state === 'focusVisible'));
+  assert.ok(result.diagnostics.some(({ code, state }) => code === 'UNSUPPORTED_COMPONENT_STATE' && state === 'selected'));
   root.minWidth.required = true;
   delete root.minWidth.fallback;
   const rejected = compileDesignSystem(JSON.stringify(input), options);
   assert.equal(rejected.ok, false);
   assert.ok(rejected.diagnostics.some(({ code, property }) => code === 'REQUIRED_PROPERTY_UNSUPPORTED' && property === 'minWidth'));
+});
+
+test('lowers the BBL focus style of Button, which an IconButton shows through its empty root', () => {
+  const bbl = readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8');
+  const result = compileDesignSystem(bbl, options);
+  for (const platform of ['ios', 'android']) {
+    const { recipes } = selectNativeTheme(preset(result, platform), 'light');
+    const root = (name, states) => getNativeSlot(resolveNativeRecipe(recipes[name], { states }), 'root', 'view').style;
+    const rest = root('button', {});
+    const focused = root('button', { focusVisible: true });
+    assert.equal(rest.outlineWidth, undefined, platform);
+    assert.equal(focused.outlineWidth, 2, platform);
+    assert.notEqual(focused.backgroundColor, rest.backgroundColor, platform);
+    for (const property of ['outlineWidth', 'outlineColor', 'backgroundColor']) {
+      assert.equal(root('iconButton', { focusVisible: true })[property], undefined, `${platform} ${property}`);
+    }
+  }
 });
 
 test('conditional shadow capabilities use New Architecture and minimum Android API', () => {
