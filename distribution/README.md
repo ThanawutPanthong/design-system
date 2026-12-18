@@ -9,7 +9,7 @@ The package is on GitHub Packages. Its license is proprietary and for internal u
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-GitHub Packages asks for a token even for a public package: set `NODE_AUTH_TOKEN` to a GitHub personal access token (classic) with `read:packages`. Keep the token in your shell or CI secrets, never in a file you commit. Then install a release, for example `npm install @thanawutpanthong/design-system@1.5.0`. Release candidates use the `next` tag: `npm install @thanawutpanthong/design-system@next`.
+GitHub Packages asks for a token even for a public package: set `NODE_AUTH_TOKEN` to a GitHub personal access token (classic) with `read:packages`. Keep the token in your shell or CI secrets, never in a file you commit. Then install a release, for example `npm install @thanawutpanthong/design-system@1.5.0`. Release candidates use the `next` tag: `npm install @thanawutpanthong/design-system@next`. Until the first stable version is released, an install without a tag or version fails with `ETARGET`.
 
 | Import | API and platform peers |
 | --- | --- |
