@@ -41,3 +41,5 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: node --test tests/web/browser.test.mjs tests/web/declarations.test.mjs
       - run: pnpm package:verify
+      # Last: it compiles the BBL configuration into packages/web/generated.
+      - run: pnpm test:catalog
