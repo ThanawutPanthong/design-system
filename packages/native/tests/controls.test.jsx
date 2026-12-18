@@ -33,6 +33,27 @@ test('Button forwards the real press callback and applies caller styles after th
   expect(ref.current).not.toBeNull();
 });
 
+test('a focused Button shows the recipe focus style until it loses focus or is disabled', async () => {
+  const focus = jest.fn();
+  const blur = jest.fn();
+  const { rerender } = await render(<Button onFocus={focus} onBlur={blur}>Save</Button>, { wrapper: LightTheme });
+  const button = () => screen.getByRole('button', { name: 'Save' });
+  const outline = () => StyleSheet.flatten(button().props.style).outlineWidth;
+  expect(outline()).toBeUndefined();
+
+  await fireEvent(button(), 'focus', {});
+  expect(StyleSheet.flatten(button().props.style)).toMatchObject({ outlineWidth: 2, outlineStyle: 'solid', outlineColor: 'rgb(27, 66, 166)' });
+  expect(focus).toHaveBeenCalledTimes(1);
+  await rerender(<Button onFocus={focus} onBlur={blur} disabled>Save</Button>);
+  expect(outline()).toBeUndefined();
+  await rerender(<Button onFocus={focus} onBlur={blur}>Save</Button>);
+  expect(outline()).toBe(2);
+
+  await fireEvent(button(), 'blur', {});
+  expect(outline()).toBeUndefined();
+  expect(blur).toHaveBeenCalledTimes(1);
+});
+
 test('loading keeps the label, sets disabled and busy semantics, and blocks activation', async () => {
   const pressed = jest.fn();
   const { rerender } = await render(

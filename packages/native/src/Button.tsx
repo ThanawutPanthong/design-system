@@ -34,7 +34,9 @@ export function Button({
   const variants = { ...(appearance && { appearance }), ...(size && { size }), ...(intent && { intent }) };
 
   function recipeFor({ pressed }: PressableStateCallbackType) {
-    return resolve({ variants, states: { focused, hover: hover && !inactive, pressed: pressed && !inactive, disabled: inactive, loading } });
+    // React Native reports focus from a keyboard or remote, never from a touch, so focus is always the visible kind.
+    const focusVisible = focused && !inactive;
+    return resolve({ variants, states: { focused, focusVisible, hover: hover && !inactive, pressed: pressed && !inactive, disabled: inactive, loading } });
   }
 
   function rootStyle(state: PressableStateCallbackType) {

@@ -26,7 +26,7 @@ const recipeSlots: Readonly<Partial<Record<string, Readonly<Record<string, SlotK
 };
 const recipeStates: Readonly<Partial<Record<string, readonly string[]>>> = {
   pressable: ['pressed', 'disabled'],
-  button: ['pressed', 'focused', 'disabled', 'loading'],
+  button: ['pressed', 'focused', 'focusVisible', 'disabled', 'loading'],
   textInput: ['focused', 'disabled', 'readOnly', 'required', 'error', 'invalid'],
   iconButton: ['pressed', 'disabled', 'loading'],
   switch: ['checked', 'unchecked', 'disabled'],

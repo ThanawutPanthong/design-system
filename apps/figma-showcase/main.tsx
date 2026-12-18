@@ -175,7 +175,7 @@ function NativeNote() {
       <Box component="ul" sx={{ my: 0 }}>
         <li>This page renders Web only. Native uses the same recipes with React Native components.</li>
         <li>Hover shows on Native only with a mouse or trackpad. Touch screens have no hover.</li>
-        <li>Web shows the focused column for keyboard focus (focusVisible). Native has a separate focused state, and the BBL Button recipe does not style it yet, so Native Buttons show no focus style.</li>
+        <li>The focused column shows keyboard focus. Native Buttons use the same style when a keyboard or remote focuses them. On iOS, React Native does not report that focus by default, so the style does not show there.</li>
         <li>The Native Switch keeps the platform's own track and thumb shape.</li>
         <li>Native text follows the phone's font size setting.</li>
       </Box>
