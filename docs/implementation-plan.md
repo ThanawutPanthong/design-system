@@ -314,26 +314,13 @@ On 2026-12-18 the owner renewed the expired `FIGMA_TOKEN` (the token check stopp
 
 Not verified: the cleanup on `pull_request` when a person closes or merges the next Figma pull request, including whether it waits for "Approve workflows to run". Owner step: close or merge the next Figma pull request, confirm in Actions that "Remove the Figma preview" ran and that its preview link returns 404, and record it here. A pull that finds no change leaves an older pull request and its preview as they are.
 
-**Release catalog and index, implemented but not verified on GitHub** ([#15](https://github.com/ThanawutPanthong/design-system/issues/15), [ADR 0018](architecture/decisions/0018-github-pages-branch.md)). `release.yml` now builds the version's Design Catalog before `npm publish` and keeps it as a run artifact. After publishing, `catalog` deploys it to `/v/<version>/` and `notes`, after `tag` and `catalog`, creates the GitHub Release with the Design Version, the catalog links and the changelog section. `preflight` also refuses a version without a changelog section. `scripts/previous-release.ts` picks the Release to compare with from the tags on origin. `pnpm catalog:build --release` writes `release.json`, and `scripts/publish-pages.mjs deploy v/<semver>` refuses a folder that exists and rebuilds the index from every `release.json` in the same commit.
+**Release catalog and index, in progress: the site verified on GitHub, the release workflow not yet** ([#15](https://github.com/ThanawutPanthong/design-system/issues/15), [ADR 0018](architecture/decisions/0018-github-pages-branch.md)). `release.yml` now builds the version's Design Catalog before `npm publish` and keeps it as a run artifact. After publishing, `catalog` deploys it to `/v/<version>/` and `notes`, after `tag` and `catalog`, creates the GitHub Release with the Design Version, the catalog links and the changelog section. `preflight` also refuses a version without a changelog section. `scripts/previous-release.ts` picks the Release to compare with from the tags on origin. `pnpm catalog:build --release` writes `release.json`, and `scripts/publish-pages.mjs deploy v/<semver>` refuses a folder that exists and rebuilds the index from every `release.json` in the same commit.
 
 `tests/pages/publish-pages.test.mjs` checks that a Release deploy leaves every other file's blob unchanged except the index, and refuses an existing Release, one that another run added during a push race, its removal, and a catalog built for another version. `tests/release/previous-release.test.mjs` and `tests/release/release-notes.test.mjs` cover the comparison rule, version order and notes. `pnpm test:catalog` publishes five Releases to a local bare repository and checks in Chromium the Design Version groups, order, prerelease labels, links, and that the index opens on the latest stable Release. The workflow's notes, catalog and deploy steps also ran, with their text taken from `release.yml` and a stub `gh`, for made-up versions `1.5.0-rc.2` and `1.5.0` against a local bare repository: the second release changed only its own folder and the index, and deploying `1.5.0-rc.2` again failed.
 
-Not verified: the artifact upload and download, the job permissions, the GitHub Release and the Pages build, which need GitHub. Owner steps, after this is on `main`:
+On 2026-12-18 the owner added the catalog of `1.5.0-rc.1` by hand, built from its tag, because it was released before this existed. `gh-pages` commit `ff6ec8b` added `v/1.5.0-rc.1/` and the index. Chromium opened [the index](https://thanawutpanthong.github.io/design-system/): it lists `1.5.0-rc.1` as a prerelease under Design Version 1 and, with no stable Release yet, opens on it. The catalog's change page says "First Release", its Components page rendered, and no request failed or asked for an image or font. The [GitHub Release](https://github.com/ThanawutPanthong/design-system/releases/tag/v1.5.0-rc.1) is marked as a prerelease and shows Design Version 1. This verifies the deploy script, the index and Pages on GitHub, not the workflow jobs.
 
-1. Add the catalog of `1.5.0-rc.1` from an up-to-date `main`. This was rehearsed against a local bare repository.
-
-   ```sh
-   git fetch --tags origin
-   git worktree add --detach /tmp/rc1 v1.5.0-rc.1
-   (cd /tmp/rc1 && pnpm install --frozen-lockfile && pnpm catalog:build --config configs/design-system.bbl.json --release 1.5.0-rc.1 --design-version 1 --out /tmp/rc1-catalog)
-   echo '{"version":"1.5.0-rc.1","designVersion":1,"date":"2026-12-18"}' > /tmp/rc1-catalog/release.json
-   node scripts/publish-pages.mjs deploy v/1.5.0-rc.1 /tmp/rc1-catalog
-   (cd /tmp/rc1 && node "$OLDPWD/scripts/release-notes.ts" 1.5.0-rc.1 https://thanawutpanthong.github.io/design-system/v/1.5.0-rc.1/) > /tmp/rc1-notes.md
-   gh release create v1.5.0-rc.1 --verify-tag --prerelease --title 1.5.0-rc.1 --notes-file /tmp/rc1-notes.md
-   git worktree remove --force /tmp/rc1
-   ```
-
-2. After the next real release, open `/v/<version>/` and the index, check the GitHub Release, and record the run here.
+Not verified: the workflow's artifact upload and download, the job permissions and the `notes` job, which need a real release. Owner step: after the next release, open `/v/<version>/` and the index, check the GitHub Release and that `v/1.5.0-rc.1/` did not change, and record the run here.
 
 ## Phase gates
 
