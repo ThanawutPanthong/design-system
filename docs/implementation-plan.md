@@ -330,6 +330,19 @@ The owner then released `1.5.0-rc.2` from `main` at `ad2c526` on 2026-12-18. All
 
 Seen only in tests so far: the index opening on a stable Release, and a preview folder staying unchanged during a release, because no stable Release exists and no preview was published at the time. The run warns that `actions/checkout@v4`, `actions/setup-node@v4` and `pnpm/action-setup@v4` target Node.js 20 and are forced to run on Node.js 24; they still work.
 
+### Storybook for Web developers
+
+**Verified locally, not in CI yet** ([ADR 0019](architecture/decisions/0019-storybook-developer-docs.md)). `pnpm dev:storybook` opens `apps/storybook` with the BBL theme: a start page, and pages for Button, IconButton and TextField with examples, copyable code, MUI's props with the options the SDK adds, controls, and a Light and Dark switch. `pnpm build:storybook` type-checks the stories and builds the static site; CI runs it last.
+
+On 2026-12-18 every page of the static build opened in Chromium under a sub-path, the component pages in Light and Dark, with no failed request or console error. A control and the mode switch changed the rendered Button, and the code examples import only packages that exist or the local sample icon. The other CI gates also passed locally. No automated test opens the pages.
+
+Found while writing the stories, both in the SDK's Web styles and not fixed:
+
+- A Button or IconButton with `loading` still shows its label or icon under the spinner. MUI hides the label by making the button's text transparent, and the recipe's label color overrides that.
+- TextField `variant="standard"` hides its label while the field is empty and not focused, because the container background covers it.
+
+Not done: a page for Native, and deploying the site.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.
@@ -400,3 +413,4 @@ The accepted recipe precedence, property dictionary and extension rules are docu
 - [0014 Reading Figma components to check recipes](architecture/decisions/0014-figma-component-check.md) records the approved scope change, the committed component file and the report-only check.
 - [0015 Button variants from Figma and the textDecoration property](architecture/decisions/0015-figma-button-variants.md) records the approved negative, inverse, xsmall, link and inline names and the `textDecoration` keyword.
 - [0016 Publishing to GitHub Packages from a manual workflow](architecture/decisions/0016-github-packages-release.md) records the approved package name, registry, license and release workflow.
+- [0019 Storybook for developers](architecture/decisions/0019-storybook-developer-docs.md) records why Storybook sits beside the Design Catalog and what it covers.

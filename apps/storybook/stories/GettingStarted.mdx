@@ -1,0 +1,53 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Getting started" />
+
+# BBL Design System for Web
+
+The SDK gives Material UI the BBL theme. You keep importing components from `@mui/material`, with all their props.
+
+## 1. Install
+
+The package is on GitHub Packages. Add this `.npmrc` to your app:
+
+```ini
+@thanawutpanthong:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Set `NODE_AUTH_TOKEN` to a GitHub personal access token (classic) with `read:packages`. Keep it in your shell or CI secrets, never in a file you commit. Then install the SDK and its peers:
+
+```sh
+npm install @thanawutpanthong/design-system@next @mui/material @emotion/react @emotion/styled react react-dom
+```
+
+`next` is the latest release candidate.
+
+## 2. Add the provider
+
+```tsx
+import Button from '@mui/material/Button';
+import CssBaseline from '@mui/material/CssBaseline';
+import { DesignSystemProvider } from '@thanawutpanthong/design-system/web';
+
+export function App() {
+  return (
+    <DesignSystemProvider defaultMode="system">
+      <CssBaseline />
+      <Button>Save</Button>
+    </DesignSystemProvider>
+  );
+}
+```
+
+`defaultMode` takes `light`, `dark` or `system`. Read or change the mode with `useDesignSystem()`, and read token values with `useDesignTokens()`.
+
+The SDK does not include the BBL Sans font files. Without them the app shows a fallback font, as this site does unless BBL Sans is installed on your computer.
+
+## 3. Pick a component
+
+Button, IconButton and TextField have BBL styles and a page here. Other Material UI components use the BBL colors, typography, spacing and radius from the theme; see the [Material UI docs](https://mui.com/material-ui/all-components/).
+
+Use **Light / Dark** in the toolbar to switch the mode of every example.
+
+To compare the SDK with Figma, or to see what changed in a release, open the [Design Catalog](https://thanawutpanthong.github.io/design-system/).
