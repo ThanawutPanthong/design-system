@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BBL Design Catalog</title>
+    <style>
+      body { display: flex; height: 100vh; margin: 0; font-family: system-ui, sans-serif; }
+      nav { box-sizing: border-box; flex: 0 0 16rem; padding: 1rem; overflow: auto; border-inline-end: 1px solid; }
+      h1 { font-size: 1.25rem; }
+      h2 { font-size: 1rem; }
+      ul { padding: 0; list-style: none; }
+      li { margin-block: 0.75rem; }
+      time { display: block; font-size: 0.875rem; }
+      iframe { flex: 1; min-width: 0; min-height: 0; border: 0; }
+      @media (max-width: 48rem) {
+        body { flex-direction: column; }
+        nav { flex: 0 0 auto; max-height: 35vh; border-inline-end: 0; border-block-end: 1px solid; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Releases">
+      <h1>BBL Design Catalog</h1>
+      <h2 id="design-1">Design Version 1</h2>
+      <ul aria-labelledby="design-1">
+        <li><a href="v/1.5.0-rc.1/" target="catalog">1.5.0-rc.1</a> <em>prerelease</em> <time>2026-12-18</time></li>
+      </ul>
+    </nav>
+    <iframe name="catalog" title="Design Catalog of the selected Release" src="v/1.5.0-rc.1/"></iframe>
+  </body>
+</html>
