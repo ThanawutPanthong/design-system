@@ -63,6 +63,9 @@ before(async () => {
   root = await mkdtemp(join(tmpdir(), 'catalog-'));
   const { previous, next } = await changedConfigs();
   await build('0.0.1-test', next, '--previous', previous);
+  // A Figma pull request's preview compares with main, as figma-pull.yml builds it.
+  await run(process.execPath, ['scripts/build-catalog.ts', '--config', next, '--previous', previous, '--preview', 'pr-7',
+    '--design-version', '4', '--out', join(root, 'preview/pr-7')], { cwd: repository });
   // Last, so packages/web/generated keeps the BBL theme.
   await build('0.0.0-test', 'configs/design-system.bbl.json');
   server = serve(root).listen(0, '127.0.0.1');
@@ -119,12 +122,12 @@ test('the catalog opens under a sub-path and shows Tokens, Button states and the
   }
 });
 
-async function changeLines(release) {
+async function changeLines(folder, heading = 'Changes since the previous Release') {
   const page = await browser.newPage();
   try {
-    await page.goto(new URL(`../${release}/#changes`, url).href);
+    await page.goto(new URL(`/${folder}/#changes`, url).href);
     const section = page.locator('#changes');
-    await section.getByRole('heading', { name: 'Changes since the previous Release' }).waitFor();
+    await section.getByRole('heading', { name: heading }).waitFor();
     return { text: await section.innerText(), items: await section.getByRole('listitem').allInnerTexts(), code: await section.locator('li code').allInnerTexts() };
   } finally {
     await page.close();
@@ -132,13 +135,13 @@ async function changeLines(release) {
 }
 
 test('without a previous configuration the change page says it is the first Release', async () => {
-  const { text, items } = await changeLines('0.0.0-test');
+  const { text, items } = await changeLines('v/0.0.0-test');
   assert.match(text, /First Release: there is no earlier configuration to compare\./);
   assert.deepEqual(items, []);
 });
 
 test('with a previous configuration the change page lists the Token and recipe changes', async () => {
-  const { text, items, code } = await changeLines('0.0.1-test');
+  const { text, items, code } = await changeLines('v/0.0.1-test');
   assert.match(text, /Tokens[\s\S]*Component recipes/);
   assert.deepEqual(items, [
     'semantic.semanticColor.surface.action.actionPrimary (dark): #0055dd → #357ef8',
@@ -149,4 +152,16 @@ test('with a previous configuration the change page lists the Token and recipe c
     'semantic.semanticColor.surface.action.actionPrimary', '#0055dd', '#357ef8',
     'button', '{semantic.spacing.general.space3}', '{semantic.spacing.general.space4}',
   ]);
+});
+
+test('a preview says its changes are from main', async () => {
+  const { items } = await changeLines('preview/pr-7', 'Changes from main');
+  assert.equal(items.length, 2);
+  const page = await browser.newPage();
+  try {
+    await page.goto(new URL('/preview/pr-7/', url).href);
+    await page.getByText('Preview pr-7 · Design Version 4').waitFor();
+  } finally {
+    await page.close();
+  }
 });

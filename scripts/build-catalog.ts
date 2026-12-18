@@ -1,6 +1,7 @@
 // Builds the Design Catalog of one configuration as a static folder that works under any sub-path.
 // The folder never contains Figma images or font files, because the catalog is public.
-// The change page compares the configuration with the previous Release's; without --previous it says "first Release".
+// The change page compares the configuration with --previous: the previous Release's, or main's for a preview.
+// Without --previous it says "first Release".
 // Run: node scripts/build-catalog.ts --config <json> [--previous <json>] (--release <semver> | --preview pr-<n>) --design-version <n> --out <dir>
 
 import { execFileSync } from 'node:child_process';
@@ -32,7 +33,7 @@ function readOptions() {
   if (release && !SEMVER.test(release)) throw new Error(`--release must be a semver version such as 1.2.0, not "${release}".`);
   if (preview && !/^pr-[1-9]\d*$/.test(preview)) throw new Error(`--preview must look like pr-12, not "${preview}".`);
   if (!/^(0|[1-9]\d*)$/.test(designVersion)) throw new Error(`--design-version must be a whole number, not "${designVersion}".`);
-  return { config: resolve(config), previous: previous && resolve(previous), out: resolve(out), designVersion, label: release ? `Release ${release}` : `Preview ${preview}` };
+  return { config: resolve(config), previous: previous && resolve(previous), out: resolve(out), designVersion, kind: release ? 'release' : 'preview', label: release ? `Release ${release}` : `Preview ${preview}` };
 }
 
 async function readConfig(file: string): Promise<DesignSystemConfig> {
@@ -47,7 +48,7 @@ async function files(directory: string): Promise<string[]> {
 }
 
 try {
-  const { config, previous, out, designVersion, label } = readOptions();
+  const { config, previous, out, designVersion, kind, label } = readOptions();
   // Never empty a folder: a wrong --out must not delete anything, and a published Release must not change.
   const existing = await readdir(out).catch((error: unknown) => {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
@@ -65,7 +66,7 @@ try {
     execFileSync(process.execPath, ['scripts/compile-design-system.ts', '--web', config, 'packages/web/generated'], { cwd: ROOT, stdio: 'inherit' });
     // A relative base lets the same folder live under /v/<semver>/ or /preview/pr-<n>/.
     execFileSync('pnpm', ['--filter', 'figma-showcase', 'exec', 'vite', 'build', '--mode', 'catalog', '--base', './', '--outDir', out], {
-      cwd: ROOT, stdio: 'inherit', env: { ...process.env, VITE_CATALOG_VERSION: label, VITE_DESIGN_VERSION: designVersion, CATALOG_CHANGES_FILE: changesFile },
+      cwd: ROOT, stdio: 'inherit', env: { ...process.env, VITE_CATALOG_KIND: kind, VITE_CATALOG_VERSION: label, VITE_DESIGN_VERSION: designVersion, CATALOG_CHANGES_FILE: changesFile },
     });
   } finally {
     await rm(scratch, { recursive: true });
