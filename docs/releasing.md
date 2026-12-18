@@ -1,6 +1,6 @@
 # Build and verify a release
 
-The package is `@thanawutpanthong/design-system`, published to GitHub Packages with a proprietary license and meant to be public ([ADR 0016](architecture/decisions/0016-github-packages-release.md)). It includes ESM Web, Native, tokens and schema entry points, TypeScript declarations, the input configuration and compiler artifacts. A release bundles the BBL design, `configs/design-system.bbl.json`.
+The package is `@thanawutpanthong/design-system`, published to GitHub Packages as a public package with a proprietary license ([ADR 0016](architecture/decisions/0016-github-packages-release.md)). It includes ESM Web, Native, tokens and schema entry points, TypeScript declarations, the input configuration and compiler artifacts. A release bundles the BBL design, `configs/design-system.bbl.json`.
 
 ## Local build
 
@@ -26,7 +26,6 @@ The owner approved the name, registry and license on 2026-12-09, and public visi
 2. Merge to `main` through a pull request, so CI passes.
 3. On GitHub, open Actions → Release → Run workflow, keep the branch on `main`, and enter the same version without a `v`, for example `1.5.0-rc.1`.
 4. Check that the version is in the repository's [packages](https://github.com/ThanawutPanthong/design-system/packages) and that its tag, for example `v1.5.0-rc.1`, exists.
-5. After the first release only, check that the package is public. It should inherit that from the repository, but GitHub's npm page gives private as the default. If it is private, change the visibility in the package settings; a public package cannot be made private again.
 
 Do not create the tag before releasing: the workflow refuses a version whose tag already exists. Never push a `v*` tag on a commit from before this workflow changed, because GitHub runs the workflow file of the tagged commit and the old one publishes.
 
