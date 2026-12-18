@@ -18,9 +18,16 @@ function writeFiles(dir, files) {
   }
 }
 
+const PAGES = { '.nojekyll': '', 'index.html': 'index', ...release('1.0.0', 1), 'preview/pr-4/index.html': 'pr 4' };
+
+// A Release's catalog as build-catalog.ts writes it, as files under this folder.
+function release(version, designVersion, folder = `v/${version}/`) {
+  return { [`${folder}index.html`]: `catalog ${version}`, [`${folder}release.json`]: JSON.stringify({ version, designVersion, date: '2026-12-18' }) };
+}
+
 // A bare origin with main and, unless pages is null, a gh-pages branch holding these files, and a clone of it like
 // the workflow's checkout.
-function repos(t, pages = { '.nojekyll': '', 'index.html': 'index', 'v/1.0.0/index.html': 'release', 'preview/pr-4/index.html': 'pr 4' }) {
+function repos(t, pages = PAGES) {
   const root = mkdtempSync(join(tmpdir(), 'publish-pages-'));
   t.after(() => rmSync(root, { recursive: true }));
   const origin = join(root, 'origin.git');
@@ -59,6 +66,22 @@ function pagesFiles(origin) {
     files[path] = meta.split(' ')[2];
   }
   return files;
+}
+
+// The first push to origin finds that another run has just added this file, like a parallel deploy.
+function pushFirst(origin, path, content) {
+  writeFileSync(join(origin, 'hooks/pre-receive'), `#!/bin/sh
+[ -e raced ] && exit 0
+touch raced
+unset GIT_QUARANTINE_PATH GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+blob=$(printf '${content}' | git hash-object -w --stdin)
+git read-tree gh-pages
+git update-index --add --cacheinfo 100644,$blob,${path}
+tree=$(git write-tree)
+rm -f index
+commit=$(git commit-tree $tree -p gh-pages -m 'another run')
+git update-ref refs/heads/gh-pages $commit
+`, { mode: 0o755 });
 }
 
 const without = (files, prefix) => Object.fromEntries(Object.entries(files).filter(([path]) => !path.startsWith(prefix)));
@@ -100,11 +123,66 @@ test('removing a preview that is not there changes nothing', (t) => {
   assert.equal(git(origin, 'rev-parse', 'gh-pages'), head, 'no empty commit');
 });
 
-test('paths other than a preview folder are refused', (t) => {
+test('deploying a Release adds its folder and lists it on the index, and changes nothing else', (t) => {
+  const { origin, work, site } = repos(t);
+  const before = pagesFiles(origin);
+  const result = publish(work, 'deploy', 'v/1.1.0-rc.1', site(release('1.1.0-rc.1', 2, '')));
+  assert.equal(result.status, 0, result.stderr);
+  const after = pagesFiles(origin);
+  assert.deepEqual(without(without(after, 'v/1.1.0-rc.1/'), 'index.html'), without(before, 'index.html'));
+  assert.deepEqual(Object.keys(after).filter((path) => path.startsWith('v/1.1.0-rc.1/')).sort(), ['v/1.1.0-rc.1/index.html', 'v/1.1.0-rc.1/release.json']);
+  const index = git(origin, 'show', 'gh-pages:index.html');
+  assert.match(index, /href="v\/1\.0\.0\/"/);
+  assert.match(index, /href="v\/1\.1\.0-rc\.1\/"/);
+  assert.equal(git(origin, 'rev-list', '--count', 'gh-pages').trim(), '2', 'one commit for the folder and the index');
+});
+
+test('without a stable Release the index opens on the newest prerelease', (t) => {
+  const { origin, work, site } = repos(t, null);
+  for (const version of ['1.5.0-rc.2', '1.5.0-rc.10', '1.5.0-rc.9']) {
+    const result = publish(work, 'deploy', `v/${version}`, site(release(version, 1, '')));
+    assert.equal(result.status, 0, result.stderr);
+  }
+  assert.match(git(origin, 'show', 'gh-pages:index.html'), /<iframe [^>]*src="v\/1\.5\.0-rc\.10\/"/);
+});
+
+test('a Release that is already on the site is never overwritten or removed', (t) => {
+  const { origin, work, site } = repos(t);
+  const head = git(origin, 'rev-parse', 'gh-pages');
+  for (const files of [{ ...release('1.0.0', 1, ''), 'index.html': 'other' }, release('1.0.0', 1, '')]) {
+    const result = publish(work, 'deploy', 'v/1.0.0', site(files));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /v\/1\.0\.0 is already on gh-pages/);
+  }
+  assert.notEqual(publish(work, 'remove', 'v/1.0.0').status, 0);
+  assert.equal(git(origin, 'rev-parse', 'gh-pages'), head);
+});
+
+test('a Release that another run deployed first is not overwritten by the retry', (t) => {
+  const { origin, work, site } = repos(t);
+  pushFirst(origin, 'v/1.1.0/index.html', 'theirs');
+  const result = publish(work, 'deploy', 'v/1.1.0', site(release('1.1.0', 1, '')));
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /v\/1\.1\.0 is already on gh-pages/);
+  assert.equal(git(origin, 'show', 'gh-pages:v/1.1.0/index.html'), 'theirs');
+});
+
+test('a catalog built for another version, or without its release.json, is not deployed as a Release', (t) => {
+  const { origin, work, site } = repos(t);
+  const head = git(origin, 'rev-parse', 'gh-pages');
+  for (const files of [release('1.2.0', 1, ''), { 'index.html': 'preview' }]) {
+    const result = publish(work, 'deploy', 'v/1.1.0', site(files));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /release\.json/);
+  }
+  assert.equal(git(origin, 'rev-parse', 'gh-pages'), head);
+});
+
+test('paths other than a preview or Release folder are refused', (t) => {
   const { origin, work, site } = repos(t);
   const head = git(origin, 'rev-parse', 'gh-pages');
   const dir = site({ 'index.html': 'x' });
-  for (const path of ['', '.', 'v/1.0.0', 'preview', 'preview/pr-0', 'preview/pr-5/..', '../preview/pr-5', 'preview/pr-5/assets', '/preview/pr-5']) {
+  for (const path of ['', '.', 'v', 'v/1.1', 'v/v1.1.0', 'v/1.1.0/..', 'v/1.1.0/assets', 'v/1.1.0+build', 'preview', 'preview/pr-0', 'preview/pr-5/..', '../preview/pr-5', 'preview/pr-5/assets', '/preview/pr-5']) {
     const result = publish(work, 'deploy', path, dir);
     assert.notEqual(result.status, 0, `deploy ${JSON.stringify(path)}`);
     assert.notEqual(publish(work, 'remove', path).status, 0, `remove ${JSON.stringify(path)}`);
@@ -135,19 +213,7 @@ test('the first deploy starts gh-pages with .nojekyll and leaves main alone', (t
 
 test('a push that loses a race to another run is retried on top of it', (t) => {
   const { origin, work, site } = repos(t);
-  // The first push to origin finds that another run has just added preview/pr-9, like a parallel deploy.
-  writeFileSync(join(origin, 'hooks/pre-receive'), `#!/bin/sh
-[ -e raced ] && exit 0
-touch raced
-unset GIT_QUARANTINE_PATH GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
-blob=$(printf 'pr 9' | git hash-object -w --stdin)
-git read-tree gh-pages
-git update-index --add --cacheinfo 100644,$blob,preview/pr-9/index.html
-tree=$(git write-tree)
-rm -f index
-commit=$(git commit-tree $tree -p gh-pages -m 'pr 9')
-git update-ref refs/heads/gh-pages $commit
-`, { mode: 0o755 });
+  pushFirst(origin, 'preview/pr-9/index.html', 'pr 9');
   const result = publish(work, 'deploy', 'preview/pr-5', site({ 'index.html': 'pr 5' }));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stderr, /trying again/);

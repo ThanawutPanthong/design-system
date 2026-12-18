@@ -26,14 +26,31 @@ The owner approved the name, registry and license on 2026-12-09, and public visi
 2. Merge to `main` through a pull request, so CI passes.
 3. On GitHub, open Actions → Release → Run workflow, keep the branch on `main`, and enter the same version without a `v`, for example `1.5.0-rc.1`.
 4. Check that the version is in the repository's [packages](https://github.com/ThanawutPanthong/design-system/packages) and that its tag, for example `v1.5.0-rc.1`, exists.
+5. Check that its Design Catalog opens at `https://thanawutpanthong.github.io/design-system/v/<version>/`, that the [index](https://thanawutpanthong.github.io/design-system/) lists it, and that its [GitHub Release](https://github.com/ThanawutPanthong/design-system/releases) shows the Design Version. GitHub Pages may take a few minutes to update.
 
 Do not create the tag before releasing: the workflow refuses a version whose tag already exists. Never push a `v*` tag on a commit from before this workflow changed, because GitHub runs the workflow file of the tagged commit and the old one publishes.
 
-The [release workflow](../.github/workflows/release.yml) first runs `scripts/check-release-version.mjs`, which stops the release when the version differs from `distribution/package.json` or when its tag or published version already exists. It then runs the CI gates, builds the archive from the BBL design, and runs `scripts/check-release-archive.mjs`, which installs the archive in an empty npm project, checks its version, compares the bundled design with `configs/design-system.bbl.json`, and loads the token and schema entries. It then publishes with the workflow's `GITHUB_TOKEN`, so no publishing token is stored. Release candidates go to the `next` dist-tag and stable versions to `latest`. The last job creates the git tag on the released commit.
+The [release workflow](../.github/workflows/release.yml) first runs `scripts/check-release-version.mjs`, which stops the release when the version differs from `distribution/package.json` or when its tag or published version already exists, and `scripts/release-notes.ts`, which stops it when the changelog has no section for the version. It then runs the CI gates, builds the archive from the BBL design, and runs `scripts/check-release-archive.mjs`, which installs the archive in an empty npm project, checks its version, compares the bundled design with `configs/design-system.bbl.json`, and loads the token and schema entries. Next it builds the version's Design Catalog, so a catalog that does not build stops the release. It then publishes with the workflow's `GITHUB_TOKEN`, so no publishing token is stored. Release candidates go to the `next` dist-tag and stable versions to `latest`. The `tag` job creates the git tag on the released commit, the `catalog` job puts the catalog under `/v/<version>/` and rebuilds the index ([ADR 0018](architecture/decisions/0018-github-pages-branch.md)), and the `notes` job creates the GitHub Release with the Design Version, the catalog links and the changelog section.
 
-If a job before publishing fails, nothing is published; fix the cause and run the workflow again. If only the `tag` job fails, the version is already published: select "Re-run failed jobs", which creates the tag without publishing again.
+The catalog's change page compares a stable version with the stable one before it, and a release candidate with the Release just before it. The first stable version compares with its last candidate. `scripts/previous-release.ts` finds that Release from the tags on GitHub, so a missing tag changes the comparison.
+
+If a job before publishing fails, nothing is published; fix the cause and run the workflow again. If `tag`, `catalog` or `notes` fails, the version is already published: select "Re-run failed jobs", which does not publish again. The catalog comes from the run's artifact, so re-run `catalog` before GitHub deletes the artifact (90 days by default). If the re-run says that the version is already on `gh-pages`, the first attempt had deployed it.
 
 If the version is published but still has no tag, for example because GitHub refused the tag or `publish` failed after the upload, tag the commit of that run by hand: `git tag v1.5.0-rc.1 <commit> && git push origin v1.5.0-rc.1`.
+
+In that last case `catalog` never runs either. From an up-to-date `main`, deploy the catalog that the run built before publishing:
+
+```sh
+gh run download <run-id> --name design-catalog --dir /tmp/catalog
+node scripts/publish-pages.mjs deploy v/<version> /tmp/catalog
+```
+
+`notes` runs only after `tag` and `catalog` pass. If one of them cannot pass, create the GitHub Release by hand on the released commit (add `--prerelease` for a candidate):
+
+```sh
+node scripts/release-notes.ts <version> https://thanawutpanthong.github.io/design-system/v/<version>/ > /tmp/notes.md
+gh release create v<version> --verify-tag --title <version> --notes-file /tmp/notes.md
+```
 
 Before a stable release, review the device acceptance evidence and the supported-component scope. [Outstanding acceptance criteria](implementation-plan.md)
 
