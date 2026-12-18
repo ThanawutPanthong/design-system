@@ -1,0 +1,32 @@
+name: Remove the Figma preview
+
+# figma-pull.yml publishes a Design Catalog preview for its pull request under /preview/pr-<n>/ (ADR 0018).
+# Closing or merging the pull request removes that folder and nothing else.
+# pull_request_target, because a pull_request run for a pull request opened with GITHUB_TOKEN can wait for
+# "Approve workflows to run", which is gone once it closes. It is safe here: the job runs main's code, never the
+# pull request's.
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  remove:
+    if: github.event.pull_request.head.ref == 'figma/pull' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Remove the preview
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/publish-pages.mjs remove "preview/pr-$NUMBER"

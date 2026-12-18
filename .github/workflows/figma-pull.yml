@@ -49,7 +49,9 @@ jobs:
       # "Approve workflows to run" in the merge box.
       # Values that fail validation still open the pull request, as a draft with the report, so the designer sees
       # what to fix in Figma; CI fails on it through pnpm validate:config.
+      # The body gets the preview link in the last step, once the pull request number is known.
       - name: Open or update the Figma pull request
+        id: pr
         if: steps.pull.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,11 +63,12 @@ jobs:
             echo "Design values pulled from Figma by $RUN_URL. A designer reviews the values and a developer reviews the diff and the checks."
             echo
             echo "Merging this pull request makes it Design Version $DESIGN_VERSION."
-            echo
+          } > "$RUNNER_TEMP/intro.md"
+          {
             if [ "$VALID" = true ]; then echo "## Changes from main"; else echo "## Validation failed"; fi
             echo
             cat "$RUNNER_TEMP/report.md"
-          } > "$RUNNER_TEMP/body.md"
+          } > "$RUNNER_TEMP/changes.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
@@ -76,14 +79,54 @@ jobs:
           number=${pr% *}
           draft=${pr#* }
           if [ -n "$number" ]; then
-            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
             if [ "$VALID" = true ] && [ "$draft" = true ]; then gh pr ready "$number"; fi
             if [ "$VALID" != true ] && [ "$draft" = false ]; then gh pr ready "$number" --undo; fi
-          elif [ "$VALID" = true ]; then
-            gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body-file "$RUNNER_TEMP/body.md"
           else
-            gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body-file "$RUNNER_TEMP/body.md" --draft
+            { cat "$RUNNER_TEMP/intro.md"; echo; cat "$RUNNER_TEMP/changes.md"; } > "$RUNNER_TEMP/body.md"
+            if [ "$VALID" = true ]; then draft_flag=; else draft_flag=--draft; fi
+            url=$(gh pr create --head "$BRANCH" --base main --title "Design values from Figma" --body-file "$RUNNER_TEMP/body.md" $draft_flag)
+            number=${url##*/}
           fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
           if [ "$VALID" != true ]; then
             echo "::warning::The values from Figma do not pass validation. The Figma pull request is a draft with the report."
           fi
+      # The preview compares with main, like the body. publish-pages.mjs changes only preview/pr-<n>/ on gh-pages,
+      # and figma-preview-cleanup.yml removes it when the pull request closes.
+      - name: Build and deploy the Design Catalog preview
+        id: deploy
+        if: steps.pull.outputs.changed == 'true' && steps.report.outputs.valid == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+          DESIGN_VERSION: ${{ steps.pull.outputs.design-version }}
+        run: |
+          pnpm catalog:build --config configs/design-system.bbl.json --previous "$RUNNER_TEMP/main.json" --preview "pr-$NUMBER" --design-version "$DESIGN_VERSION" --out "$RUNNER_TEMP/catalog"
+          node scripts/publish-pages.mjs deploy "preview/pr-$NUMBER" "$RUNNER_TEMP/catalog"
+          # If the pull request closed during this run, its cleanup may already have run before this deploy.
+          if [ "$(gh pr view "$NUMBER" --json state --jq .state)" != OPEN ]; then node scripts/publish-pages.mjs remove "preview/pr-$NUMBER"; fi
+      # Without this, the designer could approve an earlier preview of values that this pull replaced.
+      - name: Remove the earlier preview
+        if: ${{ !cancelled() && steps.pr.outputs.number != '' && (steps.report.outputs.valid != 'true' || steps.deploy.outcome == 'failure') }}
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: node scripts/publish-pages.mjs remove "preview/pr-$NUMBER"
+      # Also after a failed preview, because the branch already holds the new values.
+      - name: Write the pull request body
+        if: ${{ !cancelled() && steps.pr.outputs.number != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+          VALID: ${{ steps.report.outputs.valid }}
+          DEPLOY: ${{ steps.deploy.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$DEPLOY" = success ]; then
+            preview="Preview of the Design Catalog: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/preview/pr-$NUMBER/ (GitHub Pages may take a few minutes to update it)."
+          elif [ "$VALID" = true ]; then
+            preview="No Design Catalog preview: building or publishing it failed, see $RUN_URL."
+          else
+            preview="No Design Catalog preview: the values do not pass validation."
+          fi
+          { cat "$RUNNER_TEMP/intro.md"; echo; echo "$preview"; echo; cat "$RUNNER_TEMP/changes.md"; } > "$RUNNER_TEMP/body.md"
+          gh pr edit "$NUMBER" --body-file "$RUNNER_TEMP/body.md"

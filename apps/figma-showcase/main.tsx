@@ -1,5 +1,5 @@
 // The BBL Design Catalog: every Token in each Theme mode, every Figma component variant rendered by the Web SDK,
-// and in a catalog build what changed since the previous Release.
+// and in a catalog build what changed since the previous Release, or from main in a Figma pull request preview.
 // pnpm dev:figma adds a Figma image column; pnpm catalog:build makes the public static site without it.
 // It is a separate app so the Web playground stays a plain consumer of the published package.
 
@@ -144,10 +144,10 @@ function Tokens() {
   );
 }
 
-function Changes({ report }: { report: DesignChangeReport }) {
+function Changes({ report, heading }: { report: DesignChangeReport; heading: string }) {
   return (
     <Box component="section" id="changes">
-      <Typography variant="h5" component="h2" gutterBottom>Changes since the previous Release</Typography>
+      <Typography variant="h5" component="h2" gutterBottom>{heading}</Typography>
       {'message' in report ? <Typography>{report.message}</Typography> : report.sections.map((section) => (
         <Box key={section.title} component="section" sx={{ mb: 4 }}>
           <Typography variant="h6" component="h3" gutterBottom>{section.title}</Typography>
@@ -198,6 +198,8 @@ function Page() {
   useEffect(() => { if (page === 'components') document.getElementById(hash)?.scrollIntoView(); }, [page, hash]);
   const version = import.meta.env.VITE_CATALOG_VERSION;
   const designVersion = import.meta.env.VITE_DESIGN_VERSION;
+  // figma-pull.yml builds a preview against main, not against the previous Release.
+  const changesHeading = import.meta.env.VITE_CATALOG_KIND === 'preview' ? 'Changes from main' : 'Changes since the previous Release';
 
   return (
     <Box sx={{ p: 3 }}>
@@ -223,7 +225,7 @@ function Page() {
         {designChanges && <a href="#changes">Changes</a>}
         {page === 'components' && sections.map((section) => <a key={section.name} href={`#${section.name}`}>{section.name}</a>)}
       </Stack>
-      {changes ? <Changes report={changes} /> : page === 'tokens' ? <Tokens /> : (
+      {changes ? <Changes report={changes} heading={changesHeading} /> : page === 'tokens' ? <Tokens /> : (
         <Box id="components">
           <Typography sx={{ mb: 2 }}>
             Each row is a Figma variant and each column a state, rendered by the Web SDK. A cell the SDK cannot render says why.
