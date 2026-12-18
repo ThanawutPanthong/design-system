@@ -274,7 +274,7 @@ The owner approved the package name `@thanawutpanthong/design-system`, private G
 
 On 2026-12-18 the owner ran it from `main` at `ec50fe4`. Version `0.0.0` failed in `preflight` and the other jobs were skipped ([50243784588](https://github.com/ThanawutPanthong/design-system/actions/runs/50243784588)). Version `1.5.0-rc.1` passed all four jobs in 5.5 minutes ([50243880493](https://github.com/ThanawutPanthong/design-system/actions/runs/50243880493)): `preflight` got "not found" from the registry with `GITHUB_TOKEN`, `npm publish` used the `next` dist-tag, and `v1.5.0-rc.1` points to `ec50fe4`. The [package page](https://github.com/ThanawutPanthong/design-system/pkgs/npm/design-system) opens without signing in, so the package is public.
 
-Not verified: installing the version from the registry, and whether `latest` also points to the candidate. The package page labels it "Latest", and reading the dist-tags needs a token with `read:packages`. The Release's Design Catalog and notes belong to #15.
+Not verified: installing the version from the registry, and whether `latest` also points to the candidate. The package page labels it "Latest", and reading the dist-tags needs a token with `read:packages`. The Release's Design Catalog and notes are under [Design Catalog](#design-catalog).
 
 ### Figma pull request
 
@@ -313,6 +313,27 @@ Found while writing the Native note: the BBL Button recipe styles focus only as 
 On 2026-12-18 the owner renewed the expired `FIGMA_TOKEN` (the token check stopped the first run with the renewal steps) and ran the pull again ([50225071277](https://github.com/ThanawutPanthong/design-system/actions/runs/50225071277), 1.7 minutes). The designer had turned four Light colors from hex values into aliases of primitives with the same values, so only `dtcg/semanticColor.Light.json` and the Design Version changed and the body said "No Token or Component recipe changes". Every step passed: it opened [#24](https://github.com/ThanawutPanthong/design-system/pull/24) with the preview link, created `gh-pages` with `.nojekyll` and `preview/pr-24/`, and the body step ran. The owner then enabled GitHub Pages from `gh-pages` / root; the push made with `GITHUB_TOKEN` was built by "pages build and deployment", and Chromium opened `https://thanawutpanthong.github.io/design-system/preview/pr-24/` with "Preview pr-24 · Design Version 1", the "Changes from main" heading and no failed request. The owner approved the CI run (it passed) and #24 was merged, so main is Design Version 1. This also covers the changed run and the CI approval of #7 and the first increase of #10. The cleanup, then on `pull_request_target`, ended in `startup_failure` with no job ([50227834381](https://github.com/ThanawutPanthong/design-system/actions/runs/50227834381)), because GitHub blocks that event in public repositories since 2026-12-02; it is now on `pull_request`. `preview/pr-24` was removed by running `publish-pages.mjs remove` locally, which left only `.nojekyll`.
 
 Not verified: the cleanup on `pull_request` when a person closes or merges the next Figma pull request, including whether it waits for "Approve workflows to run". Owner step: close or merge the next Figma pull request, confirm in Actions that "Remove the Figma preview" ran and that its preview link returns 404, and record it here. A pull that finds no change leaves an older pull request and its preview as they are.
+
+**Release catalog and index, implemented but not verified on GitHub** ([#15](https://github.com/ThanawutPanthong/design-system/issues/15), [ADR 0018](architecture/decisions/0018-github-pages-branch.md)). `release.yml` now builds the version's Design Catalog before `npm publish` and keeps it as a run artifact. After publishing, `catalog` deploys it to `/v/<version>/` and `notes`, after `tag` and `catalog`, creates the GitHub Release with the Design Version, the catalog links and the changelog section. `preflight` also refuses a version without a changelog section. `scripts/previous-release.ts` picks the Release to compare with from the tags on origin. `pnpm catalog:build --release` writes `release.json`, and `scripts/publish-pages.mjs deploy v/<semver>` refuses a folder that exists and rebuilds the index from every `release.json` in the same commit.
+
+`tests/pages/publish-pages.test.mjs` checks that a Release deploy leaves every other file's blob unchanged except the index, and refuses an existing Release, one that another run added during a push race, its removal, and a catalog built for another version. `tests/release/previous-release.test.mjs` and `tests/release/release-notes.test.mjs` cover the comparison rule, version order and notes. `pnpm test:catalog` publishes five Releases to a local bare repository and checks in Chromium the Design Version groups, order, prerelease labels, links, and that the index opens on the latest stable Release. The workflow's notes, catalog and deploy steps also ran, with their text taken from `release.yml` and a stub `gh`, for made-up versions `1.5.0-rc.2` and `1.5.0` against a local bare repository: the second release changed only its own folder and the index, and deploying `1.5.0-rc.2` again failed.
+
+Not verified: the artifact upload and download, the job permissions, the GitHub Release and the Pages build, which need GitHub. Owner steps, after this is on `main`:
+
+1. Add the catalog of `1.5.0-rc.1` from an up-to-date `main`. This was rehearsed against a local bare repository.
+
+   ```sh
+   git fetch --tags origin
+   git worktree add --detach /tmp/rc1 v1.5.0-rc.1
+   (cd /tmp/rc1 && pnpm install --frozen-lockfile && pnpm catalog:build --config configs/design-system.bbl.json --release 1.5.0-rc.1 --design-version 1 --out /tmp/rc1-catalog)
+   echo '{"version":"1.5.0-rc.1","designVersion":1,"date":"2026-12-18"}' > /tmp/rc1-catalog/release.json
+   node scripts/publish-pages.mjs deploy v/1.5.0-rc.1 /tmp/rc1-catalog
+   node scripts/release-notes.ts 1.5.0-rc.1 https://thanawutpanthong.github.io/design-system/v/1.5.0-rc.1/ > /tmp/rc1-notes.md
+   gh release create v1.5.0-rc.1 --verify-tag --prerelease --title 1.5.0-rc.1 --notes-file /tmp/rc1-notes.md
+   git worktree remove --force /tmp/rc1
+   ```
+
+2. After the next real release, open `/v/<version>/` and the index, check the GitHub Release, and record the run here.
 
 ## Phase gates
 
