@@ -5,5 +5,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "resolveJsonModule": true
   },
-  "include": ["main.tsx", "showcase.ts", "figma-images.ts", "no-figma-images.ts", "env.d.ts"]
+  "include": ["main.tsx", "showcase.ts", "figma-images.ts", "no-figma-images.ts", "design-changes.ts", "env.d.ts"]
 }

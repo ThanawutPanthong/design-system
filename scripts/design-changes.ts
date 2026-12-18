@@ -1,5 +1,5 @@
 // Lists what changed between two Universal JSON configurations, in a fixed order, and writes it in plain words.
-// The Figma pull request body uses it, and the Design Catalog's change list can reuse it from a Node build script.
+// The Figma pull request body and the Design Catalog's change page both use it, the catalog from its Node build script.
 
 import type { DesignSystemConfig, JsonValue, Recipe, SlotStyles, Token, TokenGroup } from '../packages/schema/src/types.ts';
 
@@ -228,17 +228,35 @@ function formatValue(value: JsonValue | undefined): string {
 // Values come from Figma, so they stay in code spans: Markdown, HTML and @mentions in them do not render.
 export const code = (text: string): string => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``);
 
-function formatChange(name: string, { kind, before, after }: Difference): string {
-  if (kind === 'added') return `- ${name} added: ${code(formatValue(after))}`;
-  if (kind === 'removed') return `- ${name} removed (was ${code(formatValue(before))})`;
-  // Rounding, such as a color to 8-bit hex, can hide a real difference.
-  const [from, to] = formatValue(before) === formatValue(after) ? [canonical(before), canonical(after)] : [formatValue(before), formatValue(after)];
-  return `- ${name}: ${code(from)} → ${code(to)}`;
+// A line of text in parts. A code part is a name or value from Figma: Markdown puts it in a code span (see code)
+// and the Design Catalog puts it in a <code> element.
+type TextPart = string | { code: string };
+interface ChangeSection { title: string; lines: TextPart[][] }
+// The Figma pull request body and the Design Catalog both write this report, so they say the same thing.
+export type DesignChangeReport = { message: string } | { sections: ChangeSection[] };
+
+// Neighbouring plain parts are joined, so a line is plain text and code parts taking turns.
+function textLine(...parts: (TextPart | TextPart[])[]): TextPart[] {
+  const line: TextPart[] = [];
+  for (const part of parts.flat()) {
+    const last = line.at(-1);
+    if (typeof part === 'string' && typeof last === 'string') line[line.length - 1] = last + part;
+    else if (part !== '') line.push(part);
+  }
+  return line;
 }
 
-function changeName(change: DesignChange): string {
-  if (change.area === 'token') return `${code(change.token)}${change.mode ? ` (${change.mode})` : ''}`;
-  if (change.area === 'other') return code(change.path);
+function describeChange(name: TextPart[], { kind, before, after }: Difference): TextPart[] {
+  if (kind === 'added') return textLine(name, ' added: ', { code: formatValue(after) });
+  if (kind === 'removed') return textLine(name, ' removed (was ', { code: formatValue(before) }, ')');
+  // Rounding, such as a color to 8-bit hex, can hide a real difference.
+  const [from, to] = formatValue(before) === formatValue(after) ? [canonical(before), canonical(after)] : [formatValue(before), formatValue(after)];
+  return textLine(name, ': ', { code: from }, ' → ', { code: to });
+}
+
+function changeName(change: DesignChange): TextPart[] {
+  if (change.area === 'token') return textLine({ code: change.token }, change.mode ? ` (${change.mode})` : '');
+  if (change.area === 'other') return textLine({ code: change.path });
   const conditions: Record<RecipeLayer, string> = {
     base: '',
     variant: change.when.join(''),
@@ -247,20 +265,25 @@ function changeName(change: DesignChange): string {
     responsive: `from ${change.when.join('')}`,
     platform: `on ${change.when.join('')}`,
   };
-  return `${code(change.component)} ${[conditions[change.layer], change.slot, change.property].filter(Boolean).join(' · ')}`;
+  return textLine({ code: change.component }, ` ${[conditions[change.layer], change.slot, change.property].filter(Boolean).join(' · ')}`);
 }
 
-export function formatDesignChanges({ firstRelease, changes }: DesignChanges): string {
-  if (firstRelease) return 'First Release: there is no earlier configuration to compare.\n';
-  if (changes.length === 0) return 'No Token or Component recipe changes.\n';
-  const sections: Record<DesignChange['area'], { title: string; lines: string[] }> = {
+export function describeDesignChanges({ firstRelease, changes }: DesignChanges): DesignChangeReport {
+  if (firstRelease) return { message: 'First Release: there is no earlier configuration to compare.' };
+  if (changes.length === 0) return { message: 'No Token or Component recipe changes.' };
+  const sections: Record<DesignChange['area'], ChangeSection> = {
     token: { title: 'Tokens', lines: [] },
     recipe: { title: 'Component recipes', lines: [] },
     other: { title: 'Other', lines: [] },
   };
-  for (const change of changes) sections[change.area].lines.push(formatChange(changeName(change), change));
-  return Object.values(sections)
-    .filter(({ lines }) => lines.length > 0)
-    .map(({ title, lines }) => `### ${title}\n\n${lines.join('\n')}\n`)
-    .join('\n');
+  for (const change of changes) sections[change.area].lines.push(describeChange(changeName(change), change));
+  return { sections: Object.values(sections).filter(({ lines }) => lines.length > 0) };
+}
+
+const markdown = (line: TextPart[]): string => line.map((part) => (typeof part === 'string' ? part : code(part.code))).join('');
+
+export function formatDesignChanges(changes: DesignChanges): string {
+  const report = describeDesignChanges(changes);
+  if ('message' in report) return `${report.message}\n`;
+  return report.sections.map(({ title, lines }) => `### ${title}\n\n${lines.map((line) => `- ${markdown(line)}`).join('\n')}\n`).join('\n');
 }
