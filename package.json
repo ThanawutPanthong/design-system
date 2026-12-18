@@ -9,7 +9,7 @@
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p scripts/tsconfig.json && nx run-many -t typecheck",
-    "test": "node --test tests/foundation/workspace.test.mjs tests/schema/validation.test.mjs tests/schema/bbl.test.mjs tests/figma/check.test.mjs tests/figma/showcase.test.mjs tests/figma/pull-report.test.mjs tests/changes/design-changes.test.mjs tests/pages/publish-pages.test.mjs tests/core/engine.test.mjs tests/compiler/compiler.test.mjs tests/web/adapter.test.mjs tests/native/adapter.test.mjs",
+    "test": "node --test tests/foundation/workspace.test.mjs tests/schema/validation.test.mjs tests/schema/bbl.test.mjs tests/figma/check.test.mjs tests/figma/showcase.test.mjs tests/figma/pull-report.test.mjs tests/changes/design-changes.test.mjs tests/pages/publish-pages.test.mjs tests/release/check-release-version.test.mjs tests/core/engine.test.mjs tests/compiler/compiler.test.mjs tests/web/adapter.test.mjs tests/native/adapter.test.mjs",
     "test:integration": "node --test tests/foundation/boundaries.test.mjs",
     "build": "nx run-many -t build",
     "dev:web": "nx run playground-web:dev",
