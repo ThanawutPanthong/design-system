@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { readFile, readdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -41,6 +41,29 @@ function serve(directory) {
 const build = (release, config, ...options) => run(process.execPath, ['scripts/build-catalog.ts', '--config', config,
   '--release', release, '--design-version', '3', '--out', join(root, 'v', release), ...options], { cwd: repository });
 
+// Puts Releases on a new GitHub Pages site the way the release workflow does, and checks that site out into site/.
+async function publishSite(releases) {
+  const origin = join(root, 'origin.git');
+  const clone = join(root, 'clone');
+  await run('git', ['init', '-q', '--bare', origin]);
+  await run('git', ['init', '-q', clone]);
+  await run('git', ['remote', 'add', 'origin', origin], { cwd: clone });
+  const env = { ...process.env, GIT_AUTHOR_NAME: 'test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'test', GIT_COMMITTER_EMAIL: 'test@example.com' };
+  for (const [version, folder] of releases) {
+    await run(process.execPath, [join(repository, 'scripts/publish-pages.mjs'), 'deploy', `v/${version}`, folder], { cwd: clone, env });
+  }
+  await run('git', ['clone', '-q', '-b', 'gh-pages', origin, join(root, 'site')]);
+}
+
+// A small page in place of a built catalog, for Releases whose contents do not matter to the index.
+async function stubRelease(version, designVersion) {
+  const folder = join(root, 'stubs', version);
+  await mkdir(folder, { recursive: true });
+  await writeFile(join(folder, 'index.html'), `<!doctype html><title>Stub</title><p>Stub of ${version}</p>`);
+  await writeFile(join(folder, 'release.json'), JSON.stringify({ version, designVersion, date: '2026-12-18' }));
+  return [version, folder];
+}
+
 // Two made-up Releases from the BBL configuration with pinned values, so a Figma pull cannot change the expected list:
 // the previous one had a darker Dark actionPrimary and less Button padding.
 async function changedConfigs() {
@@ -62,12 +85,20 @@ async function changedConfigs() {
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'catalog-'));
   const { previous, next } = await changedConfigs();
-  await build('0.0.1-test', next, '--previous', previous);
+  await build('0.0.1', next, '--previous', previous);
   // A Figma pull request's preview compares with main, as figma-pull.yml builds it.
   await run(process.execPath, ['scripts/build-catalog.ts', '--config', next, '--previous', previous, '--preview', 'pr-7',
     '--design-version', '4', '--out', join(root, 'preview/pr-7')], { cwd: repository });
   // Last, so packages/web/generated keeps the BBL theme.
   await build('0.0.0-test', 'configs/design-system.bbl.json');
+  // Not in version order, and the newest Release is a prerelease.
+  await publishSite([
+    await stubRelease('0.0.0-rc.10', 2),
+    ['0.0.1', join(root, 'v/0.0.1')],
+    await stubRelease('0.1.0-rc.1', 4),
+    await stubRelease('0.0.0-rc.9', 2),
+    await stubRelease('0.0.0', 3),
+  ]);
   server = serve(root).listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   url = `http://127.0.0.1:${server.address().port}/v/0.0.0-test/`;
@@ -141,7 +172,7 @@ test('without a previous configuration the change page says it is the first Rele
 });
 
 test('with a previous configuration the change page lists the Token and recipe changes', async () => {
-  const { text, items, code } = await changeLines('v/0.0.1-test');
+  const { text, items, code } = await changeLines('v/0.0.1');
   assert.match(text, /Tokens[\s\S]*Component recipes/);
   assert.deepEqual(items, [
     'semantic.semanticColor.surface.action.actionPrimary (dark): #0055dd → #357ef8',
@@ -161,6 +192,43 @@ test('a preview says its changes are from main', async () => {
   try {
     await page.goto(new URL('/preview/pr-7/', url).href);
     await page.getByText('Preview pr-7 · Design Version 4').waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+test('the index groups the Releases by Design Version, newest first, and labels the prereleases', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(new URL('/site/', url).href);
+    const nav = page.getByRole('navigation', { name: 'Releases' });
+    assert.deepEqual(await nav.getByRole('heading', { level: 2 }).allInnerTexts(), ['Design Version 4', 'Design Version 3', 'Design Version 2']);
+    const group = async (name) => (await nav.getByRole('list', { name }).getByRole('listitem').allInnerTexts()).map((text) => text.replace(/\s+\d{4}-\d{2}-\d{2}$/, ''));
+    assert.deepEqual(await group('Design Version 4'), ['0.1.0-rc.1 prerelease']);
+    assert.deepEqual(await group('Design Version 3'), ['0.0.1 latest stable', '0.0.0']);
+    assert.deepEqual(await group('Design Version 2'), ['0.0.0-rc.10 prerelease', '0.0.0-rc.9 prerelease']);
+    assert.deepEqual(await nav.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+      ['v/0.1.0-rc.1/', 'v/0.0.1/', 'v/0.0.0/', 'v/0.0.0-rc.10/', 'v/0.0.0-rc.9/']);
+  } finally {
+    await page.close();
+  }
+});
+
+test('the index opens on the latest stable Release and each link opens its Release', async () => {
+  const page = await browser.newPage();
+  const failures = [];
+  page.on('response', (response) => { if (response.status() >= 400) failures.push(response.url()); });
+  try {
+    await page.goto(new URL('/site/', url).href);
+    const catalog = page.frameLocator('iframe');
+    await catalog.getByText('Release 0.0.1 · Design Version 3').waitFor();
+    await catalog.getByRole('link', { name: 'Changes' }).click();
+    await catalog.getByRole('heading', { name: 'Changes since the previous Release' }).waitFor();
+    for (const version of ['0.1.0-rc.1', '0.0.0-rc.9', '0.0.0']) {
+      await page.getByRole('link', { name: version, exact: true }).click();
+      await catalog.getByText(`Stub of ${version}`).waitFor();
+    }
+    assert.deepEqual(failures.filter((failure) => !failure.endsWith('/favicon.ico')), []);
   } finally {
     await page.close();
   }

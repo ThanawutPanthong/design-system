@@ -2,6 +2,7 @@
 // The folder never contains Figma images or font files, because the catalog is public.
 // The change page compares the configuration with --previous: the previous Release's, or main's for a preview.
 // Without --previous it says "first Release".
+// A Release's folder also gets a release.json, from which publish-pages.mjs builds the index of all Releases.
 // Run: node scripts/build-catalog.ts --config <json> [--previous <json>] (--release <semver> | --preview pr-<n>) --design-version <n> --out <dir>
 
 import { execFileSync } from 'node:child_process';
@@ -13,10 +14,10 @@ import { parseDesignSystem } from '../packages/schema/src/index.ts';
 import type { DesignSystemConfig } from '../packages/schema/src/types.ts';
 import { describeDesignChanges, listDesignChanges } from './design-changes.ts';
 import { readDesignSystem } from './read-design-system.ts';
+import { SEMVER } from './releases.ts';
+import type { Release } from './releases.ts';
 
 const USAGE = 'Usage: pnpm catalog:build --config <json> [--previous <json>] (--release <semver> | --preview pr-<n>) --design-version <n> --out <dir>';
-// A semver version with an optional prerelease. Build metadata (+...) is refused: a Pages path should not carry it.
-const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
 const FORBIDDEN = /\.(png|jpe?g|gif|webp|avif|woff2?|ttf|otf|eot)$/i;
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -33,7 +34,7 @@ function readOptions() {
   if (release && !SEMVER.test(release)) throw new Error(`--release must be a semver version such as 1.2.0, not "${release}".`);
   if (preview && !/^pr-[1-9]\d*$/.test(preview)) throw new Error(`--preview must look like pr-12, not "${preview}".`);
   if (!/^(0|[1-9]\d*)$/.test(designVersion)) throw new Error(`--design-version must be a whole number, not "${designVersion}".`);
-  return { config: resolve(config), previous: previous && resolve(previous), out: resolve(out), designVersion, kind: release ? 'release' : 'preview', label: release ? `Release ${release}` : `Preview ${preview}` };
+  return { config: resolve(config), previous: previous && resolve(previous), out: resolve(out), designVersion, release, kind: release ? 'release' : 'preview', label: release ? `Release ${release}` : `Preview ${preview}` };
 }
 
 async function readConfig(file: string): Promise<DesignSystemConfig> {
@@ -48,7 +49,7 @@ async function files(directory: string): Promise<string[]> {
 }
 
 try {
-  const { config, previous, out, designVersion, kind, label } = readOptions();
+  const { config, previous, out, designVersion, release, kind, label } = readOptions();
   // Never empty a folder: a wrong --out must not delete anything, and a published Release must not change.
   const existing = await readdir(out).catch((error: unknown) => {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
@@ -74,6 +75,10 @@ try {
 
   const leaked = (await files(out)).filter((file) => FORBIDDEN.test(file));
   if (leaked.length) throw new Error(`The catalog must not contain Figma images or font files:\n${leaked.join('\n')}`);
+  if (release) {
+    const entry: Release = { version: release, designVersion: Number(designVersion), date: new Date().toISOString().slice(0, 10) };
+    await writeFile(join(out, 'release.json'), `${JSON.stringify(entry)}\n`);
+  }
   console.log(`Built the Design Catalog for ${label} in ${out}.`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'The Design Catalog build failed.');

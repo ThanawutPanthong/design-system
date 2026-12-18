@@ -18,6 +18,7 @@ concurrency:
 
 env:
   VERSION: ${{ inputs.version }}
+  CATALOG_URL: https://thanawutpanthong.github.io/design-system/v/${{ inputs.version }}/
 
 jobs:
   preflight:
@@ -42,6 +43,9 @@ jobs:
         run: node scripts/check-release-version.mjs "$VERSION"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Fails here, before anything is published, when the changelog has no section for the version.
+      - name: Check the release notes
+        run: node scripts/release-notes.ts "$VERSION" "$CATALOG_URL"
 
   check:
     needs: preflight
@@ -68,6 +72,21 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm package:build --config configs/design-system.bbl.json --out-dir artifacts/release
       - run: node scripts/check-release-archive.mjs artifacts/release/*.tgz configs/design-system.bbl.json "v$VERSION"
+      # Before npm publish, because a published version is permanent and a catalog that does not build should stop it.
+      - name: Build the Design Catalog
+        run: |
+          previous=$(node scripts/previous-release.ts "$VERSION")
+          if [ -n "$previous" ]; then
+            git fetch -q --depth=1 origin "refs/tags/$previous:refs/tags/$previous"
+            git show "$previous:configs/design-system.bbl.json" > "$RUNNER_TEMP/previous.json"
+          fi
+          pnpm catalog:build --config configs/design-system.bbl.json ${previous:+--previous "$RUNNER_TEMP/previous.json"} --release "$VERSION" --design-version "$(jq .designVersion packages/figma-tokens/design-version.json)" --out "$RUNNER_TEMP/catalog"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: design-catalog
+          path: ${{ runner.temp }}/catalog
+          if-no-files-found: error
+          overwrite: true
       # A prerelease such as 1.5.0-rc.1 goes to the next tag, so a plain install keeps the latest stable version.
       - run: npm publish artifacts/release/*.tgz --tag "$(case "$VERSION" in *-*) echo next ;; *) echo latest ;; esac)"
         env:
@@ -82,5 +101,46 @@ jobs:
     steps:
       - name: Tag the released commit
         run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # After publishing, so the site never lists a version that was not released. It is separate from publish so that the
+  # job that installs dependencies cannot write to the repository.
+  catalog:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v8
+        with:
+          name: design-catalog
+          path: ${{ runner.temp }}/catalog
+      - name: Deploy the Design Catalog and the index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/publish-pages.mjs deploy "v/$VERSION" "$RUNNER_TEMP/catalog"
+
+  # Last, because the notes link to the tag and the catalog.
+  notes:
+    needs: [tag, catalog]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Create the GitHub Release
+        run: |
+          node scripts/release-notes.ts "$VERSION" "$CATALOG_URL" > "$RUNNER_TEMP/notes.md"
+          case "$VERSION" in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          gh release create "v$VERSION" --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" $prerelease
         env:
           GH_TOKEN: ${{ github.token }}
