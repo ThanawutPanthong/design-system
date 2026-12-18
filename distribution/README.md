@@ -2,14 +2,14 @@
 
 This package holds the BBL design as a single Universal JSON snapshot with its generated Material UI and React Native outputs.
 
-The package is private on GitHub Packages. Add this `.npmrc` to the app, and commit it:
+The package is on GitHub Packages. Its license is proprietary and for internal use only. Add this `.npmrc` to the app, and commit it:
 
 ```ini
 @thanawutpanthong:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-Set `NODE_AUTH_TOKEN` to a GitHub token with `read:packages` from an account that can read the repository. Keep the token in your shell or CI secrets, never in a file you commit. Then install a release, for example `npm install @thanawutpanthong/design-system@1.5.0`. Release candidates use the `next` tag: `npm install @thanawutpanthong/design-system@next`.
+GitHub Packages asks for a token even for a public package: set `NODE_AUTH_TOKEN` to a GitHub personal access token (classic) with `read:packages`. Keep the token in your shell or CI secrets, never in a file you commit. Then install a release, for example `npm install @thanawutpanthong/design-system@1.5.0`. Release candidates use the `next` tag: `npm install @thanawutpanthong/design-system@next`.
 
 | Import | API and platform peers |
 | --- | --- |

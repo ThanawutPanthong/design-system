@@ -32,7 +32,7 @@ npm package name, approved on 2026-12-09:
 
 `@thanawutpanthong/design-system`
 
-It is published privately to GitHub Packages ([ADR 0016](docs/architecture/decisions/0016-github-packages-release.md)).
+It is published to GitHub Packages as a public package with a proprietary license ([ADR 0016](docs/architecture/decisions/0016-github-packages-release.md)).
 
 ## 2.2 Project Objective
 
