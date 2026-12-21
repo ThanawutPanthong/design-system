@@ -122,7 +122,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$DEPLOY" = success ]; then
-            preview="Preview of the Design Catalog: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/preview/pr-$NUMBER/ (GitHub Pages may take a few minutes to update it)."
+            preview="Preview of the Design Catalog: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/preview/pr-$NUMBER/?path=/story/changes--changes (GitHub Pages may take a few minutes to update it)."
           elif [ "$VALID" = true ]; then
             preview="No Design Catalog preview: building or publishing it failed, see $RUN_URL."
           else

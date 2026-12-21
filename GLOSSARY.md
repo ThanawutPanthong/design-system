@@ -37,7 +37,7 @@ package หนึ่งตัวที่ปล่อยแล้ว มีเ�
 _Avoid_: version เฉยๆ, build, publish
 
 **Design Catalog**:
-เว็บเอกสารของ design system สำหรับ designer, PM และ QA แสดง token, component และสิ่งที่เปลี่ยนไปของทุก Release ที่ปล่อยแล้ว
+เว็บเอกสารของ design system สำหรับ designer, PM, QA และทีม dev แสดง token, component, วิธีใช้ และสิ่งที่เปลี่ยนไปของทุก Release ที่ปล่อยแล้ว
 _Avoid_: portal, showcase, playground, docs site
 
 **Theme mode**:

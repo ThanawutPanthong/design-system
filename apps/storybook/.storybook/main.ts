@@ -6,6 +6,8 @@ export default defineMain({
   framework: '@storybook/react-vite',
   stories: ['../stories/**/*.mdx', '../stories/**/*.stories.tsx'],
   addons: ['@storybook/addon-docs'],
+  // project.json holds usage statistics that the published site does not need.
+  core: { disableProjectJson: true },
   storySorts: [{ order: ['Getting started', 'Tokens', 'Components', 'Figma variants', 'Changes'] }],
   viteFinal: (config, { configType }) => {
     const alias: Record<string, string> = {};

@@ -26,9 +26,16 @@ function ChangeList({ report }: { report: DesignChangeReport }) {
   ));
 }
 
+const TITLES = {
+  release: 'Changes since the previous Release',
+  // figma-pull.yml builds a preview against main, not against the previous Release.
+  preview: 'Changes from main',
+};
+
 function ChangesPage() {
+  const kind = import.meta.env.STORYBOOK_CATALOG_KIND;
   return (
-    <Page title="Changes">
+    <Page title={kind ? TITLES[kind] : 'Changes'}>
       {designChanges ? <ChangeList report={designChanges} /> : (
         <Typography>
           This build has no change list. To see what changed in a Release, open the <Link href="https://thanawutpanthong.github.io/design-system/">Design Catalog</Link>.

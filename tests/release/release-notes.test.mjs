@@ -41,7 +41,7 @@ function notes(t, args, designVersion = '{ "designVersion": 7 }') {
 test('the notes show the Design Version, the catalog and only this version\'s changelog', (t) => {
   const result = notes(t, ['1.5.0', 'https://example.com/v/1.5.0/']);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, `**Design Version 7** · [Design Catalog](https://example.com/v/1.5.0/) · [What changed in the design](https://example.com/v/1.5.0/#changes)
+  assert.equal(result.stdout, `**Design Version 7** · [Design Catalog](https://example.com/v/1.5.0/) · [What changed in the design](https://example.com/v/1.5.0/?path=/story/changes--changes)
 
 - Stable change.
 

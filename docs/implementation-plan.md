@@ -349,7 +349,11 @@ Not done: a page for Native, and deploying the site.
 
 ### Storybook as the Design Catalog
 
-**In progress** ([ADR 0020](architecture/decisions/0020-storybook-is-the-design-catalog.md)). Step 1 of 3 is verified locally on the branch `storybook-design-catalog`: Storybook has the Tokens, Figma variants and Changes pages. The published catalog and the workflows still use `apps/figma-showcase`.
+**In progress** ([ADR 0020](architecture/decisions/0020-storybook-is-the-design-catalog.md)). Step 1 of 3 is verified and merged ([#39](https://github.com/ThanawutPanthong/design-system/pull/39)): Storybook has the Tokens, Figma variants and Changes pages. Step 2 is verified locally on the branch `storybook-release-builds`.
+
+**Step 2, the Release and preview builds.** `pnpm catalog:build` keeps its options and now builds Storybook. The sidebar shows the Release or preview id with the Design Version. The font check allows only Storybook's own Nunito Sans files. The Figma pull request and the GitHub Release notes link to `?path=/story/changes--changes`. The published folders of `1.5.0-rc.1` to `1.5.0-rc.3` stay as they are. `pnpm test:catalog` builds two Releases and a preview, publishes them to a local bare repository, and checks the pages, the change lists, the index and that the site requests nothing from another host. Not seen yet: a real preview or Release built this way, because both need a workflow run on GitHub.
+
+**Step 1, the pages.**
 
 On 2026-12-21 Chromium compared the new pages with a catalog built from the same configuration, in Light and Dark: the text and computed styles of all 1,047 Token cells and 1,563 variant cells were equal, and so was a change list of two made-up changes. `pnpm dev:storybook` loaded all 1,181 local Figma images. `pnpm test:storybook` checks each page, the sidebar order, a section link and that the build has no Figma image or font file.
 
@@ -359,7 +363,7 @@ The comparison and the screenshots showed three faults, now fixed in Storybook:
 - Storybook did not set `enableCssLayer`, so the theme overrode `sx`. Its start page and the [Web guide](web-integration.md) did not mention the option either; both do now. `apps/figma-showcase` still lacks it, which only affects its spacing.
 - Links inside a story open in the parent window by default, so a section link left Storybook.
 
-Next: step 2, the Release and preview builds.
+Next: step 3, removing `apps/figma-showcase` and `pnpm dev:figma`.
 
 ## Phase gates
 
