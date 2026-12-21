@@ -1,0 +1,32 @@
+{
+  "name": "storybook-web",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "tags": [
+      "layer:app-web"
+    ]
+  },
+  "scripts": {
+    "dev": "storybook dev --port 6006 --no-open --disable-telemetry",
+    "typecheck:bbl": "tsc -p tsconfig.json",
+    "build:bbl": "storybook build --output-dir dist --disable-telemetry"
+  },
+  "dependencies": {
+    "@design-system/web": "workspace:*",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/material": "^9.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
+    "@types/react": "~19.2.2",
+    "@types/react-dom": "~19.2.0",
+    "storybook": "11.0.7",
+    "typescript": "5.9.3",
+    "vite": "~7.3.0"
+  }
+}
