@@ -1,6 +1,6 @@
 {
   "name": "@thanawutpanthong/design-system",
-  "version": "1.5.0-rc.2",
+  "version": "1.5.0-rc.3",
   "license": "UNLICENSED",
   "description": "Generated Material UI and React Native design system",
   "repository": { "type": "git", "url": "git+https://github.com/ThanawutPanthong/design-system.git" },

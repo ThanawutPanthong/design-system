@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0-rc.3
 
 - Web: a loading Button hides its label under the centered spinner again, and a loading IconButton hides its icon. The recipe's text color had kept them visible.
 - Web: the IconButton spinner takes the recipe's icon color instead of MUI's disabled color.
