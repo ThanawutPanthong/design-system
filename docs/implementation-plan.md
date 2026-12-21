@@ -347,6 +347,20 @@ Writing the stories showed two faults in the SDK's Web styles, fixed on 2026-12-
 
 Not done: a page for Native, and deploying the site.
 
+### Storybook as the Design Catalog
+
+**In progress** ([ADR 0020](architecture/decisions/0020-storybook-is-the-design-catalog.md)). Step 1 of 3 is verified locally on the branch `storybook-design-catalog`: Storybook has the Tokens, Figma variants and Changes pages. The published catalog and the workflows still use `apps/figma-showcase`.
+
+On 2026-12-21 Chromium compared the new pages with a catalog built from the same configuration, in Light and Dark: the text and computed styles of all 1,047 Token cells and 1,563 variant cells were equal, and so was a change list of two made-up changes. `pnpm dev:storybook` loaded all 1,181 local Figma images. `pnpm test:storybook` checks each page, the sidebar order, a section link and that the build has no Figma image or font file.
+
+The comparison and the screenshots showed three faults, now fixed in Storybook:
+
+- `storySort` in `preview.tsx` had no effect, because Storybook 11 reads `storySorts` from `main.ts`.
+- Storybook did not set `enableCssLayer`, so the theme overrode `sx`. Its start page and the [Web guide](web-integration.md) did not mention the option either; both do now. `apps/figma-showcase` still lacks it, which only affects its spacing.
+- Links inside a story open in the parent window by default, so a section link left Storybook.
+
+Next: step 2, the Release and preview builds.
+
 ## Phase gates
 
 The full acceptance lists in [PROJECT_SPEC.md](../PROJECT_SPEC.md) apply in addition to the checkpoints below. Record status, exact verification commands and results, remaining gaps and decision links here as work advances.
@@ -417,4 +431,5 @@ The accepted recipe precedence, property dictionary and extension rules are docu
 - [0014 Reading Figma components to check recipes](architecture/decisions/0014-figma-component-check.md) records the approved scope change, the committed component file and the report-only check.
 - [0015 Button variants from Figma and the textDecoration property](architecture/decisions/0015-figma-button-variants.md) records the approved negative, inverse, xsmall, link and inline names and the `textDecoration` keyword.
 - [0016 Publishing to GitHub Packages from a manual workflow](architecture/decisions/0016-github-packages-release.md) records the approved package name, registry, license and release workflow.
-- [0019 Storybook for developers](architecture/decisions/0019-storybook-developer-docs.md) records why Storybook sits beside the Design Catalog and what it covers.
+- [0019 Storybook for developers](architecture/decisions/0019-storybook-developer-docs.md) records why Storybook was added and what it covers.
+- [0020 Storybook becomes the Design Catalog](architecture/decisions/0020-storybook-is-the-design-catalog.md) records the move to one documentation site and its steps.

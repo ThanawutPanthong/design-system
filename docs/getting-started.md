@@ -10,6 +10,6 @@ The design system uses one Universal JSON configuration to produce a Material UI
 | Topic | Guide |
 | --- | --- |
 | Configure the design system | [Configuration reference](configuration-reference.md), [design tokens](specifications/design-tokens.md), [component recipes](specifications/component-recipes.md), [themes](specifications/theme-modes.md), [platform overrides](specifications/platform-overrides.md) |
-| Integrate into a consumer | Web component examples and props (`pnpm dev:storybook`), [Web](web-integration.md), [Next.js](nextjs-integration.md), [Native](native-integration.md) |
+| Integrate into a consumer | Web component examples, props and Tokens (`pnpm dev:storybook`), [Web](web-integration.md), [Next.js](nextjs-integration.md), [Native](native-integration.md) |
 | Extend or debug | [Custom components](custom-components.md), [supported properties](supported-properties.md), [compiler diagnostics](compiler-diagnostics.md), [troubleshooting](troubleshooting.md) |
 | Check compatibility and release status | [Component coverage](requirements/component-coverage.md), [migration](migration-guide.md), [releasing](releasing.md) |

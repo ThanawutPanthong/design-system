@@ -28,17 +28,22 @@ npm install @thanawutpanthong/design-system@next @mui/material @emotion/react @e
 ```tsx
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
+import { StyledEngineProvider } from '@mui/material/styles';
 import { DesignSystemProvider } from '@thanawutpanthong/design-system/web';
 
 export function App() {
   return (
-    <DesignSystemProvider defaultMode="system">
-      <CssBaseline />
-      <Button>Save</Button>
-    </DesignSystemProvider>
+    <StyledEngineProvider enableCssLayer>
+      <DesignSystemProvider defaultMode="system">
+        <CssBaseline />
+        <Button>Save</Button>
+      </DesignSystemProvider>
+    </StyledEngineProvider>
   );
 }
 ```
+
+Without `enableCssLayer`, the theme can override your `sx`. In the Next.js App Router, use `AppRouterCacheProvider` with `options={{ enableCssLayer: true }}` instead of `StyledEngineProvider`.
 
 `defaultMode` takes `light`, `dark` or `system`. Read or change the mode with `useDesignSystem()`, and read token values with `useDesignTokens()`.
 
@@ -50,4 +55,9 @@ Button, IconButton and TextField have BBL styles and a page here. Other Material
 
 Use **Light / Dark** in the toolbar to switch the mode of every example.
 
-To compare the SDK with Figma, or to see what changed in a release, open the [Design Catalog](https://thanawutpanthong.github.io/design-system/).
+## 4. Check the design
+
+- **Tokens** lists every token with its Light and Dark value.
+- **Figma variants** shows each Figma variant and state as the SDK renders it.
+
+To see what changed in a release, open the [Design Catalog](https://thanawutpanthong.github.io/design-system/).

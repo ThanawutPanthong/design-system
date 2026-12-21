@@ -5,6 +5,7 @@ import { icon } from './icon';
 import { onInverseSurface } from './onInverseSurface';
 
 const meta = preview.meta({
+  title: 'Components/Button',
   component: Button,
   args: { children: 'Save' },
   argTypes: {

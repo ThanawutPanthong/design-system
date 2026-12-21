@@ -3,6 +3,7 @@ import TextField from '@mui/material/TextField';
 import preview from '../.storybook/preview';
 
 const meta = preview.meta({
+  title: 'Components/TextField',
   component: TextField,
   args: { label: 'Email', helperText: 'We never share it.' },
   parameters: {
