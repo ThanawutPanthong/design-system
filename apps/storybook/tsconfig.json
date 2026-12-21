@@ -5,5 +5,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "resolveJsonModule": true
   },
-  "include": [".storybook", "stories"]
+  "include": [".storybook", "stories", "env.d.ts"]
 }

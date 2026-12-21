@@ -12,4 +12,4 @@ const section = readFileSync('distribution/CHANGELOG.md', 'utf8').split(/^## /m)
 const notes = section?.slice(section.indexOf('\n')).trim();
 if (!notes) throw new Error(`distribution/CHANGELOG.md has no notes under "## ${version}".`);
 
-console.log(`**Design Version ${designVersion}** · [Design Catalog](${catalogUrl}) · [What changed in the design](${catalogUrl}#changes)\n\n${notes}`);
+console.log(`**Design Version ${designVersion}** · [Design Catalog](${catalogUrl}) · [What changed in the design](${catalogUrl}?path=/story/changes--changes)\n\n${notes}`);

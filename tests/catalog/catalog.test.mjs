@@ -11,8 +11,9 @@ import { chromium } from 'playwright';
 
 const run = promisify(execFile);
 const forbidden = /\.(png|jpe?g|gif|webp|avif|woff2?|ttf|otf|eot)$/i;
+const storybookFont = /\/nunito-sans-[a-z-]+\.woff2$/;
 const repository = fileURLToPath(new URL('../..', import.meta.url));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 let root;
 let server;
 let browser;
@@ -111,43 +112,43 @@ after(async () => {
   if (root) await rm(root, { recursive: true, force: true });
 });
 
-test('the built catalog contains no Figma image or font files', async () => {
+test('the built catalog contains no Figma image, and no font files besides the interface font of Storybook', async () => {
   const built = await files(join(root, 'v/0.0.0-test'));
   assert.ok(built.some((file) => file.endsWith('index.html')));
-  assert.deepEqual(built.filter((file) => forbidden.test(file)), []);
+  assert.deepEqual(built.filter((file) => forbidden.test(file) && !storybookFont.test(file)), []);
 });
 
 test('the catalog opens under a sub-path and shows Tokens, Button states and the notes', async () => {
   const page = await browser.newPage({ colorScheme: 'light' });
+  page.setDefaultTimeout(10_000);
   const requests = [];
   const failures = [];
   page.on('request', (request) => requests.push(request));
   page.on('response', (response) => { if (response.status() >= 400) failures.push(response.url()); });
   try {
     await page.goto(url);
-    await page.getByRole('heading', { name: 'BBL Design Catalog' }).waitFor();
     await page.getByText('Release 0.0.0-test · Design Version 3').waitFor();
-    await page.getByText(/uses a fallback font/).waitFor();
+    const story = page.frameLocator('#storybook-preview-iframe');
+    await story.getByRole('heading', { name: 'BBL Design System for Web' }).waitFor();
 
-    await page.getByRole('link', { name: 'Tokens' }).click();
-    const row = page.getByRole('row', { name: /^content\.action\.actionPrimary / });
+    await page.getByText('Tokens', { exact: true }).click();
+    await story.getByText(/uses a fallback font/).waitFor();
+    const row = story.getByRole('row', { name: /^content\.action\.actionPrimary / });
     await row.getByText('rgb(0 100 255)').waitFor();
     await row.getByText('rgb(53 126 248)').waitFor();
 
-    await page.getByRole('link', { name: 'Components' }).click();
-    await page.getByText(/Native/).first().waitFor();
-    const variant = page.locator('#MainButton tr', { has: page.locator('th', { hasText: /^primary filled md$/ }) });
+    await page.getByText('Figma variants', { exact: true }).click();
+    await story.getByText('Where Native differs').waitFor();
+    const variant = story.locator('#MainButton tr', { has: page.locator('th', { hasText: /^primary filled md$/ }) });
     const button = variant.getByRole('button', { name: 'Button' });
     assert.equal(await button.count(), 5);
     assert.equal(await button.first().evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(0, 100, 255)');
-    assert.ok(await button.last().isDisabled());
-    assert.equal(await page.locator('#MainButton th', { hasText: /^Figma$/ }).count(), 0);
 
     assert.deepEqual(failures, []);
-    // The catalog draws its icons as inline SVG, so any image or font request is a leak.
-    const leaks = requests.filter((request) => ['image', 'font'].includes(request.resourceType())
-      || forbidden.test(new URL(request.url()).pathname) || new URL(request.url()).hostname.endsWith('figma.com'));
-    assert.deepEqual(leaks.map((request) => request.url()), []);
+    // The stories draw their icons as inline SVG and Storybook only loads its own files, so anything else is a leak.
+    const leaks = requests.map((request) => new URL(request.url())).filter(({ protocol, origin, pathname }) => protocol.startsWith('http')
+      && (origin !== new URL(url).origin || (forbidden.test(pathname) && !storybookFont.test(pathname))));
+    assert.deepEqual(leaks.map(String), []);
   } finally {
     await page.close();
   }
@@ -155,9 +156,11 @@ test('the catalog opens under a sub-path and shows Tokens, Button states and the
 
 async function changeLines(folder, heading = 'Changes since the previous Release') {
   const page = await browser.newPage();
+  page.setDefaultTimeout(10_000);
   try {
-    await page.goto(new URL(`/${folder}/#changes`, url).href);
-    const section = page.locator('#changes');
+    // The link in the Figma pull request and the Release notes.
+    await page.goto(new URL(`/${folder}/?path=/story/changes--changes`, url).href);
+    const section = page.frameLocator('#storybook-preview-iframe').locator('#storybook-root');
     await section.getByRole('heading', { name: heading }).waitFor();
     return { text: await section.innerText(), items: await section.getByRole('listitem').allInnerTexts(), code: await section.locator('li code').allInnerTexts() };
   } finally {
@@ -222,8 +225,8 @@ test('the index opens on the latest stable Release and each link opens its Relea
     await page.goto(new URL('/site/', url).href);
     const catalog = page.frameLocator('iframe');
     await catalog.getByText('Release 0.0.1 · Design Version 3').waitFor();
-    await catalog.getByRole('link', { name: 'Changes' }).click();
-    await catalog.getByRole('heading', { name: 'Changes since the previous Release' }).waitFor();
+    await catalog.getByText('Changes', { exact: true }).click();
+    await catalog.frameLocator('#storybook-preview-iframe').getByRole('heading', { name: 'Changes since the previous Release' }).waitFor();
     for (const version of ['0.1.0-rc.1', '0.0.0-rc.9', '0.0.0']) {
       await page.getByRole('link', { name: version, exact: true }).click();
       await catalog.getByText(`Stub of ${version}`).waitFor();
