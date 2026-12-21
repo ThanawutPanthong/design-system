@@ -18,6 +18,7 @@
     "dev:figma": "pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter figma-showcase dev --open /",
     "dev:storybook": "pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter storybook-web dev",
     "build:storybook": "pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter storybook-web typecheck:bbl && pnpm --filter storybook-web build:bbl",
+    "test:storybook": "pnpm build:storybook && node --test tests/storybook/storybook.test.mjs",
     "catalog:build": "node scripts/build-catalog.ts",
     "dev:next": "nx run playground-next:dev",
     "dev:native": "nx run playground-native:dev",

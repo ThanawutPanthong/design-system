@@ -70,6 +70,17 @@ test('the loading indicator rule reaches the indicator inside MUI\'s loading wra
   assert.ok(selectors.some((selector) => selector.endsWith(' > :where(.MuiButton-loadingWrapper) > :where(.MuiButton-loadingIndicator)')), selectors.join('\n'));
 });
 
+test('the last rules keep what MUI does for loading content and the standard label', () => {
+  const bbl = readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8');
+  for (const config of [source, bbl]) {
+    const { MuiButton, MuiIconButton, MuiTextField } = preset(compileDesignSystem(config, target)).modes.light.components;
+    // Only the centered spinner covers the label. At the start or end the label stays visible.
+    assert.deepEqual(MuiButton.rules.at(-1), { '&:where(.MuiButton-loadingPositionCenter)': { color: 'transparent' } });
+    assert.deepEqual(MuiIconButton.rules.at(-1), { '&:where(.MuiIconButton-loading)': { color: 'transparent' } });
+    assert.deepEqual(MuiTextField.rules.at(-1), { '& > :where(.MuiInputLabel-standard)': { zIndex: 1 } });
+  }
+});
+
 test('IconButton maps to MuiIconButton, and data-appearance picks a style because MUI IconButton has no variant', () => {
   const bbl = readFileSync(new URL('../../configs/design-system.bbl.json', import.meta.url), 'utf8');
   const { light } = preset(compileDesignSystem(bbl, target)).modes;

@@ -27,6 +27,7 @@ Use Node.js 22.18 or later within the 22.x line and the pnpm version in the root
 | `pnpm dev:bbl` | Generate the BBL configuration and open it in the Vite playground |
 | `pnpm dev:storybook` | Open the Web component docs with the BBL theme: examples, code and props |
 | `pnpm build:storybook` | Type-check the stories and build those docs as a static site |
+| `pnpm test:storybook` | Build the docs and check the loading and label styles in Chromium |
 | `pnpm dev:next` | Start the Next.js App Router playground |
 | `pnpm dev:native` | Start Expo Metro for Android and iOS |
 | `pnpm lint` | Check source and Nx dependency boundaries |

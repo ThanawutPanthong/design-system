@@ -332,14 +332,16 @@ Seen only in tests so far: the index opening on a stable Release, and a preview 
 
 ### Storybook for Web developers
 
-**Verified locally, not in CI yet** ([ADR 0019](architecture/decisions/0019-storybook-developer-docs.md)). `pnpm dev:storybook` opens `apps/storybook` with the BBL theme: a start page, and pages for Button, IconButton and TextField with examples, copyable code, MUI's props with the options the SDK adds, controls, and a Light and Dark switch. `pnpm build:storybook` type-checks the stories and builds the static site; CI runs it last.
+**Verified** ([ADR 0019](architecture/decisions/0019-storybook-developer-docs.md)). `pnpm dev:storybook` opens `apps/storybook` with the BBL theme: a start page, and pages for Button, IconButton and TextField with examples, copyable code, MUI's props with the options the SDK adds, controls, and a Light and Dark switch. `pnpm build:storybook` type-checks the stories and builds the static site. CI ran it on [#35](https://github.com/ThanawutPanthong/design-system/pull/35).
 
-On 2026-12-18 every page of the static build opened in Chromium under a sub-path, the component pages in Light and Dark, with no failed request or console error. A control and the mode switch changed the rendered Button, and the code examples import only packages that exist or the local sample icon. The other CI gates also passed locally. No automated test opens the pages.
+On 2026-12-18 every page of the static build opened in Chromium under a sub-path, the component pages in Light and Dark, with no failed request or console error. A control and the mode switch changed the rendered Button, and the code examples import only packages that exist or the local sample icon.
 
-Found while writing the stories, both in the SDK's Web styles and not fixed:
+Writing the stories showed two faults in the SDK's Web styles, fixed on 2026-12-21 in the MUI adapter:
 
-- A Button or IconButton with `loading` still shows its label or icon under the spinner. MUI hides the label by making the button's text transparent, and the recipe's label color overrides that.
-- TextField `variant="standard"` hides its label while the field is empty and not focused, because the container background covers it.
+- A loading Button or IconButton showed its label or icon under the spinner. MUI makes the content transparent, and the recipe's text color overrode that. The adapter now adds that rule last. The IconButton spinner was then almost invisible in MUI's disabled color, so it takes the icon color.
+- TextField `variant="standard"` hid its label while empty, because the recipe gives the container an opaque background. The adapter raises that label, as MUI does for the other two variants.
+
+`pnpm test:storybook` builds the stories and checks both in Chromium with the BBL theme. Each check failed before its fix. CI runs it last. Open question for the designer: the standard label starts at the edge of the background while the text is indented by 8px. Figma has no design for this variant to compare with.
 
 Not done: a page for Native, and deploying the site.
 

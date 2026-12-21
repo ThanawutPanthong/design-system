@@ -12,6 +12,6 @@ It covers Button, IconButton and TextField, the Material UI components with thei
 
 Storybook 11 reads the props from the TypeScript types, so the options the generated augmentation adds, such as `size="xsmall"`, appear without writing them down. It cannot see the theme's `defaultProps`, so a story states each default that differs from MUI's.
 
-The app uses the BBL configuration. `nx typecheck` and `nx build` first generate the reference theme, which does not have the BBL options, so the app has no `typecheck` or `build` target. `pnpm build:storybook` compiles the BBL theme, type-checks the stories and builds the site, and CI runs it. Storybook's usage telemetry is turned off in both scripts.
+The app uses the BBL configuration. `nx typecheck` and `nx build` first generate the reference theme, which does not have the BBL options, so the app has no `typecheck` or `build` target. `pnpm build:storybook` compiles the BBL theme, type-checks the stories and builds the site. CI runs it through `pnpm test:storybook`, which then checks a few BBL styles on the built stories in Chromium. Storybook's usage telemetry is turned off in both scripts.
 
 Consequences: Storybook is one more set of development dependencies to update. It is not in the published package. The site is not deployed yet; that needs its own decision.

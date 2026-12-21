@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Web: a loading Button hides its label under the centered spinner again, and a loading IconButton hides its icon. The recipe's text color had kept them visible.
+- Web: the IconButton spinner takes the recipe's icon color instead of MUI's disabled color.
+- Web: a TextField with `variant="standard"` shows its label while it is empty. The recipe's background had covered it.
+
 ## 1.5.0-rc.2
 
 - Native: a Button or IconButton focused by a keyboard or remote now shows the recipe's `focusVisible` style. React Native does not report that focus on iOS by default, so this mainly affects Android.
