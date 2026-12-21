@@ -1,19 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildSections, buttonProps, iconButtonProps, tokenCss, tokenGroups, typographyCss } from '../../apps/figma-showcase/showcase.ts';
+import { buildSections, buttonProps, iconButtonProps, tokenCss, tokenGroups, typographyCss } from '../../apps/storybook/stories/showcase.ts';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../packages/figma-tokens/${path}`, import.meta.url), 'utf8'));
 const snapshot = read('snapshot/components.json');
 const mapping = read('figma-components.json');
 const sections = buildSections(snapshot, mapping);
 const section = (name) => sections.find((item) => item.name === name);
-
-// Until ADR 0020 removes apps/figma-showcase, Storybook has a copy of this file.
-test('Storybook lays out Tokens and Figma variants with the same code', () => {
-  const code = (app) => readFileSync(new URL(`../../apps/${app}`, import.meta.url), 'utf8');
-  assert.equal(code('storybook/stories/showcase.ts'), code('figma-showcase/showcase.ts'));
-});
 
 test('lays out each Figma component set like Figma, one row per variant and one column per state', () => {
   const button = section('MainButton');
