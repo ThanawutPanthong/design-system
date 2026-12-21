@@ -8,6 +8,8 @@ On 2026-12-14 the owner chose a staged path instead of a design system portal wi
 
 ## Design Catalog
 
+**Replaced on 2026-12-21 by [ADR 0020](0020-storybook-is-the-design-catalog.md):** Storybook now builds the catalog, and `pnpm dev:storybook` replaces `pnpm dev:figma`. The rest of this section still applies.
+
 The Design Catalog grows from `apps/figma-showcase`. It shows the tokens in Light and Dark, every component variant and state rendered by the Web SDK with notes on Native differences, and a generated list of what changed since the previous Release. The release workflow builds the catalog of a Release once and stores it under `/v/<semver>/`. Nothing rebuilds it later, because a rebuild would show later Figma values and code. The index groups Releases by Design Version and labels prereleases.
 
 The catalog is public on GitHub Pages although the license is internal use only. The repository is public under a personal account, so private Pages, Release assets and Actions artifacts are not available, and the token values are already public in the repository. The catalog leaves out Figma images and the BBL Sans font files, and says that text may differ from Figma. Designers compare against Figma images locally with `pnpm dev:figma`.

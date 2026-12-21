@@ -27,7 +27,7 @@ const constraints = [
   ['layer:figma-tokens', [], framework],
   ['layer:playground-fixtures', [], framework],
   ['layer:app-web', ['layer:sdk-web', 'layer:sdk-shared', 'layer:playground-fixtures'], native],
-  // The Figma showcase and Storybook read the Figma snapshot and images (ADR 0014, ADR 0020). The SDK never does.
+  // Storybook reads the Figma snapshot and images (ADR 0014, ADR 0020). The SDK never does.
   ['layer:app-figma', ['layer:sdk-web', 'layer:sdk-shared', 'layer:figma-tokens'], native],
   ['layer:app-native', ['layer:sdk-native', 'layer:sdk-shared', 'layer:playground-fixtures'], web],
 ].map(([sourceTag, onlyDependOnLibsWithTags, bannedExternalImports]) => ({

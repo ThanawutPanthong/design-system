@@ -18,4 +18,4 @@ The three pages are stories, not MDX, so the Light and Dark switch works on them
 
 The app takes the `layer:app-figma` tag, because it now reads the Figma snapshot. The SDK still must not.
 
-Consequences: Until step 3, `showcase.ts` exists in both apps, and a test keeps the copies equal. A built Storybook is about 8.2 MB, against 1.1 MB for the catalog, so `gh-pages` will grow faster from step 2 on. Storybook ships its own interface font, Nunito Sans, so the check for font files must allow those files and nothing else.
+Consequences: `pnpm dev:storybook` replaces `pnpm dev:figma`. A built Storybook is about 8.2 MB, against 1.1 MB for the catalog, so `gh-pages` will grow faster from step 2 on. Storybook ships its own interface font, Nunito Sans, so the check for font files must allow those files and nothing else.

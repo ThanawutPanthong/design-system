@@ -21,7 +21,7 @@ pnpm test
 
 ถ้าแค่ build จาก `dtcg/` ที่มีอยู่แล้ว ไม่ต้องใช้ token: `pnpm build && pnpm test`
 
-`pnpm pull` ทำ `pnpm tokens` กับ `pnpm build` ให้ แล้วบอกว่าไฟล์ที่ commit ไว้เปลี่ยนจาก commit ปัจจุบันไหม ค่าที่ Figma แค่ส่งมาสลับลำดับไม่นับว่าเปลี่ยน `pnpm fetch:figma --skip-images` ไม่โหลดรูป (และลบรูปที่มีอยู่) เหมาะกับตอนที่ไม่ได้ใช้หน้า showcase
+`pnpm pull` ทำ `pnpm tokens` กับ `pnpm build` ให้ แล้วบอกว่าไฟล์ที่ commit ไว้เปลี่ยนจาก commit ปัจจุบันไหม ค่าที่ Figma แค่ส่งมาสลับลำดับไม่นับว่าเปลี่ยน `pnpm fetch:figma --skip-images` ไม่โหลดรูป (และลบรูปที่มีอยู่) เหมาะกับตอนที่ไม่ได้ใช้หน้าเทียบกับ Figma
 
 ## ดึงจาก Figma ด้วยปุ่มบน GitHub
 
@@ -37,7 +37,7 @@ pnpm test
 
 ## หน้าเทียบกับ Figma
 
-รัน `pnpm dev:figma` ที่ root ของ repo จะ compile config BBL แล้วเปิดแอป `apps/figma-showcase` หน้านี้แสดง token ทั้งหมด และทุก variant ของ component ใน `figma-components.json` โดยวางรูปจาก Figma คู่กับสิ่งที่ SDK วาดบน Web ช่องที่ SDK ยังไม่มีจะบอกเหตุผล
+รัน `pnpm dev:storybook` ที่ root ของ repo แล้วเปิด http://localhost:6006 หน้า **Tokens** แสดง token ทั้งหมด ส่วนหน้า **Figma variants** แสดงทุก variant ของ component ใน `figma-components.json` โดยวางรูปจาก Figma คู่กับสิ่งที่ SDK วาดบน Web ช่องที่ SDK ยังไม่มีจะบอกเหตุผล
 
 - รูปจาก Figma อยู่ใน `figma/images/` (ไม่ commit) ต้องรัน `pnpm fetch:figma` ก่อน
 - รูปเป็นโหมด Light เสมอ เพราะ Figma API วาดตามโหมดตั้งต้นของไฟล์

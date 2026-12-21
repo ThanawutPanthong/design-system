@@ -15,7 +15,6 @@
     "dev:web": "nx run playground-web:dev",
     "dev:retro": "pnpm compile:design-system --web configs/design-system.retro.json && pnpm --filter playground-web dev --open /retro.html",
     "dev:bbl": "pnpm tokens:build && pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter playground-web dev --open /",
-    "dev:figma": "pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter figma-showcase dev --open /",
     "dev:storybook": "pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter storybook-web dev",
     "build:storybook": "pnpm compile:design-system --web configs/design-system.bbl.json && pnpm --filter storybook-web typecheck:bbl && pnpm --filter storybook-web build:bbl",
     "test:storybook": "pnpm build:storybook && node --test tests/storybook/storybook.test.mjs",
