@@ -25,9 +25,9 @@ Use Node.js 22.18 or later within the 22.x line and the pnpm version in the root
 | `pnpm dev:web` | Start the Vite React and MUI playground |
 | `pnpm dev:retro` | Compile the orange arcade example and open its Vite playground |
 | `pnpm dev:bbl` | Generate the BBL configuration and open it in the Vite playground |
-| `pnpm dev:storybook` | Open the Web component docs with the BBL theme: examples, code and props |
+| `pnpm dev:storybook` | Open the docs with the BBL theme: Web components, Tokens and Figma variants beside the Figma images |
 | `pnpm build:storybook` | Type-check the stories and build those docs as a static site |
-| `pnpm test:storybook` | Build the docs and check the loading and label styles in Chromium |
+| `pnpm test:storybook` | Build the docs and check their pages and a few BBL styles in Chromium |
 | `pnpm dev:next` | Start the Next.js App Router playground |
 | `pnpm dev:native` | Start Expo Metro for Android and iOS |
 | `pnpm lint` | Check source and Nx dependency boundaries |

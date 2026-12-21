@@ -5,17 +5,22 @@ Import Material UI components directly. The provider supplies the generated MUI 
 ```tsx
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
+import { StyledEngineProvider } from '@mui/material/styles';
 import { DesignSystemProvider } from '@design-system/web';
 
 export function App() {
   return (
-    <DesignSystemProvider defaultMode="system">
-      <CssBaseline />
-      <Button variant="outlined" sx={{ borderRadius: '20px' }}>Save</Button>
-    </DesignSystemProvider>
+    <StyledEngineProvider enableCssLayer>
+      <DesignSystemProvider defaultMode="system">
+        <CssBaseline />
+        <Button variant="outlined" sx={{ borderRadius: '20px' }}>Save</Button>
+      </DesignSystemProvider>
+    </StyledEngineProvider>
   );
 }
 ```
+
+Without `enableCssLayer`, the theme can override your `sx`. In the Next.js App Router, follow [Next.js integration](nextjs-integration.md) instead.
 
 | API | Signature and behavior |
 | --- | --- |

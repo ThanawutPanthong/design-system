@@ -6,7 +6,7 @@ status: accepted
 
 Developers who use the SDK had only Markdown guides. They want pages like the MUI documentation: live examples, code to copy, a props table and controls to try the props. On 2026-12-18 the owner approved Storybook for this, in a new app, `apps/storybook`. PROJECT_SPEC already lists Storybook as optional. Its controls replace the statement in [ADR 0017](0017-design-catalog-and-figma-pull.md) that an editable playground is out of scope; nothing a reader changes there is saved.
 
-Storybook does not replace the Design Catalog. The catalog shows designers every Token and Figma variant and what changed in a Release, and the Figma pull request and release workflows build it. Storybook shows developers how to use a component.
+**Replaced on 2026-12-21 by [ADR 0020](0020-storybook-is-the-design-catalog.md):** Storybook does not replace the Design Catalog. The catalog shows designers every Token and Figma variant and what changed in a Release, and the Figma pull request and release workflows build it. Storybook shows developers how to use a component.
 
 It covers Button, IconButton and TextField, the Material UI components with their own BBL recipe on Web. The others get only the theme's global values, so the pages link to the MUI documentation instead of repeating it. Native is not included, because a web page cannot show how a Native component behaves on a device.
 

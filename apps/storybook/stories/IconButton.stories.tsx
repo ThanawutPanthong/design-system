@@ -5,6 +5,7 @@ import { icon } from './icon';
 import { onInverseSurface } from './onInverseSurface';
 
 const meta = preview.type<{ args: { 'data-appearance'?: 'solid' | 'outline' } }>().meta({
+  title: 'Components/IconButton',
   component: IconButton,
   args: { 'aria-label': 'Favorite', children: icon },
   argTypes: {
