@@ -43,4 +43,4 @@ jobs:
       - run: pnpm package:verify
       # Last: both compile the BBL configuration into packages/web/generated.
       - run: pnpm test:catalog
-      - run: pnpm build:storybook
+      - run: pnpm test:storybook

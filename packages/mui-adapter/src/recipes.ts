@@ -155,6 +155,14 @@ const defaultProps: Readonly<Record<string, Readonly<Record<string, Readonly<Rec
   MuiTextField: { appearance: { outline: 'outlined', plain: 'standard' } },
 };
 
+// The recipe's colors and backgrounds undo two things MUI does, so these rules come last and restore them:
+// a loading button hides its content under the spinner, and a label stays above an opaque input background.
+const lastRules: Readonly<Record<RecipeMapping['key'], Css>> = {
+  MuiButton: { '&:where(.MuiButton-loadingPositionCenter)': { color: 'transparent' } },
+  MuiIconButton: { '&:where(.MuiIconButton-loading)': { color: 'transparent' } },
+  MuiTextField: { '& > :where(.MuiInputLabel-standard)': { zIndex: 1 } },
+};
+
 // Colors from rules without an intent apply only to the MUI colors the recipe owns, so other color props
 // keep MUI's palette. color="error" joins only when the recipe styles the negative intent.
 function ownColors(mapping: RecipeMapping, recipe: PreparedComponent): string {
@@ -243,11 +251,15 @@ export function componentStyles(recipes: Readonly<Record<string, PreparedCompone
             };
           }
           scoped[selector] = combined;
+          // The iconButton recipe has no indicator slot, and MUI's own spinner color is too faint on a filled button.
+          if (mapping.key === 'MuiIconButton' && property === 'color') {
+            scoped[`&${predicate}${intentGuard} > :where(.MuiIconButton-loadingWrapper) > :where(.MuiIconButton-loadingIndicator)`] = css;
+          }
         }
       }
       if (Object.keys(scoped).length) ordered.push(media.length ? { [`@media ${media.join(' and ')}`]: scoped } : scoped);
     }
-    overrides[mapping.key] = { defaultProps: defaults, rules: ordered };
+    overrides[mapping.key] = { defaultProps: defaults, rules: [...ordered, lastRules[mapping.key]] };
   }
   return overrides;
 }
